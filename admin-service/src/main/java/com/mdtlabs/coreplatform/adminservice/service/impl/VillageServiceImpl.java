@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -44,6 +45,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
+import com.mdtlabs.coreplatform.adminservice.model.dto.RegionUploadResult;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DivisionRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
@@ -111,7 +113,45 @@ public class VillageServiceImpl implements VillageService {
     private static final String[] DISPLAY_VALUE_KEYS_NON_COMMUNITY =
             new String[]{AdminConstants.DISPLAY_KEY_REGION, AdminConstants.DISPLAY_KEY_COUNTY,
                     AdminConstants.DISPLAY_KEY_SUB_COUNTY, AdminConstants.DISPLAY_KEY_VILLAGE};
-    private static final String MSG_FOR_SUB_VILLAGE = " for sub village: ";
+    private static final String IDX_DISTRICT_CODE_GLOBAL = "district_code_active_uidx";
+    private static final String IDX_DISTRICT_CODE_DIVISION = "district_code_division_active_uidx";
+    private static final String IDX_DIVISION_CODE_COUNTRY = "division_code_country_active_uidx";
+    private static final String IDX_CHIEFDOM_CODE_DISTRICT = "chiefdom_code_district_active_uidx";
+    private static final String IDX_VILLAGE_CODE_CHIEFDOM = "village_code_chiefdom_active_uidx";
+    private static final String IDX_SUB_VILLAGE_CODE_VILLAGE = "sub_village_code_village_active_uidx";
+
+    /**
+     * Thread-safe counters for one upload. {@code matched} and {@code created} increment on
+     * every entity touch (each spreadsheet row × district/chiefdom/village/sub-village),
+     * not distinct IDs. A 1000-row re-upload of one district therefore reports
+     * {@code matched} in the thousands. Use {@code created == 0} as the idempotent
+     * re-upload signal; do not treat the numbers as a census of locations.
+     */
+    private static final class UploadStats {
+        private final AtomicInteger matched = new AtomicInteger();
+        private final AtomicInteger created = new AtomicInteger();
+        private final Map<String, String> seenParentCodes = new ConcurrentHashMap<>();
+
+        void matched() {
+            matched.incrementAndGet();
+        }
+
+        void created() {
+            created.incrementAndGet();
+        }
+
+        /**
+         * @return false when another row already used this (parent, code) with a different name
+         */
+        boolean claimParentCode(String scopeKey, String name) {
+            String previous = seenParentCodes.putIfAbsent(scopeKey, name);
+            return previous == null || previous.equalsIgnoreCase(name);
+        }
+
+        RegionUploadResult toResult() {
+            return new RegionUploadResult(matched.get(), created.get());
+        }
+    }
 
     private record HandleDistrictRequest(
             String countryName, String districtName, String districtCode, Long countryId,
@@ -132,7 +172,8 @@ public class VillageServiceImpl implements VillageService {
             Map<String, Map<String, Map<String, Object>>> countryDivision,
             Map<String, Map<String, Map<String, Object>>> districtChiefdom,
             Map<String, Map<String, Map<String, Object>>> chiefdomVillage,
-            Map<Long, Object> subVillageLocks) {}
+            Map<Long, Object> subVillageLocks,
+            UploadStats stats) {}
 
     public VillageServiceImpl(ChiefdomRepository chiefdomRepository, CountryRepository countryRepository,
             DistrictRepository districtRepository, DivisionRepository divisionRepository,
@@ -361,7 +402,7 @@ public class VillageServiceImpl implements VillageService {
         // Per-upload map so concurrent uploads never clear each other's per-village locks.
         Map<Long, Object> subVillageLocks = new ConcurrentHashMap<>();
         return new UploadContext(isCommunity, headerLabels, countryMap, countryDistrict, countryDivision,
-                districtChiefdom, chiefdomVillage, subVillageLocks);
+                districtChiefdom, chiefdomVillage, subVillageLocks, new UploadStats());
     }
 
     private record UploadRowData(int rowNum, Map<String, String> rowMap) {}
@@ -463,54 +504,57 @@ public class VillageServiceImpl implements VillageService {
     private void processParsedUploadRow(int rowNum, Map<String, String> rowMap, UploadContext context) {
         ParsedUploadRow parsed = parseUploadRow(rowMap, context);
         if (!parsed.validCodes()) {
-            Logger.logWarn("Invalid code(s) in row " + rowNum);
+            recordIssue(rowNum, "blank or invalid district/chiefdom/village code");
             return;
         }
         if (!isValidName(parsed.chiefdomName(), parsed.villageName(), parsed.districtName())) {
-            Logger.logWarn("Invalid name(s) in row " + rowNum);
+            recordIssue(rowNum, "invalid district/chiefdom/village name");
             return;
         }
         if (StringUtils.isEmpty(parsed.countryName()) || StringUtils.isEmpty(parsed.districtName())
                 || StringUtils.isEmpty(parsed.chiefdomName()) || StringUtils.isEmpty(parsed.villageName())) {
-            Logger.logError("Required field(s) missing in row " + rowNum);
+            recordIssue(rowNum, "required field(s) missing");
             throw new DataNotFoundException(10001);
         }
         Long resolvedCountryId = context.countryMap().get(parsed.countryName().toLowerCase());
         if (Objects.isNull(resolvedCountryId)) {
-            Logger.logError("Country '" + parsed.countryName() + "' not found in row " + rowNum);
+            recordIssue(rowNum, "country '" + parsed.countryName() + "' not found");
             throw new DataNotFoundException(10001);
         }
         if (context.isCommunity()) {
             updateCountryRegionCodeFromUpload(resolvedCountryId, parsed.countryName(), parsed.countryCode(), rowNum);
         }
-        persistHierarchyFromUploadRow(parsed, context, resolvedCountryId);
+        persistHierarchyFromUploadRow(parsed, context, resolvedCountryId, rowNum);
     }
 
-    private void persistHierarchyFromUploadRow(ParsedUploadRow parsed, UploadContext context, Long resolvedCountryId) {
+    private void persistHierarchyFromUploadRow(ParsedUploadRow parsed, UploadContext context, Long resolvedCountryId,
+            int rowNum) {
         Long divisionId = null;
         if (context.isCommunity() && (StringUtils.isNotBlank(parsed.divisionName()) || StringUtils.isNotBlank(parsed.divisionCode()))) {
             divisionId = handleDivision(parsed.countryName(), parsed.divisionName(), parsed.divisionCode(),
-                    resolvedCountryId, context.countryDivision(), context.isCommunity());
+                    resolvedCountryId, context.countryDivision(), context.isCommunity(), context.stats(), rowNum);
         }
         HandleDistrictRequest districtRequest = new HandleDistrictRequest(parsed.countryName(), parsed.districtName(),
                 parsed.districtCode(), resolvedCountryId, divisionId, parsed.divisionName(),
                 context.countryDistrict(), context.countryDivision(), context.isCommunity());
-        Long districtId = handleDistrict(districtRequest);
+        Long districtId = handleDistrict(districtRequest, context.stats(), rowNum);
         if (Objects.isNull(districtId)) {
             return;
         }
         Long chiefdomId = handleChiefdom(parsed.districtName(), parsed.chiefdomName(), parsed.chiefdomCode(),
-                districtId, context.districtChiefdom(), context.isCommunity(), resolvedCountryId);
+                districtId, context.districtChiefdom(), context.isCommunity(), resolvedCountryId,
+                context.stats(), rowNum);
         if (Objects.isNull(chiefdomId)) {
             return;
         }
         HandleVillageRequest villageRequest = new HandleVillageRequest(parsed.districtName(), parsed.chiefdomName(),
                 parsed.villageName(), parsed.villageCode(), resolvedCountryId, districtId, chiefdomId,
                 context.chiefdomVillage(), context.isCommunity());
-        Long villageId = handleVillage(villageRequest);
+        Long villageId = handleVillage(villageRequest, context.stats(), rowNum);
         if (Objects.nonNull(villageId) && context.isCommunity() && !StringUtils.isEmpty(parsed.subVillageName())) {
             handleSubVillage(parsed.villageName(), parsed.subVillageName(), parsed.subVillageCode(),
-                    villageId, resolvedCountryId, districtId, chiefdomId, context.subVillageLocks());
+                    villageId, resolvedCountryId, districtId, chiefdomId, context.subVillageLocks(),
+                    context.stats(), rowNum);
         }
     }
 
@@ -571,12 +615,11 @@ public class VillageServiceImpl implements VillageService {
     /**
      * {@inheritDoc}
      * <p>
-     * Intentionally does not aggregate or return per-row skip reasons. Duplicate district code
-     * (and other row skips) are emitted via {@code Logger.logWarn}/{@code logInfo} only; the HTTP
-     * response remains a generic file-upload success. Operators must watch logs for large uploads.
+     * Returns matched-vs-created <em>touch</em> counts so {@code created == 0} shows a
+     * re-upload inserted nothing (UHIS-1872). Counts are not distinct location IDs.
      * </p>
      */
-    public void uploadRegionFile(MultipartFile file, List<String> appTypes, Long countryId) {
+    public RegionUploadResult uploadRegionFile(MultipartFile file, List<String> appTypes, Long countryId) {
         validateUploadFile(file, countryId);
 
         String fingerprint = computeUploadFingerprint(file, countryId);
@@ -598,6 +641,7 @@ public class VillageServiceImpl implements VillageService {
             UploadContext context = buildUploadContext(appTypes, sheet, countryId, formatter);
             processUploadRows(sheet, formatter, context);
             redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
+            return context.stats().toResult();
         } catch (DataNotFoundException e) {
             // Re-throw DataNotFoundException as-is (e.g., from validateHeaders or row validation)
             throw e;
@@ -711,168 +755,447 @@ public class VillageServiceImpl implements VillageService {
      */
     private Long handleRegion(String regionType, String parentName, String regionName, String regionCode,
                              Long parentId, Map<String, Map<String, Map<String, Object>>> regionMap,
-                             boolean isCommunity, Long countryId) {
+                             boolean isCommunity, Long countryId, UploadStats stats, int rowNum) {
         Map<String, Map<String, Object>> regions = regionMap.computeIfAbsent(parentName.toLowerCase(),
                 k -> new ConcurrentHashMap<>());
-        // Fine-grained lock on this parent's region map only: duplicate rules scan all siblings
-        // (name/code mismatch), which ConcurrentHashMap.compute(key) alone cannot protect.
         synchronized (regions) {
-            Long regionId = null;
-
-            for (Map.Entry<String, Map<String, Object>> entry : regions.entrySet()) {
-                String existingRegionName = entry.getKey();
-                Map<String, Object> regionInfo = entry.getValue();
-                String existingRegionCode = Objects.isNull(regionInfo) ? "" : String.valueOf(regionInfo.get(FieldConstants.CODE));
-                boolean codesMatch = regionType.equals(AdminConstants.KEY_DISTRICT_NAME)
-                        ? sameDistrictCode(existingRegionCode, regionCode)
-                        : existingRegionCode.equals(regionCode);
-
-                if (isCommunity) {
-                    if (codesMatch && !existingRegionName.equalsIgnoreCase(regionName)) {
-                        Logger.logInfo("Skipping row due to " + regionType + " code/name mismatch: " + regionName + " | " + regionCode);
-                        return null;
-                    }
-
-                    if (!codesMatch && existingRegionName.equalsIgnoreCase(regionName)) {
-                        Logger.logInfo("Skipping row due to " + regionType + " code/name mismatch: " + regionName + " | " + regionCode);
-                        return null;
-                    }
-
-                    if (existingRegionName.equalsIgnoreCase(regionName) && codesMatch) {
-                        regionId = (Long) regionInfo.get(Constants.ID);
-                        return regionId;
-                    }
-                } else {
-                    if (existingRegionName.equalsIgnoreCase(regionName)) {
-                        regionId = (Long) regionInfo.get(Constants.ID);
-                        return regionId;
-                    }
-                }
-
-            }
-
-            if (Objects.isNull(regionId)) {
-                Long parentTenantId = getParentTenantId(regions, null);
-                if (parentTenantId == null) {
-                    parentTenantId = resolveParentTenantIdForNewRegion(regionType, parentId);
-                }
-                if (parentTenantId == null) {
-                    parentTenantId = parentId;
-                }
-                if (regionType.equals(AdminConstants.KEY_DISTRICT_NAME) && isCommunity
-                        && districtRepository.existsByNumericCodeAndIsDeletedFalse(regionCode)) {
-                    // No upload skip-report API — duplicate district code is log-only (operators must watch logs).
-                    Logger.logWarn("Skipping district creation: code '" + regionCode
-                            + "' is already in use by another active district (" + regionName + ")");
+            Long mappedId = findRegionIdInMap(regions, regionType, regionName, regionCode, isCommunity, stats, rowNum);
+            if (mappedId != null) {
+                if (mappedId == Long.MIN_VALUE) {
                     return null;
                 }
-
-                Organization org = createTenant(regionType, parentTenantId, regionName);
-
-                if (regionType.equals(AdminConstants.KEY_DISTRICT_NAME)) {
-                    District savedDistrict = saveNewDistrictCatchingCodeConflict(
-                            isCommunity
-                                    ? new District(regionName, regionCode, countryId, org.getId())
-                                    : new District(regionName, countryId, org.getId()),
-                            regionCode, regionName);
-                    if (savedDistrict == null) {
+                markMatched(stats);
+                return mappedId;
+            }
+            if (isCommunity && StringUtils.isNotBlank(regionCode)) {
+                Long dbId = findExistingRegionInDb(regionType, regionName, regionCode, parentId, countryId,
+                        regions, regionMap, parentName, stats, rowNum);
+                if (dbId != null) {
+                    if (dbId == Long.MIN_VALUE) {
                         return null;
                     }
-                    regionId = savedDistrict.getId();
-                } else {
-                    regionId = chiefdomRepository.save(
-                            isCommunity
-                                    ? new Chiefdom(regionName, regionCode, countryId, parentId, org.getId())
-                                    : new Chiefdom(regionName, countryId, parentId, org.getId())
-                    ).getId();
+                    return dbId;
                 }
-
-                updateOrganization(org, regionId);
-                // Store the *parent's* tenant id in metadata maps so sibling creation resolves correct parent org.
-                // (org.getId() is this region's tenant id and must NOT be used as "parentTenantId".)
-                updateMap(regions, regionName.toLowerCase(), regionId, regionCode, parentTenantId);
-                createMap(regionMap, parentName.toLowerCase(), regionName.toLowerCase(), regionId, regionCode, parentTenantId);
             }
 
+            Long parentTenantId = getParentTenantId(regions, null);
+            if (parentTenantId == null) {
+                parentTenantId = resolveParentTenantIdForNewRegion(regionType, parentId);
+            }
+            if (parentTenantId == null) {
+                parentTenantId = parentId;
+            }
+
+            Long regionId = insertRegion(regionType, regionName, regionCode, parentId, countryId, isCommunity,
+                    parentTenantId, stats, rowNum);
+            if (regionId == null) {
+                return null;
+            }
+            updateMap(regions, regionName.toLowerCase(), regionId, regionCode, parentTenantId);
+            createMap(regionMap, parentName.toLowerCase(), regionName.toLowerCase(), regionId, regionCode, parentTenantId);
             return regionId;
+        }
+    }
+
+    /**
+     * @return existing id to reuse, or null to keep scanning / insert. Returns {@code -1L} sentinel
+     * is not used; conflicts report an issue and return null from {@link #handleRegion}.
+     */
+    private Long findRegionIdInMap(Map<String, Map<String, Object>> regions, String regionType,
+            String regionName, String regionCode, boolean isCommunity, UploadStats stats, int rowNum) {
+        Long nameMatchBlankCodeId = null;
+        for (Map.Entry<String, Map<String, Object>> entry : regions.entrySet()) {
+            String existingRegionName = entry.getKey();
+            Map<String, Object> regionInfo = entry.getValue();
+            String existingRegionCode = Objects.isNull(regionInfo) ? "" : String.valueOf(regionInfo.get(FieldConstants.CODE));
+            boolean codesMatch = regionType.equals(AdminConstants.KEY_DISTRICT_NAME)
+                    ? sameDistrictCode(existingRegionCode, regionCode)
+                    : existingRegionCode.equals(normalizeRegionCode(regionCode));
+
+            if (!isCommunity) {
+                if (existingRegionName.equalsIgnoreCase(regionName)) {
+                    return (Long) regionInfo.get(Constants.ID);
+                }
+                continue;
+            }
+            if (codesMatch && StringUtils.isNotBlank(existingRegionCode)) {
+                if (nameConflictsOnCodeMatch(existingRegionName, regionName, rowNum,
+                        regionType.equals(AdminConstants.KEY_DISTRICT_NAME) ? "district" : "chiefdom",
+                        regionCode)) {
+                    return Long.MIN_VALUE;
+                }
+                return (Long) regionInfo.get(Constants.ID);
+            }
+            if (existingRegionName.equalsIgnoreCase(regionName)) {
+                if (StringUtils.isBlank(existingRegionCode) || Constants.EMPTY.equals(existingRegionCode)
+                        || "null".equalsIgnoreCase(existingRegionCode)) {
+                    nameMatchBlankCodeId = (Long) regionInfo.get(Constants.ID);
+                } else if (!codesMatch) {
+                    recordIssue(rowNum, regionType + " code '" + regionCode
+                            + "' conflicts with existing code '" + existingRegionCode + "' for name " + regionName);
+                    return Long.MIN_VALUE;
+                }
+            }
+        }
+        return nameMatchBlankCodeId;
+    }
+
+    private Long findExistingRegionInDb(String regionType, String regionName, String regionCode, Long parentId,
+            Long countryId, Map<String, Map<String, Object>> regions,
+            Map<String, Map<String, Map<String, Object>>> regionMap, String parentName,
+            UploadStats stats, int rowNum) {
+        if (regionType.equals(AdminConstants.KEY_DISTRICT_NAME)) {
+            District byCode = districtRepository.findByNumericCodeAndIsDeletedFalse(regionCode);
+            if (byCode != null) {
+                if (!registerExistingDistrictWithoutRenaming(byCode, regionName, regionCode, regions, regionMap,
+                        parentName, rowNum)) {
+                    return Long.MIN_VALUE;
+                }
+                markMatched(stats);
+                return byCode.getId();
+            }
+            District byName = districtRepository.findByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(regionName, countryId);
+            if (byName != null) {
+                if (StringUtils.isNotBlank(byName.getCode()) && !sameDistrictCode(byName.getCode(), regionCode)) {
+                    recordIssue(rowNum, "district code '" + regionCode
+                            + "' conflicts with stored code '" + byName.getCode() + "' for " + regionName);
+                    return Long.MIN_VALUE;
+                }
+                if (isBlankStoredValue(byName.getCode()) && StringUtils.isNotBlank(regionCode)) {
+                    byName.setCode(regionCode);
+                    districtRepository.save(byName);
+                }
+                registerRegionInMaps(regions, regionMap, parentName, byName.getName(), byName.getId(),
+                        normalizeRegionCode(byName.getCode()), byName.getTenantId());
+                markMatched(stats);
+                return byName.getId();
+            }
+            return null;
+        }
+        Chiefdom byCode = chiefdomRepository.findByCodeAndDistrictIdAndIsDeletedFalse(regionCode, parentId);
+        if (byCode != null) {
+            if (nameConflictsOnCodeMatch(byCode.getName(), regionName, rowNum, "chiefdom",
+                    regionCode)) {
+                return Long.MIN_VALUE;
+            }
+            if (isBlankStoredValue(byCode.getName()) && StringUtils.isNotBlank(regionName)) {
+                byCode.setName(regionName);
+                chiefdomRepository.save(byCode);
+            }
+            String storedName = !isBlankStoredValue(byCode.getName()) ? byCode.getName() : regionName;
+            registerRegionInMaps(regions, regionMap, parentName, storedName, byCode.getId(),
+                    normalizeRegionCode(byCode.getCode()), byCode.getTenantId());
+            markMatched(stats);
+            return byCode.getId();
+        }
+        Chiefdom byName = chiefdomRepository.findByNameIgnoreCaseAndDistrictIdAndIsDeletedFalse(regionName, parentId);
+        if (byName != null) {
+            if (StringUtils.isNotBlank(byName.getCode()) && !byName.getCode().equals(regionCode)) {
+                recordIssue(rowNum, "chiefdom code '" + regionCode
+                        + "' conflicts with stored code '" + byName.getCode() + "' for " + regionName);
+                return Long.MIN_VALUE;
+            }
+            if (isBlankStoredValue(byName.getCode()) && StringUtils.isNotBlank(regionCode)) {
+                byName.setCode(regionCode);
+                chiefdomRepository.save(byName);
+            }
+            registerRegionInMaps(regions, regionMap, parentName, byName.getName(), byName.getId(),
+                    normalizeRegionCode(byName.getCode()), byName.getTenantId());
+            markMatched(stats);
+            return byName.getId();
+        }
+        return null;
+    }
+
+    /**
+     * Code is identity. Never rename a stored district; fill name only when it is blank.
+     *
+     * @return false when the sheet name conflicts with a non-blank stored name
+     */
+    private boolean registerExistingDistrictWithoutRenaming(District district, String regionName, String regionCode,
+            Map<String, Map<String, Object>> regions, Map<String, Map<String, Map<String, Object>>> regionMap,
+            String parentName, int rowNum) {
+        if (nameConflictsOnCodeMatch(district.getName(), regionName, rowNum, "district",
+                regionCode)) {
+            return false;
+        }
+        if (isBlankStoredValue(district.getName()) && StringUtils.isNotBlank(regionName)) {
+            district.setName(regionName);
+            districtRepository.save(district);
+        }
+        String mapName = !isBlankStoredValue(district.getName()) ? district.getName() : regionName;
+        String mapCode = !isBlankStoredValue(district.getCode()) ? district.getCode() : regionCode;
+        registerRegionInMaps(regions, regionMap, parentName, mapName, district.getId(),
+                normalizeRegionCode(mapCode), district.getTenantId());
+        return true;
+    }
+
+    private void registerRegionInMaps(Map<String, Map<String, Object>> regions,
+            Map<String, Map<String, Map<String, Object>>> regionMap, String parentName, String regionName,
+            Long regionId, String regionCode, Long parentTenantId) {
+        updateMap(regions, regionName.toLowerCase(), regionId, regionCode, parentTenantId);
+        createMap(regionMap, parentName.toLowerCase(), regionName.toLowerCase(), regionId, regionCode, parentTenantId);
+    }
+
+    private Long insertRegion(String regionType, String regionName, String regionCode, Long parentId, Long countryId,
+            boolean isCommunity, Long parentTenantId, UploadStats stats, int rowNum) {
+        Organization org = createTenant(regionType, parentTenantId, regionName);
+        try {
+            Long regionId;
+            if (regionType.equals(AdminConstants.KEY_DISTRICT_NAME)) {
+                District savedDistrict = saveNewDistrictCatchingCodeConflict(
+                        isCommunity
+                                ? new District(regionName, regionCode, countryId, org.getId())
+                                : new District(regionName, countryId, org.getId()),
+                        regionCode, regionName);
+                if (savedDistrict == null) {
+                    District existing = StringUtils.isNotBlank(regionCode)
+                            ? districtRepository.findByNumericCodeAndIsDeletedFalse(regionCode) : null;
+                    if (existing != null) {
+                        if (nameConflictsOnCodeMatch(existing.getName(), regionName, rowNum, "district", regionCode)) {
+                            discardOrphanOrganization(org);
+                            return null;
+                        }
+                        reuseExistingTenant(org, existing.getId(), existing.getTenantId());
+                        markMatched(stats);
+                        return existing.getId();
+                    }
+                    discardOrphanOrganization(org);
+                    recordIssue(rowNum, "district code '" + regionCode + "' already exists");
+                    return null;
+                }
+                regionId = savedDistrict.getId();
+            } else {
+                regionId = saveNewChiefdomCatchingCodeConflict(
+                        isCommunity
+                                ? new Chiefdom(regionName, regionCode, countryId, parentId, org.getId())
+                                : new Chiefdom(regionName, countryId, parentId, org.getId()),
+                        regionCode, parentId);
+                if (regionId == null) {
+                    Chiefdom existing = chiefdomRepository.findByCodeAndDistrictIdAndIsDeletedFalse(regionCode, parentId);
+                    if (existing != null && nameConflictsOnCodeMatch(existing.getName(), regionName, rowNum,
+                            "chiefdom", regionCode)) {
+                        discardOrphanOrganization(org);
+                        return null;
+                    }
+                    if (existing != null) {
+                        reuseExistingTenant(org, existing.getId(), existing.getTenantId());
+                        markMatched(stats);
+                        return existing.getId();
+                    }
+                    discardOrphanOrganization(org);
+                    return null;
+                }
+            }
+            updateOrganization(org, regionId);
+            markCreated(stats);
+            return regionId;
+        } catch (DataIntegrityViolationException ex) {
+            discardOrphanOrganization(org);
+            throw ex;
+        }
+    }
+
+    /**
+     * After a unique-index race, keep the stored entity's tenant. Delete the org created
+     * for the failed insert; only link it if the existing row has no tenant.
+     */
+    private void reuseExistingTenant(Organization createdOrg, Long existingFormDataId, Long existingTenantId) {
+        if (existingTenantId != null) {
+            discardOrphanOrganization(createdOrg);
+            return;
+        }
+        if (createdOrg != null && existingFormDataId != null) {
+            updateOrganization(createdOrg, existingFormDataId);
+        }
+    }
+
+    private void discardOrphanOrganization(Organization createdOrg) {
+        if (createdOrg == null || createdOrg.getId() == null) {
+            return;
+        }
+        try {
+            organizationRepository.deleteById(createdOrg.getId());
+        } catch (Exception e) {
+            Logger.logWarn("Could not delete orphan organization " + createdOrg.getId() + ": " + e.getMessage());
         }
     }
 
     /**
      * Handles the processing of a district entity. When divisionId is non-null, supports re-upload: finds existing
      * district (including those with null division_id) and updates division_id; otherwise creates new district with divisionId.
-     *
-     * @param countryName     the country name
-     * @param districtName    the district name
-     * @param districtCode    the district code
-     * @param countryId       the country id
-     * @param divisionId      optional division id (when row has Division); null for legacy upload
-     * @param divisionName    optional division name (for resolving division tenant when creating new district)
-     * @param countryDistrict map country -> district name -> district info
-     * @param countryDivision map country -> division name -> division info (for division tenant when creating)
-     * @param isCommunity     whether community hierarchy
-     * @return the district id, or null if duplicate/skip
      */
-    private Long handleDistrict(HandleDistrictRequest request) {
+    private Long handleDistrict(HandleDistrictRequest request, UploadStats stats, int rowNum) {
+        if (request.isCommunity() && StringUtils.isNotBlank(request.districtCode())
+                && stats != null && !stats.claimParentCode("district|" + request.districtCode(), request.districtName())) {
+            recordIssue(rowNum, "duplicate district code '" + request.districtCode()
+                    + "' with a different name in this file");
+            return null;
+        }
         if (request.divisionId() == null) {
             return handleRegion(AdminConstants.KEY_DISTRICT_NAME, request.countryName(), request.districtName(),
                     request.districtCode(), request.countryId(), request.countryDistrict(),
-                    request.isCommunity(), request.countryId());
+                    request.isCommunity(), request.countryId(), stats, rowNum);
         }
         String countryKey = request.countryName().toLowerCase();
         Map<String, Map<String, Object>> districts = request.countryDistrict()
                 .computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>());
-        // Serialize find-or-create for districts under the same country (re-upload + division link).
         synchronized (districts) {
-            Long existingDistrictId = findExistingDistrictWithDivision(request);
+            Long existingDistrictId = findExistingDistrictWithDivision(request, rowNum);
+            if (existingDistrictId != null && existingDistrictId == Long.MIN_VALUE) {
+                return null;
+            }
             if (existingDistrictId != null) {
+                markMatched(stats);
                 return existingDistrictId;
             }
-            return createDistrictWithDivision(request);
+            return createDistrictWithDivision(request, stats, rowNum);
         }
     }
 
-    private Long findExistingDistrictWithDivision(HandleDistrictRequest request) {
+    /**
+     * Community: match on numeric district code (FHIR {@code partition_id}) only.
+     * Name-only hits with a different stored code are skipped — never {@code setCode}
+     * on an existing district (global unique {@code district_code_active_uidx}).
+     *
+     * @return existing id, {@code Long.MIN_VALUE} to skip the row, or {@code null} to create
+     */
+    private Long findExistingDistrictWithDivision(HandleDistrictRequest request, int rowNum) {
         String countryKey = request.countryName().toLowerCase();
         String districtKey = request.districtName().toLowerCase();
         Map<String, Map<String, Object>> districts = request.countryDistrict().get(countryKey);
         if (districts == null) {
+            return lookupActiveDistrictByNumericCode(request, rowNum);
+        }
+        if (request.isCommunity()) {
+            Long byCode = findDistrictInMapByNumericCode(districts, request, rowNum);
+            if (byCode != null) {
+                return byCode;
+            }
+            Long byCodeInDb = lookupActiveDistrictByNumericCode(request, rowNum);
+            if (byCodeInDb != null) {
+                return byCodeInDb;
+            }
+            if (hasDistrictNameMatchWithDifferentCode(districts, districtKey, request.districtCode(), rowNum)) {
+                return Long.MIN_VALUE;
+            }
             return null;
         }
         for (Map.Entry<String, Map<String, Object>> entry : districts.entrySet()) {
-            String existingName = entry.getKey();
+            if (!entry.getKey().equalsIgnoreCase(districtKey)) {
+                continue;
+            }
             Map<String, Object> info = entry.getValue();
             if (info == null) {
                 continue;
             }
-            String existingCode = String.valueOf(info.get(FieldConstants.CODE));
-            boolean match = request.isCommunity()
-                    ? existingName.equalsIgnoreCase(districtKey)
-                        && sameDistrictCode(existingCode, request.districtCode())
-                    : existingName.equalsIgnoreCase(districtKey);
-            if (!match) {
-                continue;
-            }
-            Long districtId = (Long) info.get(FieldConstants.ID);
-            District district = districtRepository.findById(districtId).orElse(null);
-            if (district != null && !district.isDeleted()) {
-                if (district.getDivisionId() == null) {
-                    district.setDivisionId(request.divisionId());
-                    districtRepository.save(district);
-                }
-                return districtId;
-            }
-            return null;
+            return attachDivisionIfMissing(request, (Long) info.get(FieldConstants.ID));
         }
         return null;
     }
 
-    private Long createDistrictWithDivision(HandleDistrictRequest request) {
-        if (request.isCommunity() && districtRepository.existsByNumericCodeAndIsDeletedFalse(request.districtCode())) {
-            // No upload skip-report API — duplicate district code is log-only (operators must watch logs).
-            Logger.logWarn("Skipping district creation: code '" + request.districtCode()
-                    + "' is already in use by another active district (" + request.districtName() + ")");
+    private Long findDistrictInMapByNumericCode(Map<String, Map<String, Object>> districts,
+            HandleDistrictRequest request, int rowNum) {
+        if (StringUtils.isBlank(request.districtCode())) {
             return null;
+        }
+        for (Map.Entry<String, Map<String, Object>> entry : districts.entrySet()) {
+            Map<String, Object> info = entry.getValue();
+            if (info == null) {
+                continue;
+            }
+            if (!sameDistrictCode(String.valueOf(info.get(FieldConstants.CODE)), request.districtCode())) {
+                continue;
+            }
+            if (nameConflictsOnCodeMatch(entry.getKey(), request.districtName(), rowNum,
+                    "district", request.districtCode())) {
+                return Long.MIN_VALUE;
+            }
+            Long attached = attachDivisionIfMissing(request, (Long) info.get(FieldConstants.ID));
+            if (attached != null) {
+                return attached;
+            }
+        }
+        return null;
+    }
+
+    private Long lookupActiveDistrictByNumericCode(HandleDistrictRequest request, int rowNum) {
+        if (!request.isCommunity() || StringUtils.isBlank(request.districtCode())) {
+            return null;
+        }
+        District byCode = districtRepository.findByNumericCodeAndIsDeletedFalse(request.districtCode());
+        if (byCode == null || byCode.isDeleted()) {
+            return null;
+        }
+        if (nameConflictsOnCodeMatch(byCode.getName(), request.districtName(), rowNum,
+                "district", request.districtCode())) {
+            return Long.MIN_VALUE;
+        }
+        if (isBlankStoredValue(byCode.getName()) && StringUtils.isNotBlank(request.districtName())) {
+            byCode.setName(request.districtName());
+            districtRepository.save(byCode);
+        }
+        return attachDivisionIfMissing(request, byCode.getId());
+    }
+
+    /**
+     * Updates {@code division_id} when the stored district has none. Does not change
+     * {@code code} — that value is the FHIR partition id.
+     */
+    private Long attachDivisionIfMissing(HandleDistrictRequest request, Long districtId) {
+        if (districtId == null) {
+            return null;
+        }
+        District district = districtRepository.findById(districtId).orElse(null);
+        if (district == null || district.isDeleted()) {
+            return null;
+        }
+        if (district.getDivisionId() == null && request.divisionId() != null) {
+            district.setDivisionId(request.divisionId());
+            districtRepository.save(district);
+        }
+        return districtId;
+    }
+
+    private boolean hasDistrictNameMatchWithDifferentCode(Map<String, Map<String, Object>> districts,
+            String districtKey, String requestCode, int rowNum) {
+        for (Map.Entry<String, Map<String, Object>> entry : districts.entrySet()) {
+            if (!entry.getKey().equalsIgnoreCase(districtKey)) {
+                continue;
+            }
+            Map<String, Object> info = entry.getValue();
+            String existingCode = info == null ? "" : String.valueOf(info.get(FieldConstants.CODE));
+            if (sameDistrictCode(existingCode, requestCode)) {
+                continue;
+            }
+            recordIssue(rowNum, "district code '" + requestCode
+                    + "' conflicts with stored code '" + existingCode + "' for " + districtKey);
+            return true;
+        }
+        return false;
+    }
+
+    private Long createDistrictWithDivision(HandleDistrictRequest request, UploadStats stats, int rowNum) {
+        if (request.isCommunity() && StringUtils.isNotBlank(request.districtCode())) {
+            District existing = districtRepository.findByNumericCodeAndIsDeletedFalse(request.districtCode());
+            if (existing != null) {
+                if (nameConflictsOnCodeMatch(existing.getName(), request.districtName(), rowNum,
+                        "district", request.districtCode())) {
+                    return null;
+                }
+                if (isBlankStoredValue(existing.getName()) && StringUtils.isNotBlank(request.districtName())) {
+                    existing.setName(request.districtName());
+                    districtRepository.save(existing);
+                }
+                if (existing.getDivisionId() == null && request.divisionId() != null) {
+                    existing.setDivisionId(request.divisionId());
+                    districtRepository.save(existing);
+                }
+                registerCreatedDistrictInMaps(request, existing.getId(),
+                        resolveDistrictParentTenantId(request, request.countryName().toLowerCase()));
+                markMatched(stats);
+                return existing.getId();
+            }
         }
         String countryKey = request.countryName().toLowerCase();
         String districtKey = request.districtName().toLowerCase();
@@ -884,29 +1207,57 @@ public class VillageServiceImpl implements VillageService {
                 : new District(request.districtName(), request.countryId(), request.divisionId(), org.getId());
         district = saveNewDistrictCatchingCodeConflict(district, request.districtCode(), request.districtName());
         if (district == null) {
+            District raced = StringUtils.isNotBlank(request.districtCode())
+                    ? districtRepository.findByNumericCodeAndIsDeletedFalse(request.districtCode()) : null;
+            if (raced != null) {
+                if (nameConflictsOnCodeMatch(raced.getName(), request.districtName(), rowNum,
+                        "district", request.districtCode())) {
+                    discardOrphanOrganization(org);
+                    return null;
+                }
+                reuseExistingTenant(org, raced.getId(), raced.getTenantId());
+                markMatched(stats);
+                return raced.getId();
+            }
+            discardOrphanOrganization(org);
+            recordIssue(rowNum, "district code '" + request.districtCode() + "' already exists");
             return null;
         }
         updateOrganization(org, district.getId());
+        registerCreatedDistrictInMaps(request, district.getId(), parentTenantId);
+        markCreated(stats);
+        return district.getId();
+    }
+
+    private void registerCreatedDistrictInMaps(HandleDistrictRequest request, Long districtId, Long parentTenantId) {
+        String countryKey = request.countryName().toLowerCase();
+        String districtKey = request.districtName().toLowerCase();
         Map<String, Map<String, Object>> inner = request.countryDistrict().computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>());
-        updateMap(inner, districtKey, district.getId(), normalizeRegionCode(request.districtCode()), parentTenantId);
+        updateMap(inner, districtKey, districtId, normalizeRegionCode(request.districtCode()), parentTenantId);
         Map<String, Object> districtInfo = inner.get(districtKey);
         if (districtInfo != null) {
             districtInfo.put(AdminConstants.KEY_DIVISION_ID, request.divisionId());
         }
-        return district.getId();
     }
 
     /**
-     * Inserts a district; on concurrent duplicate of {@code district_code_active_uidx} (user-service
-     * migration), skips the row. Pre-check {@code existsByNumericCode…} is best-effort only — the DB
-     * unique index is the source of truth when the migration is live.
+     * Inserts a district; on concurrent duplicate of {@code district_code_active_uidx} (source of
+     * truth, {@code CAST(code AS bigint)}) or {@code district_code_division_active_uidx}
+     * (narrative {@code (code, parent)} — largely redundant; same code in two divisions is
+     * already illegal), returns null so the caller can match-and-reuse.
+     * Postgres may report either index name. Unique races must not become INVALID_FILE (10003).
+     * <p>
+     * Requires user-service Flyway {@code V2026_08_18_001} in the same release window as
+     * spice-service {@code feature/uhis-1875} (inventory → this Flyway → spice-service jar).
+     * Upsert without indexes still allows duplicate inserts; indexes without this catch
+     * bubble unique violations to admin as raw DB / INVALID_FILE (10003).
+     * </p>
      */
     private District saveNewDistrictCatchingCodeConflict(District district, String code, String name) {
         try {
             return districtRepository.save(district);
         } catch (DataIntegrityViolationException ex) {
             if (isDistrictCodeUniqueIndexViolation(ex)) {
-                // No upload skip-report API — race on unique index is log-only (operators must watch logs).
                 Logger.logWarn("Skipping district creation: code '" + code
                         + "' conflicted under concurrency / unique index (" + name + ")");
                 return null;
@@ -915,10 +1266,78 @@ public class VillageServiceImpl implements VillageService {
         }
     }
 
-    private static boolean isDistrictCodeUniqueIndexViolation(DataIntegrityViolationException ex) {
+    private Long saveNewChiefdomCatchingCodeConflict(Chiefdom chiefdom, String code, Long districtId) {
+        try {
+            return chiefdomRepository.save(chiefdom).getId();
+        } catch (DataIntegrityViolationException ex) {
+            if (isUniqueIndexViolation(ex, IDX_CHIEFDOM_CODE_DISTRICT)) {
+                return null;
+            }
+            throw ex;
+        }
+    }
+
+    private Division saveNewDivisionCatchingCodeConflict(Division division, String code) {
+        try {
+            return divisionRepository.save(division);
+        } catch (DataIntegrityViolationException ex) {
+            if (isUniqueIndexViolation(ex, IDX_DIVISION_CODE_COUNTRY)) {
+                Logger.logWarn("Skipping division creation: code '" + code
+                        + "' conflicted under concurrency / unique index");
+                return null;
+            }
+            throw ex;
+        }
+    }
+
+    private static void markMatched(UploadStats stats) {
+        if (stats != null) {
+            stats.matched();
+        }
+    }
+
+    private static void markCreated(UploadStats stats) {
+        if (stats != null) {
+            stats.created();
+        }
+    }
+
+    private static void recordIssue(int rowNum, String message) {
+        Logger.logWarn(rowNum >= 0 ? "Row " + rowNum + ": " + message : message);
+    }
+
+    private static boolean isBlankStoredValue(String value) {
+        return StringUtils.isBlank(value) || Constants.EMPTY.equals(value) || "null".equalsIgnoreCase(value);
+    }
+
+    /**
+     * {@code (code, parent)} is identity. A non-blank stored name that disagrees with the sheet
+     * is a conflict (same rule as {@link UploadStats#claimParentCode}).
+     *
+     * @return true when the row should be skipped
+     */
+    private boolean nameConflictsOnCodeMatch(String storedName, String sheetName, int rowNum,
+            String entityLabel, String code) {
+        if (isBlankStoredValue(storedName) || storedName.equalsIgnoreCase(sheetName)) {
+            return false;
+        }
+        recordIssue(rowNum, entityLabel + " code '" + code + "' already exists as '" + storedName + "'");
+        return true;
+    }
+
+    private static boolean isUniqueIndexViolation(DataIntegrityViolationException ex, String indexName) {
         Throwable cause = ex.getMostSpecificCause();
         String message = cause != null ? String.valueOf(cause.getMessage()) : String.valueOf(ex.getMessage());
-        return message != null && message.contains("district_code_active_uidx");
+        return message != null && message.contains(indexName);
+    }
+
+    /**
+     * Postgres may report {@code district_code_active_uidx} (source of truth) or
+     * {@code district_code_division_active_uidx} (narrative {@code (code, parent)}). Catch both.
+     */
+    private static boolean isDistrictCodeUniqueIndexViolation(DataIntegrityViolationException ex) {
+        return isUniqueIndexViolation(ex, IDX_DISTRICT_CODE_GLOBAL)
+                || isUniqueIndexViolation(ex, IDX_DISTRICT_CODE_DIVISION);
     }
 
     private Long resolveDistrictParentTenantId(HandleDistrictRequest request, String countryKey) {
@@ -957,12 +1376,22 @@ public class VillageServiceImpl implements VillageService {
      * @return The ID of the processed or newly created chiefdom, or null if a duplicate was found
      */
     private Long handleChiefdom(String districtName, String chiefdomName, String chiefdomCode, Long districtId,
-                              Map<String, Map<String, Map<String, Object>>> districtChiefdom, boolean isCommunity, Long countryId) {
-        return handleRegion(AdminConstants.KEY_CHIEFDOM_NAME, districtName, chiefdomName, chiefdomCode, districtId, districtChiefdom, isCommunity, countryId);
+                              Map<String, Map<String, Map<String, Object>>> districtChiefdom, boolean isCommunity,
+                              Long countryId, UploadStats stats, int rowNum) {
+        if (isCommunity && StringUtils.isNotBlank(chiefdomCode) && stats != null
+                && !stats.claimParentCode("chiefdom|" + districtId + "|" + chiefdomCode, chiefdomName)) {
+            recordIssue(rowNum, "duplicate chiefdom code '" + chiefdomCode
+                    + "' under the same district with a different name");
+            return null;
+        }
+        return handleRegion(AdminConstants.KEY_CHIEFDOM_NAME, districtName, chiefdomName, chiefdomCode, districtId,
+                districtChiefdom, isCommunity, countryId, stats, rowNum);
     }
 
     /**
      * Resolves or creates a Division for the given country. Used during region upload when Division columns are present.
+     * Community identity is {@code (countryId, code)}; unique index {@code division_code_country_active_uidx}
+     * is the concurrent-upload backstop.
      *
      * @param countryName    the country name (for map lookup)
      * @param divisionName  the division name
@@ -973,7 +1402,8 @@ public class VillageServiceImpl implements VillageService {
      * @return the division id, or null if divisionName is blank
      */
     private Long handleDivision(String countryName, String divisionName, String divisionCode, Long countryId,
-                               Map<String, Map<String, Map<String, Object>>> countryDivision, boolean isCommunity) {
+                               Map<String, Map<String, Map<String, Object>>> countryDivision, boolean isCommunity,
+                               UploadStats stats, int rowNum) {
         if (StringUtils.isBlank(divisionName)) {
             return null;
         }
@@ -982,24 +1412,78 @@ public class VillageServiceImpl implements VillageService {
         Map<String, Map<String, Object>> divisions = countryDivision.computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>());
         // Serialize division resolve/create per country to preserve existing uniqueness rules.
         synchronized (divisions) {
-            Long existingId = findExistingDivisionInMap(countryKey, divisionKey, divisionCode, countryDivision, isCommunity);
+            Long existingId = findExistingDivisionInMap(countryKey, divisionKey, divisionCode, countryDivision,
+                    isCommunity, rowNum);
             if (existingId != null) {
+                if (existingId == Long.MIN_VALUE) {
+                    return null;
+                }
+                markMatched(stats);
                 return existingId;
+            }
+            if (isCommunity && StringUtils.isNotBlank(divisionCode)) {
+                Division byCode = divisionRepository.findByCountryIdAndCodeAndIsDeletedFalseAndIsActiveTrue(
+                        countryId, normalizeRegionCode(divisionCode));
+                if (byCode != null) {
+                    if (nameConflictsOnCodeMatch(byCode.getName(), divisionName, rowNum, "division", divisionCode)) {
+                        return null;
+                    }
+                    if (isBlankStoredValue(byCode.getName()) && StringUtils.isNotBlank(divisionName)) {
+                        byCode.setName(divisionName);
+                        byCode = divisionRepository.save(byCode);
+                    }
+                    markMatched(stats);
+                    String mapKey = !isBlankStoredValue(byCode.getName()) ? byCode.getName().toLowerCase() : divisionKey;
+                    return registerExistingDivisionFromDb(byCode, countryKey, mapKey,
+                            normalizeRegionCode(byCode.getCode()), countryId, countryDivision);
+                }
             }
             Division existing = divisionRepository.findByCountryIdAndNameIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(countryId, divisionName);
             if (existing != null) {
-                return registerExistingDivisionFromDb(existing, countryKey, divisionKey, divisionCode, countryId, countryDivision);
+                if (isCommunity && StringUtils.isNotBlank(divisionCode)
+                        && !isBlankStoredValue(existing.getCode())
+                        && !existing.getCode().equals(normalizeRegionCode(divisionCode))) {
+                    recordIssue(rowNum, "division code '" + divisionCode
+                            + "' conflicts with stored code '" + existing.getCode() + "' for " + divisionName);
+                    return null;
+                }
+                if (isCommunity && StringUtils.isNotBlank(divisionCode) && isBlankStoredValue(existing.getCode())) {
+                    existing.setCode(normalizeRegionCode(divisionCode));
+                    existing = divisionRepository.save(existing);
+                }
+                markMatched(stats);
+                return registerExistingDivisionFromDb(existing, countryKey, divisionKey,
+                        normalizeRegionCode(existing.getCode()), countryId, countryDivision);
             }
-            return createAndRegisterDivision(countryKey, divisionKey, divisionName, divisionCode, countryId, countryDivision, isCommunity);
+            Long createdId = createAndRegisterDivision(countryKey, divisionKey, divisionName, divisionCode, countryId, countryDivision, isCommunity);
+            if (createdId == null) {
+                Division raced = StringUtils.isNotBlank(divisionCode)
+                        ? divisionRepository.findByCountryIdAndCodeAndIsDeletedFalseAndIsActiveTrue(
+                                countryId, normalizeRegionCode(divisionCode)) : null;
+                if (raced != null) {
+                    if (nameConflictsOnCodeMatch(raced.getName(), divisionName, rowNum, "division", divisionCode)) {
+                        return null;
+                    }
+                    markMatched(stats);
+                    String mapKey = !isBlankStoredValue(raced.getName()) ? raced.getName().toLowerCase() : divisionKey;
+                    return registerExistingDivisionFromDb(raced, countryKey, mapKey,
+                            normalizeRegionCode(raced.getCode()), countryId, countryDivision);
+                }
+                recordIssue(rowNum, "division code '" + divisionCode + "' already exists");
+                return null;
+            }
+            markCreated(stats);
+            return createdId;
         }
     }
 
     private Long findExistingDivisionInMap(String countryKey, String divisionKey, String divisionCode,
-            Map<String, Map<String, Map<String, Object>>> countryDivision, boolean isCommunity) {
+            Map<String, Map<String, Map<String, Object>>> countryDivision, boolean isCommunity, int rowNum) {
         Map<String, Map<String, Object>> divisions = countryDivision.get(countryKey);
         if (divisions == null) {
             return null;
         }
+        String sheetCode = normalizeRegionCode(divisionCode);
         for (Map.Entry<String, Map<String, Object>> entry : divisions.entrySet()) {
             String existingName = entry.getKey();
             Map<String, Object> info = entry.getValue();
@@ -1007,10 +1491,25 @@ public class VillageServiceImpl implements VillageService {
                 continue;
             }
             String existingCode = String.valueOf(info.get(FieldConstants.CODE));
-            boolean match = isCommunity
-                    ? existingName.equalsIgnoreCase(divisionKey) && existingCode.equals(normalizeRegionCode(divisionCode))
-                    : existingName.equalsIgnoreCase(divisionKey);
-            if (match) {
+            if (!isCommunity) {
+                if (existingName.equalsIgnoreCase(divisionKey)) {
+                    return (Long) info.get(FieldConstants.ID);
+                }
+                continue;
+            }
+            if (StringUtils.isNotBlank(existingCode) && existingCode.equals(sheetCode)) {
+                if (nameConflictsOnCodeMatch(existingName, divisionKey, rowNum, "division", divisionCode)) {
+                    return Long.MIN_VALUE;
+                }
+                return (Long) info.get(FieldConstants.ID);
+            }
+            if (existingName.equalsIgnoreCase(divisionKey)) {
+                if (!isBlankStoredValue(existingCode) && StringUtils.isNotBlank(sheetCode)
+                        && !existingCode.equals(sheetCode)) {
+                    recordIssue(rowNum, "division code '" + divisionCode
+                            + "' conflicts with stored code '" + existingCode + "' for " + divisionKey);
+                    return Long.MIN_VALUE;
+                }
                 return (Long) info.get(FieldConstants.ID);
             }
         }
@@ -1040,18 +1539,27 @@ public class VillageServiceImpl implements VillageService {
             countryTenantId = country != null ? country.getTenantId() : null;
         }
         Organization org = createTenant(AdminConstants.FORM_NAME_DIVISION, countryTenantId, divisionName);
-        Division division = isCommunity
-                ? new Division(divisionName, normalizeRegionCode(divisionCode), countryId, org.getId())
-                : new Division(divisionName, countryId, org.getId());
-        division = divisionRepository.save(division);
-        updateOrganization(org, division.getId());
-        Map<String, Object> divisionInfo = new HashMap<>();
-        divisionInfo.put(FieldConstants.ID, division.getId());
-        divisionInfo.put(FieldConstants.CODE, normalizeRegionCode(divisionCode));
-        divisionInfo.put(AdminConstants.KEY_PARENT_TENANT_ID, countryTenantId);
-        divisionInfo.put(AdminConstants.KEY_DIVISION_TENANT_ID, org.getId());
-        countryDivision.computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>()).put(divisionKey, divisionInfo);
-        return division.getId();
+        try {
+            Division division = isCommunity
+                    ? new Division(divisionName, normalizeRegionCode(divisionCode), countryId, org.getId())
+                    : new Division(divisionName, countryId, org.getId());
+            division = saveNewDivisionCatchingCodeConflict(division, divisionCode);
+            if (division == null) {
+                discardOrphanOrganization(org);
+                return null;
+            }
+            updateOrganization(org, division.getId());
+            Map<String, Object> divisionInfo = new HashMap<>();
+            divisionInfo.put(FieldConstants.ID, division.getId());
+            divisionInfo.put(FieldConstants.CODE, normalizeRegionCode(divisionCode));
+            divisionInfo.put(AdminConstants.KEY_PARENT_TENANT_ID, countryTenantId);
+            divisionInfo.put(AdminConstants.KEY_DIVISION_TENANT_ID, org.getId());
+            countryDivision.computeIfAbsent(countryKey, k -> new ConcurrentHashMap<>()).put(divisionKey, divisionInfo);
+            return division.getId();
+        } catch (DataIntegrityViolationException ex) {
+            discardOrphanOrganization(org);
+            throw ex;
+        }
     }
 
     /**
@@ -1074,27 +1582,125 @@ public class VillageServiceImpl implements VillageService {
      * @return The ID of the village (newly created or existing).
      */
     private Long handleVillage(HandleVillageRequest request) {
+        return handleVillage(request, null, -1);
+    }
+
+    private Long handleVillage(HandleVillageRequest request, UploadStats stats, int rowNum) {
+        String villageCode = request.villageCode() != null ? request.villageCode().trim() : request.villageCode();
+        if (request.isCommunity() && StringUtils.isNotBlank(villageCode) && stats != null
+                && !stats.claimParentCode("village|" + request.chiefdomId() + "|" + villageCode, request.villageName())) {
+            recordIssue(rowNum, "duplicate village code '" + villageCode
+                    + "' under the same chiefdom with a different name");
+            return null;
+        }
         Map<String, Map<String, Object>> villages = request.chiefdomVillage()
                 .computeIfAbsent(request.districtName().toLowerCase() + "|" + request.chiefdomName().toLowerCase(),
                         k -> new ConcurrentHashMap<>());
-        // Community duplicate check matches by name OR code across the chiefdom map — needs a map-level lock.
         synchronized (villages) {
-            Long existingVillageId = findDuplicateVillage(villages, request);
+            Long existingVillageId = findDuplicateVillage(villages, request, rowNum);
             if (existingVillageId != null) {
+                if (existingVillageId == Long.MIN_VALUE) {
+                    return null;
+                }
+                if (!persistVillageCodeIfNeeded(existingVillageId, villageCode, request.villageName(), rowNum)) {
+                    return null;
+                }
+                markMatched(stats);
                 return existingVillageId;
             }
-            Long villageId = villageRepository.save(
-                    request.isCommunity()
-                            ? new Village(request.villageName(), request.villageCode(), null, request.countryId(),
-                                    request.districtId(), request.chiefdomId())
-                            : new Village(request.villageName(), request.countryId(), request.districtId(), request.chiefdomId())
-            ).getId();
-            updateMap(villages, request.villageName().toLowerCase(), villageId, request.villageCode(), request.chiefdomId());
-            return villageId;
+            if (request.isCommunity() && StringUtils.isNotBlank(villageCode)) {
+                Village byCode = villageRepository.findByCodeAndChiefdomIdAndIsDeletedFalse(villageCode, request.chiefdomId());
+                if (byCode != null) {
+                    if (nameConflictsOnCodeMatch(byCode.getName(), request.villageName(), rowNum,
+                            "village", villageCode)) {
+                        return null;
+                    }
+                    if (isBlankStoredValue(byCode.getName()) && StringUtils.isNotBlank(request.villageName())) {
+                        byCode.setName(request.villageName());
+                        villageRepository.save(byCode);
+                    }
+                    String mapName = !isBlankStoredValue(byCode.getName()) ? byCode.getName() : request.villageName();
+                    updateMap(villages, mapName.toLowerCase(), byCode.getId(),
+                            normalizeRegionCode(byCode.getCode()), request.chiefdomId());
+                    markMatched(stats);
+                    return byCode.getId();
+                }
+                Village byName = villageRepository.findByNameIgnoreCaseAndChiefdomIdAndIsDeletedFalse(
+                        request.villageName(), request.chiefdomId());
+                if (byName != null) {
+                    if (StringUtils.isNotBlank(byName.getCode()) && !byName.getCode().equals(villageCode)) {
+                        recordIssue(rowNum, "village code '" + villageCode
+                                + "' conflicts with stored code '" + byName.getCode() + "' for " + request.villageName());
+                        return null;
+                    }
+                    if (isBlankStoredValue(byName.getCode()) && StringUtils.isNotBlank(villageCode)) {
+                        byName.setCode(villageCode);
+                        villageRepository.save(byName);
+                    }
+                    updateMap(villages, byName.getName().toLowerCase(), byName.getId(),
+                            normalizeRegionCode(byName.getCode()), request.chiefdomId());
+                    markMatched(stats);
+                    return byName.getId();
+                }
+            }
+            try {
+                Long villageId = villageRepository.save(
+                        request.isCommunity()
+                                ? new Village(request.villageName(), villageCode, null, request.countryId(),
+                                        request.districtId(), request.chiefdomId())
+                                : new Village(request.villageName(), request.countryId(), request.districtId(), request.chiefdomId())
+                ).getId();
+                updateMap(villages, request.villageName().toLowerCase(), villageId, villageCode, request.chiefdomId());
+                markCreated(stats);
+                return villageId;
+            } catch (DataIntegrityViolationException ex) {
+                if (isUniqueIndexViolation(ex, IDX_VILLAGE_CODE_CHIEFDOM) && StringUtils.isNotBlank(villageCode)) {
+                    Village existing = villageRepository.findByCodeAndChiefdomIdAndIsDeletedFalse(
+                            villageCode, request.chiefdomId());
+                    if (existing != null) {
+                        if (nameConflictsOnCodeMatch(existing.getName(), request.villageName(), rowNum,
+                                "village", villageCode)) {
+                            return null;
+                        }
+                        markMatched(stats);
+                        return existing.getId();
+                    }
+                }
+                throw ex;
+            }
         }
     }
 
-    private Long findDuplicateVillage(Map<String, Map<String, Object>> villages, HandleVillageRequest request) {
+    /**
+     * Fills a blank stored village code from the sheet. Name-match with a different
+     * non-blank stored code is a conflict — never overwrite.
+     *
+     * @return false when the row should be skipped
+     */
+    private boolean persistVillageCodeIfNeeded(Long villageId, String villageCode, String villageName, int rowNum) {
+        if (villageId == null || StringUtils.isBlank(villageCode)) {
+            return true;
+        }
+        Village village = villageRepository.findById(villageId).orElse(null);
+        if (village == null) {
+            return true;
+        }
+        if (isBlankStoredValue(village.getCode())) {
+            village.setCode(villageCode);
+            villageRepository.save(village);
+            return true;
+        }
+        if (!village.getCode().equals(villageCode)) {
+            recordIssue(rowNum, "village code '" + villageCode
+                    + "' conflicts with stored code '" + village.getCode() + "' for " + villageName);
+            return false;
+        }
+        return true;
+    }
+
+    private Long findDuplicateVillage(Map<String, Map<String, Object>> villages, HandleVillageRequest request,
+            int rowNum) {
+        String sheetCode = request.villageCode() != null ? request.villageCode().trim() : request.villageCode();
         for (Map.Entry<String, Map<String, Object>> entry : villages.entrySet()) {
             String existingVillageName = entry.getKey();
             Map<String, Object> villageInfo = entry.getValue();
@@ -1102,11 +1708,35 @@ public class VillageServiceImpl implements VillageService {
                 continue;
             }
             String existingVillageCode = String.valueOf(villageInfo.get(FieldConstants.CODE));
-            boolean duplicate = request.isCommunity()
-                    ? existingVillageName.equalsIgnoreCase(request.villageName()) || existingVillageCode.equals(request.villageCode())
-                    : existingVillageName.equalsIgnoreCase(request.villageName());
-            if (duplicate) {
-                Logger.logInfo("Skipping row due to duplicate village: " + request.chiefdomName() + " | " + request.villageName());
+            if (!request.isCommunity()) {
+                if (existingVillageName.equalsIgnoreCase(request.villageName())) {
+                    Logger.logInfo("Skipping row due to duplicate village: " + request.chiefdomName()
+                            + " | " + request.villageName());
+                    return Long.valueOf(String.valueOf(villageInfo.get(FieldConstants.ID)));
+                }
+                continue;
+            }
+            boolean codesMatch = StringUtils.isNotBlank(existingVillageCode) && StringUtils.isNotBlank(sheetCode)
+                    && existingVillageCode.equals(sheetCode);
+            if (codesMatch) {
+                if (nameConflictsOnCodeMatch(existingVillageName, request.villageName(), rowNum,
+                        "village", sheetCode)) {
+                    return Long.MIN_VALUE;
+                }
+                Logger.logInfo("Skipping row due to duplicate village: " + request.chiefdomName()
+                        + " | " + request.villageName());
+                return Long.valueOf(String.valueOf(villageInfo.get(FieldConstants.ID)));
+            }
+            if (existingVillageName.equalsIgnoreCase(request.villageName())) {
+                if (!isBlankStoredValue(existingVillageCode) && StringUtils.isNotBlank(sheetCode)
+                        && !existingVillageCode.equals(sheetCode)) {
+                    recordIssue(rowNum, "village code '" + sheetCode
+                            + "' conflicts with stored code '" + existingVillageCode + "' for "
+                            + request.villageName());
+                    return Long.MIN_VALUE;
+                }
+                Logger.logInfo("Skipping row due to duplicate village: " + request.chiefdomName()
+                        + " | " + request.villageName());
                 return Long.valueOf(String.valueOf(villageInfo.get(FieldConstants.ID)));
             }
         }
@@ -1114,22 +1744,19 @@ public class VillageServiceImpl implements VillageService {
     }
 
     /**
-     * Handles the processing of a sub village entity by validating and saving it to the repository.
-     * <p>
-     * This method ensures that the sub village data is unique within the specified village.
-     * It checks for duplicates based on the sub village name and code, and applies the following rules:
+     * Upserts a sub-village from an upload row. Codes are never generated: a blank or invalid
+     * code skips the row (logged only; not returned in {@link RegionUploadResult}).
+     * Workbooks that omit the sub-village code column drop those rows.
      * <ul>
-     *     <li>If a record with the same sub-village name already exists, the row is ignored.</li>
-     *     <li>If the incoming sub-village code already exists with the same sub-village name, the row is ignored.</li>
-     *     <li>If the incoming sub-village code already exists but with a different sub-village name,
-     *     a numeric suffix is appended to the base code in the format "-01", "-02", etc., based on existing records.</li>
-     *     <li>If the code is blank, invalid, or still conflicts, a new code is generated automatically.</li>
+     *     <li>Match on {@code (code, village_id)}; keep the stored name unless it is blank.
+     *     A non-blank stored name that disagrees with the sheet is a conflict and is skipped.</li>
+     *     <li>Name match fills a blank stored code; a different non-blank stored code is skipped.</li>
+     *     <li>Otherwise insert with the spreadsheet code.</li>
      * </ul>
-     * </p>
      *
      * @param villageName    The name of the parent village (for logging purposes).
      * @param subVillageName The name of the sub village to be processed.
-     * @param subVillageCode The code of the sub village (optional, can be blank).
+     * @param subVillageCode The code from the sheet; required. Blank or invalid skips the row.
      * @param villageId      The ID of the parent village.
      * @param countryId      The ID of the country to which the sub village belongs.
      * @param districtId     The ID of the district to which the sub village belongs.
@@ -1139,188 +1766,83 @@ public class VillageServiceImpl implements VillageService {
     private void handleSubVillage(String villageName, String subVillageName, String subVillageCode, Long villageId,
                                   Long countryId, Long districtId, Long chiefdomId,
                                   Map<Long, Object> subVillageLocks) {
+        handleSubVillage(villageName, subVillageName, subVillageCode, villageId, countryId, districtId, chiefdomId,
+                subVillageLocks, null, -1);
+    }
+
+    private void handleSubVillage(String villageName, String subVillageName, String subVillageCode, Long villageId,
+                                  Long countryId, Long districtId, Long chiefdomId,
+                                  Map<Long, Object> subVillageLocks, UploadStats stats, int rowNum) {
         if (StringUtils.isEmpty(subVillageName) || Objects.isNull(villageId)) {
             Logger.logWarn("Skipping sub village creation: subVillageName or villageId is empty/null");
             return;
         }
+        String trimmedCode = StringUtils.isNotBlank(subVillageCode) ? subVillageCode.trim() : null;
+        if (StringUtils.isBlank(trimmedCode)) {
+            recordIssue(rowNum, "blank sub-village code for '" + subVillageName + "' in village " + villageName);
+            Logger.logWarn("Skipping sub village: blank code for " + subVillageName);
+            return;
+        }
+        if (!subVillageService.isValidSubVillageCode(trimmedCode)) {
+            recordIssue(rowNum, "invalid sub-village code '" + trimmedCode + "' for '" + subVillageName + "'");
+            Logger.logWarn("Skipping sub village: invalid code " + trimmedCode);
+            return;
+        }
+        if (stats != null && !stats.claimParentCode("subVillage|" + villageId + "|" + trimmedCode, subVillageName)) {
+            recordIssue(rowNum, "duplicate sub-village code '" + trimmedCode
+                    + "' under village '" + villageName + "' with a different name");
+            return;
+        }
 
         Object lock = subVillageLocks.computeIfAbsent(villageId, id -> new Object());
-        // Per-village lock only — allows different villages to create sub-villages concurrently.
         synchronized (lock) {
-            List<SubVillage> existingSubVillages = subVillageRepository.getSubVillagesByVillageId(villageId, null);
-            if (hasDuplicateSubVillageName(existingSubVillages, subVillageName, villageName)) {
+            SubVillage byCode = subVillageRepository.findByCodeAndVillageIdAndIsDeletedFalse(trimmedCode, villageId);
+            if (byCode != null) {
+                if (nameConflictsOnCodeMatch(byCode.getName(), subVillageName, rowNum, "sub village", trimmedCode)) {
+                    return;
+                }
+                if (isBlankStoredValue(byCode.getName()) && StringUtils.isNotBlank(subVillageName)) {
+                    byCode.setName(subVillageName);
+                    subVillageRepository.save(byCode);
+                }
+                markMatched(stats);
                 return;
             }
-            String trimmedRequestedCode = StringUtils.isNotBlank(subVillageCode) ? subVillageCode.trim() : null;
-            if (StringUtils.isNotBlank(trimmedRequestedCode)
-                    && isExactSubVillageDuplicate(trimmedRequestedCode, subVillageName.strip(), existingSubVillages)) {
-                Logger.logInfo("Skipping row due to duplicate sub village code and name: " + subVillageName + " | " + trimmedRequestedCode);
+            SubVillage byName = subVillageRepository.findByNameIgnoreCaseAndVillageIdAndIsDeletedFalse(
+                    subVillageName.strip(), villageId);
+            if (byName != null) {
+                if (StringUtils.isNotBlank(byName.getCode()) && !byName.getCode().equals(trimmedCode)) {
+                    recordIssue(rowNum, "sub-village code '" + trimmedCode
+                            + "' conflicts with stored code '" + byName.getCode() + "' for " + subVillageName);
+                    return;
+                }
+                if (isBlankStoredValue(byName.getCode())) {
+                    byName.setCode(trimmedCode);
+                    subVillageRepository.save(byName);
+                }
+                markMatched(stats);
                 return;
             }
-
-            String finalCode = resolveSubVillageFinalCode(subVillageName, subVillageCode, villageId, existingSubVillages);
-            if (StringUtils.isBlank(finalCode)) {
-                Logger.logWarn("Skipping sub village creation: could not resolve or generate code for " + subVillageName);
+            if (subVillageService.isCodeExists(trimmedCode, villageId)) {
+                markMatched(stats);
                 return;
             }
-            if (subVillageService.isCodeExists(finalCode, villageId)) {
-                Logger.logInfo("Skipping sub village: code already exists (concurrent or duplicate): " + subVillageName + " | " + finalCode);
-                return;
+            try {
+                SubVillage subVillage = new SubVillage(subVillageName, trimmedCode, null, villageId, countryId,
+                        districtId, chiefdomId);
+                subVillage.setActive(true);
+                subVillage.setDeleted(false);
+                subVillageRepository.save(subVillage);
+                markCreated(stats);
+                Logger.logInfo("Created sub village: " + subVillageName + " with code: " + trimmedCode
+                        + " for village: " + villageName);
+            } catch (DataIntegrityViolationException ex) {
+                if (isUniqueIndexViolation(ex, IDX_SUB_VILLAGE_CODE_VILLAGE)) {
+                    markMatched(stats);
+                    return;
+                }
+                throw ex;
             }
-
-            SubVillage subVillage = new SubVillage(subVillageName, finalCode, null, villageId, countryId, districtId, chiefdomId);
-            subVillage.setActive(true);
-            subVillage.setDeleted(false);
-            subVillageRepository.save(subVillage);
-            Logger.logInfo("Created sub village: " + subVillageName + " with code: " + finalCode + " for village: " + villageName);
-        }
-    }
-
-    private boolean hasDuplicateSubVillageName(List<SubVillage> existingSubVillages, String subVillageName, String villageName) {
-        for (SubVillage existing : existingSubVillages) {
-            if (existing.getName().equalsIgnoreCase(subVillageName)) {
-                Logger.logInfo("Skipping row due to duplicate sub village name: " + villageName + " | " + subVillageName);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private String resolveSubVillageFinalCode(String subVillageName, String subVillageCode, Long villageId,
-            List<SubVillage> existingSubVillages) {
-        String trimmedRequestedCode = StringUtils.isNotBlank(subVillageCode) ? subVillageCode.trim() : null;
-        String finalCode = resolveUploadedSubVillageCode(trimmedRequestedCode, subVillageName, existingSubVillages);
-        if (StringUtils.isNotBlank(finalCode)) {
-            return finalCode;
-        }
-        return generateSubVillageCodeIfNeeded(subVillageName, subVillageCode, villageId);
-    }
-
-    private String resolveUploadedSubVillageCode(String trimmedRequestedCode, String subVillageName,
-            List<SubVillage> existingSubVillages) {
-        if (StringUtils.isBlank(trimmedRequestedCode)) {
-            return null;
-        }
-        String resolvedCode = resolveSubVillageCodeWithSuffix(trimmedRequestedCode, subVillageName, existingSubVillages);
-        if (StringUtils.isNotBlank(resolvedCode) && !subVillageService.isValidSubVillageCode(resolvedCode)) {
-            return null;
-        }
-        return resolvedCode;
-    }
-
-    private String generateSubVillageCodeIfNeeded(String subVillageName, String subVillageCode, Long villageId) {
-        String candidateCode = StringUtils.isNotBlank(subVillageCode) ? subVillageCode.trim() : null;
-        boolean invalidFormat = StringUtils.isNotBlank(candidateCode) && !subVillageService.isValidSubVillageCode(candidateCode);
-        boolean duplicate = StringUtils.isNotBlank(candidateCode) && !invalidFormat && subVillageService.isCodeExists(candidateCode, villageId);
-        if (StringUtils.isNotBlank(candidateCode) && !invalidFormat && !duplicate) {
-            return candidateCode;
-        }
-        try {
-            String generatedCode = subVillageService.generateSubVillageCode(villageId);
-            logGeneratedSubVillageCode(generatedCode, subVillageName, subVillageCode, invalidFormat, duplicate);
-            return generatedCode;
-        } catch (Exception e) {
-            Logger.logError("Error generating sub village code for " + subVillageName + ": " + e.getMessage());
-            return null;
-        }
-    }
-
-    private void logGeneratedSubVillageCode(String finalCode, String subVillageName, String subVillageCode,
-            boolean invalidFormat, boolean duplicate) {
-        if (invalidFormat) {
-            Logger.logInfo("Generated sub village code: " + finalCode + MSG_FOR_SUB_VILLAGE + subVillageName + " (uploaded code invalid)");
-        } else if (duplicate) {
-            Logger.logInfo("Code " + subVillageCode + " already exists, generated new code: " + finalCode + MSG_FOR_SUB_VILLAGE + subVillageName);
-        } else {
-            Logger.logInfo("Generated sub village code: " + finalCode + MSG_FOR_SUB_VILLAGE + subVillageName);
-        }
-    }
-
-    /**
-     * Resolves a sub-village code against existing records, applying suffix rules when needed.
-     * <p>
-     * Suffix convention: generated suffixes are numeric, zero-padded for 1–9 (e.g. "-01", "-02", … "-09"),
-     * then "-10", "-11", etc. Existing codes that follow a different style (e.g. "-1" without zero-pad)
-     * are still considered when scanning for the max suffix (the part after the hyphen is parsed as an integer).
-     * Non-numeric suffix parts (e.g. "-1a") are ignored when computing the next suffix.
-     * </p>
-     * <p>
-     * Behaviour:
-     * <ul>
-     *     <li>If the same code already exists with the same sub-village name, returns {@code null} (caller should skip row).</li>
-     *     <li>If the same code exists but with a different sub-village name, returns a new code by appending a numeric
-     *     suffix in the format "-01", "-02", etc., based on existing codes sharing the same base.</li>
-     *     <li>If the code does not exist, returns the original code.</li>
-     * </ul>
-     * </p>
-     *
-     * @param requestedCode       The code from the upload (already trimmed, non-blank).
-     * @param subVillageName      The sub-village name from the upload.
-     * @param existingSubVillages Existing sub-villages for the given village.
-     * @return A resolved code string, or {@code null} when the row should be skipped.
-     */
-    private String resolveSubVillageCodeWithSuffix(String requestedCode, String subVillageName,
-                                                   List<SubVillage> existingSubVillages) {
-        if (!isSubVillageCodeTaken(requestedCode, existingSubVillages)) {
-            return requestedCode;
-        }
-        return buildSuffixedSubVillageCode(requestedCode, existingSubVillages);
-    }
-
-    private boolean isExactSubVillageDuplicate(String requestedCode, String normalizedName, List<SubVillage> existingSubVillages) {
-        for (SubVillage existing : existingSubVillages) {
-            String existingCode = existing.getCode();
-            if (StringUtils.isNotBlank(existingCode) && existingCode.equals(requestedCode)
-                    && existing.getName().equalsIgnoreCase(normalizedName)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean isSubVillageCodeTaken(String requestedCode, List<SubVillage> existingSubVillages) {
-        for (SubVillage existing : existingSubVillages) {
-            String existingCode = existing.getCode();
-            if (StringUtils.isNotBlank(existingCode) && existingCode.equals(requestedCode)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private String buildSuffixedSubVillageCode(String requestedCode, List<SubVillage> existingSubVillages) {
-        String baseCode = stripCodeSuffix(requestedCode);
-        int maxSuffix = findMaxNumericSuffix(baseCode, existingSubVillages);
-        int nextSuffix = maxSuffix + 1;
-        String formattedSuffix = nextSuffix < 10 ? "0" + nextSuffix : String.valueOf(nextSuffix);
-        return baseCode + "-" + formattedSuffix;
-    }
-
-    private static String stripCodeSuffix(String code) {
-        int hyphenIndex = code.lastIndexOf('-');
-        return hyphenIndex > -1 ? code.substring(0, hyphenIndex) : code;
-    }
-
-    private int findMaxNumericSuffix(String baseCode, List<SubVillage> existingSubVillages) {
-        int maxSuffix = 0;
-        for (SubVillage existing : existingSubVillages) {
-            String existingCode = existing.getCode();
-            if (StringUtils.isBlank(existingCode) || existingCode.equals(baseCode)) {
-                continue;
-            }
-            if (existingCode.startsWith(baseCode + "-") && existingCode.length() > baseCode.length() + 1) {
-                maxSuffix = Math.max(maxSuffix, parseNumericSuffix(existingCode.substring(baseCode.length() + 1)));
-            }
-        }
-        return maxSuffix;
-    }
-
-    private int parseNumericSuffix(String suffixPart) {
-        try {
-            return Integer.parseInt(suffixPart);
-        } catch (NumberFormatException e) {
-            Logger.logInfo("Sub-village code suffix not numeric, skipping: " + suffixPart);
-            return 0;
         }
     }
 

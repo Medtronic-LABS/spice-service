@@ -14,10 +14,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.RegionUploadResult;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 /**
  * <p>
@@ -65,16 +65,15 @@ public class VillageController {
      *                      file that is being uploaded. It is annotated with `@RequestParam` to indicate that it is a request
      *                      parameter and should be obtained from the request's multipart form data.
      * @param appTypes The appTypes is the List of String that represent Community or Non-Community.
-     * @return The method is returning a SuccessResponse object with a list of Village objects.
-     *         Row skips (including duplicate district code) are log-only — see
-     *         {@link VillageService#uploadRegionFile}; operators must watch server logs.
+     * @return {@link RegionUploadResult} in {@code entity}: per-touch matched/created
+     *         (not distinct IDs). {@code created == 0} is the re-upload no-op signal.
      */
     @PostMapping("/region-details/upload-file")
-    public SuccessResponse<List<Village>> uploadRegionFile(@RequestParam("file") MultipartFile multipartFile,
+    public SuccessResponse<RegionUploadResult> uploadRegionFile(@RequestParam("file") MultipartFile multipartFile,
             @RequestParam(Constants.APP_TYPES) List<String> appTypes,
             @RequestParam(value = "countryId", required = false) Long countryId) {
-        villageService.uploadRegionFile(multipartFile, appTypes, countryId);
-        return new SuccessResponse<>(SuccessCode.FILE_UPLOAD, HttpStatus.OK);
+        RegionUploadResult result = villageService.uploadRegionFile(multipartFile, appTypes, countryId);
+        return new SuccessResponse<>(SuccessCode.FILE_UPLOAD, result, HttpStatus.OK);
     }
 
     /**

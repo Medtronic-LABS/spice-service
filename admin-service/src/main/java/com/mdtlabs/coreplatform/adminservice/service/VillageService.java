@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.RegionUploadResult;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
@@ -81,11 +82,9 @@ public interface VillageService {
      * database.
      * </p>
      * <p>
-     * Row-level skips (invalid codes, duplicate district code / partition_id, name–code mismatch, etc.)
-     * are <strong>not</strong> returned to the API client — there is no structured skip report.
-     * {@code uploadRegionFile} completes with a generic success even when rows were dropped.
-     * Operators must watch server logs (e.g. {@code Skipping district creation: code '…' is already
-     * in use}) for large Excel uploads that may silently omit rows.
+     * {@code matched} / {@code created} count entity touches (row × level), not distinct
+     * IDs. {@code created == 0} means a re-upload inserted nothing; the magnitudes are
+     * not a census of locations. Invalid rows are skipped and logged server-side.
      * </p>
      *
      * @param multipartFile The "multipartFile" parameter is of type MultipartFile, which is a Spring framework class used
@@ -94,7 +93,9 @@ public interface VillageService {
      *                      uploaded.
      * @param appTypes  A flag that represent it is community or not.
      * @param countryId Optional; when provided, headers are validated against this country's display value "s" labels.
+     * @return matched/created counts
      */
-    void uploadRegionFile(MultipartFile multipartFile, List<String> appTypes, Long countryId);
+    RegionUploadResult uploadRegionFile(
+            MultipartFile multipartFile, List<String> appTypes, Long countryId);
 
 }

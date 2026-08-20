@@ -40,4 +40,10 @@ public interface DivisionRepository extends JpaRepository<Division, Long> {
      * @return the division if found, null otherwise
      */
     Division findByCountryIdAndNameIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(Long countryId, String name);
+
+    /**
+     * Upload identity for community division: {@code (countryId, code)}.
+     * Backstopped by unique index {@code division_code_country_active_uidx}.
+     */
+    Division findByCountryIdAndCodeAndIsDeletedFalseAndIsActiveTrue(Long countryId, String code);
 }

@@ -2,12 +2,11 @@ package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.times;
 import static org.mockito.ArgumentMatchers.argThat;
 
 import java.lang.reflect.Constructor;
@@ -199,6 +198,100 @@ class VillageServiceImplTest {
     }
 
     @Test
+    void handleVillage_existingVillageInMap_nameMatchDifferentCode_skipsWithoutOverwriting() throws Exception {
+        Method method = handleVillageMethod();
+
+        Map<String, Map<String, Map<String, Object>>> chiefdomVillage = new HashMap<>();
+        String key = "district1|chiefdom1";
+        Map<String, Map<String, Object>> villages = new HashMap<>();
+        Map<String, Object> villageInfo = new HashMap<>();
+        villageInfo.put(FieldConstants.ID, 500L);
+        villageInfo.put(FieldConstants.CODE, "V001");
+        villages.put("village1", villageInfo);
+        chiefdomVillage.put(key, villages);
+
+        Object request = newHandleVillageRequest("District1", "Chiefdom1", "Village1", "V002",
+                1L, 10L, 100L, chiefdomVillage, true);
+        Long result = (Long) method.invoke(villageService, request);
+
+        assertNull(result);
+        verify(villageRepository, never()).save(any(Village.class));
+    }
+
+    @Test
+    void handleVillage_nameMatchInMap_skipsWhenStoredDbCodeDiffers() throws Exception {
+        Method method = handleVillageMethod();
+
+        Map<String, Map<String, Map<String, Object>>> chiefdomVillage = new HashMap<>();
+        String key = "district1|chiefdom1";
+        Map<String, Map<String, Object>> villages = new HashMap<>();
+        Map<String, Object> villageInfo = new HashMap<>();
+        villageInfo.put(FieldConstants.ID, 500L);
+        villageInfo.put(FieldConstants.CODE, "");
+        villages.put("village1", villageInfo);
+        chiefdomVillage.put(key, villages);
+
+        Village stored = new Village();
+        stored.setId(500L);
+        stored.setName("Village1");
+        stored.setCode("V001");
+        when(villageRepository.findById(500L)).thenReturn(java.util.Optional.of(stored));
+
+        Object request = newHandleVillageRequest("District1", "Chiefdom1", "Village1", "V002",
+                1L, 10L, 100L, chiefdomVillage, true);
+        Long result = (Long) method.invoke(villageService, request);
+
+        assertNull(result);
+        verify(villageRepository, never()).save(any(Village.class));
+        assertEquals("V001", stored.getCode());
+    }
+
+    @Test
+    void handleVillage_existingVillageInDbByCode_doesNotInsert() throws Exception {
+        Method method = handleVillageMethod();
+
+        String districtName = "District1";
+        String chiefdomName = "Chiefdom1";
+        String villageName = "Village1";
+        String villageCode = "V001";
+        Long chiefdomId = 100L;
+        Map<String, Map<String, Map<String, Object>>> chiefdomVillage = new HashMap<>();
+        chiefdomVillage.put(districtName.toLowerCase() + "|" + chiefdomName.toLowerCase(), new HashMap<>());
+
+        Village existing = new Village();
+        existing.setId(501L);
+        existing.setName(villageName);
+        existing.setCode(villageCode);
+        when(villageRepository.findByCodeAndChiefdomIdAndIsDeletedFalse(villageCode, chiefdomId)).thenReturn(existing);
+
+        Object request = newHandleVillageRequest(districtName, chiefdomName, villageName, villageCode,
+                1L, 10L, chiefdomId, chiefdomVillage, true);
+        Long result = (Long) method.invoke(villageService, request);
+
+        assertEquals(501L, result);
+        verify(villageRepository, never()).save(any(Village.class));
+    }
+
+    @Test
+    void handleVillage_existingVillageInDbByCode_differentName_skipsWithoutRenaming() throws Exception {
+        Method method = handleVillageMethod();
+
+        Village existing = new Village();
+        existing.setId(501L);
+        existing.setName("Stored Village");
+        existing.setCode("V001");
+        when(villageRepository.findByCodeAndChiefdomIdAndIsDeletedFalse("V001", 100L)).thenReturn(existing);
+
+        Object request = newHandleVillageRequest("District1", "Chiefdom1", "Typo Village", "V001",
+                1L, 10L, 100L, new HashMap<>(), true);
+        Long result = (Long) method.invoke(villageService, request);
+
+        assertNull(result);
+        verify(villageRepository, never()).save(any(Village.class));
+        assertEquals("Stored Village", existing.getName());
+    }
+
+    @Test
     void handleVillage_newVillage_community_savesAndReturnsId() throws Exception {
         Method method = handleVillageMethod();
 
@@ -283,16 +376,20 @@ class VillageServiceImplTest {
     }
 
     @Test
-    void handleSubVillage_duplicateName_returnsWithoutSaving() throws Exception {
+    void handleSubVillage_duplicateName_updatesBlankCodeAndSaves() throws Exception {
         Long villageId = 100L;
         SubVillage existing = new SubVillage();
         existing.setName("ExistingSub");
-        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
-                .thenReturn(List.of(existing));
+        existing.setCode(null);
+        when(subVillageRepository.findByCodeAndVillageIdAndIsDeletedFalse("V001", villageId)).thenReturn(null);
+        when(subVillageRepository.findByNameIgnoreCaseAndVillageIdAndIsDeletedFalse("ExistingSub", villageId))
+                .thenReturn(existing);
+        when(subVillageService.isValidSubVillageCode("V001")).thenReturn(true);
+        when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
 
         invokeHandleSubVillage("Village1", "ExistingSub", "V001", villageId, 1L, 10L, 50L);
 
-        verify(subVillageRepository, never()).save(any(SubVillage.class));
+        verify(subVillageRepository).save(argThat(sv -> "V001".equals(sv.getCode())));
     }
 
     @Test
@@ -301,8 +398,8 @@ class VillageServiceImplTest {
         SubVillage existing = new SubVillage();
         existing.setName("NewSub");
         existing.setCode("V001");
-        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
-                .thenReturn(List.of(existing));
+        when(subVillageService.isValidSubVillageCode("V001")).thenReturn(true);
+        when(subVillageRepository.findByCodeAndVillageIdAndIsDeletedFalse("V001", villageId)).thenReturn(existing);
 
         invokeHandleSubVillage("Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
 
@@ -310,52 +407,25 @@ class VillageServiceImplTest {
     }
 
     @Test
-    void handleSubVillage_duplicateCodeDifferentName_assignsSuffixAndSaves() throws Exception {
+    void handleSubVillage_duplicateCodeDifferentName_reportsConflictWithoutSaving() throws Exception {
         Long villageId = 100L;
         SubVillage existing = new SubVillage();
         existing.setName("Other");
         existing.setCode("V001");
-        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
-                .thenReturn(List.of(existing));
-        when(subVillageService.isValidSubVillageCode("V001-01")).thenReturn(true);
-        when(subVillageService.isCodeExists("V001-01", villageId)).thenReturn(false);
-        when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
-
-        invokeHandleSubVillage("Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
-
-        verify(subVillageRepository, times(1)).save(any(SubVillage.class));
-        // Resolved code should be V001-01 when same code exists with different name
-        verify(subVillageRepository).save(argThat(sv ->
-                "NewSub".equals(sv.getName()) && "V001-01".equals(sv.getCode())));
-    }
-
-    @Test
-    void handleSubVillage_resolvedSuffixIncrementsWhenMultipleExist() throws Exception {
-        Long villageId = 100L;
-        SubVillage existing1 = new SubVillage();
-        existing1.setName("Other1");
-        existing1.setCode("V001");
-        SubVillage existing2 = new SubVillage();
-        existing2.setName("Other2");
-        existing2.setCode("V001-01");
-        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
-                .thenReturn(List.of(existing1, existing2));
-        when(subVillageService.isValidSubVillageCode("V001-02")).thenReturn(true);
-        when(subVillageService.isCodeExists("V001-02", villageId)).thenReturn(false);
-        when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
-
-        invokeHandleSubVillage("Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
-
-        verify(subVillageRepository).save(argThat(sv ->
-                "V001-02".equals(sv.getCode())));
-    }
-
-    @Test
-    void handleSubVillage_validInput_generatesCodeAndSaves() throws Exception {
-        Long villageId = 100L;
-        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
-                .thenReturn(List.of());
         when(subVillageService.isValidSubVillageCode("V001")).thenReturn(true);
+        when(subVillageRepository.findByCodeAndVillageIdAndIsDeletedFalse("V001", villageId)).thenReturn(existing);
+
+        invokeHandleSubVillage("Village1", "NewSub", "V001", villageId, 1L, 10L, 50L);
+
+        verify(subVillageRepository, never()).save(any(SubVillage.class));
+    }
+
+    @Test
+    void handleSubVillage_validInput_persistsSheetCodeAndSaves() throws Exception {
+        Long villageId = 100L;
+        when(subVillageService.isValidSubVillageCode("V001")).thenReturn(true);
+        when(subVillageRepository.findByCodeAndVillageIdAndIsDeletedFalse("V001", villageId)).thenReturn(null);
+        when(subVillageRepository.findByNameIgnoreCaseAndVillageIdAndIsDeletedFalse("NewSub", villageId)).thenReturn(null);
         when(subVillageService.isCodeExists("V001", villageId)).thenReturn(false);
         when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -365,17 +435,12 @@ class VillageServiceImplTest {
     }
 
     @Test
-    void handleSubVillage_blankCode_generatesCodeAndSaves() throws Exception {
+    void handleSubVillage_blankCode_skipsWithoutGenerating() throws Exception {
         Long villageId = 100L;
-        when(subVillageRepository.getSubVillagesByVillageId(villageId, null))
-                .thenReturn(List.of());
-        when(subVillageService.generateSubVillageCode(villageId)).thenReturn("V001");
-        when(subVillageService.isCodeExists("V001", villageId)).thenReturn(false);
-        when(subVillageRepository.save(any(SubVillage.class))).thenAnswer(i -> i.getArgument(0));
 
         invokeHandleSubVillage("Village1", "NewSub", "", villageId, 1L, 10L, 50L);
 
-        verify(subVillageService).generateSubVillageCode(villageId);
-        verify(subVillageRepository).save(any(SubVillage.class));
+        verify(subVillageService, never()).generateSubVillageCode(villageId);
+        verify(subVillageRepository, never()).save(any(SubVillage.class));
     }
 }

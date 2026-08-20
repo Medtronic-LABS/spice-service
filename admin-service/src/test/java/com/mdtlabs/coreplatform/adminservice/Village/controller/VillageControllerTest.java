@@ -23,7 +23,6 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 /**
  * <p>
@@ -49,7 +48,8 @@ class VillageControllerTest {
         List<String> appTypes = List.of("COMMUNITY");
 
         //then
-        SuccessResponse<List<Village>> actualResponse = villageController.uploadRegionFile(multipartFile, appTypes, null);
+        SuccessResponse<com.mdtlabs.coreplatform.adminservice.model.dto.RegionUploadResult> actualResponse =
+                villageController.uploadRegionFile(multipartFile, appTypes, null);
         assertNotNull(actualResponse);
         assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
     }

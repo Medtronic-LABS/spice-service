@@ -207,6 +207,10 @@ public interface SubVillageRepository extends JpaRepository<SubVillage, Long> {
     @Query("SELECT COUNT(sv) > 0 FROM SubVillage sv WHERE sv.code = :code AND sv.villageId = :villageId AND sv.isDeleted = false")
     boolean existsByCodeAndVillageId(@Param("code") String code, @Param(Constants.VILLAGE_ID) Long villageId);
 
+    SubVillage findByCodeAndVillageIdAndIsDeletedFalse(String code, Long villageId);
+
+    SubVillage findByNameIgnoreCaseAndVillageIdAndIsDeletedFalse(String name, Long villageId);
+
     /**
      * Retrieves a list of sub villages by multiple village IDs.
      * <p>

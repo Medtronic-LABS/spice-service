@@ -370,4 +370,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     @Query(value = GET_OTHER_VILLAGE)
     List<Village> getOther(@Param(Constants.NAME) String name);
+
+    Village findByCodeAndChiefdomIdAndIsDeletedFalse(String code, Long chiefdomId);
+
+    Village findByNameIgnoreCaseAndChiefdomIdAndIsDeletedFalse(String name, Long chiefdomId);
 }

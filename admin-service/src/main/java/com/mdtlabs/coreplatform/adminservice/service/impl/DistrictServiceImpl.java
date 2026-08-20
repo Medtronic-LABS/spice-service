@@ -218,7 +218,9 @@ public class DistrictServiceImpl implements DistrictService {
         try {
             return districtRepository.save(district);
         } catch (DataIntegrityViolationException ex) {
-            // Race: exists check passed but district_code_active_uidx rejected the insert (DB is source of truth).
+            // Race: exists check passed but a district unique index rejected the insert.
+            // Source of truth is district_code_active_uidx; also catch
+            // district_code_division_active_uidx (Postgres may report either).
             rethrowAsDistrictCodeConflictIfUniqueViolation(ex, code);
             throw ex;
         }
@@ -316,13 +318,15 @@ public class DistrictServiceImpl implements DistrictService {
     }
 
     /**
-     * Converts a race on {@code district_code_active_uidx} (user-service migration) into a clear
-     * conflict. Other integrity errors are left for the caller to rethrow.
+     * Converts a race on {@code district_code_active_uidx} (source of truth) or
+     * {@code district_code_division_active_uidx} (narrative; Postgres may report either)
+     * into a clear conflict. Other integrity errors are left for the caller to rethrow.
      */
     private void rethrowAsDistrictCodeConflictIfUniqueViolation(DataIntegrityViolationException ex, String code) {
         Throwable cause = ex.getMostSpecificCause();
         String message = cause != null ? String.valueOf(cause.getMessage()) : String.valueOf(ex.getMessage());
-        if (message != null && message.contains("district_code_active_uidx")) {
+        if (message != null && (message.contains("district_code_active_uidx")
+                || message.contains("district_code_division_active_uidx"))) {
             Logger.logError("District code unique index conflict under concurrency: " + code);
             throw new DataConflictException(ErrorCode.DISTRICT_CODE_DUPLICATE.getKey(), code);
         }

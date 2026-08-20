@@ -141,6 +141,23 @@ class DistrictServiceTest {
     }
 
     @Test
+    void testCreateDistrictConvertsDivisionScopedUniqueIndexRaceToConflict() {
+        DistrictRequestDTO districtRequestDTO = TestDataProvider.getDistrictRequestDTO();
+        District district = new District();
+        district.setName("test");
+        district.setCode("52");
+
+        when(modelMapper.getConfiguration()).thenReturn(new InheritingConfiguration());
+        when(modelMapper.map(districtRequestDTO, District.class)).thenReturn(district);
+        when(districtRepository.existsByNumericCodeAndIsDeletedFalse("52")).thenReturn(false);
+        when(districtRepository.save(district)).thenThrow(
+                new org.springframework.dao.DataIntegrityViolationException(
+                        "duplicate key value violates unique constraint \"district_code_division_active_uidx\""));
+
+        assertThrows(DataConflictException.class, () -> districtService.createDistrict(districtRequestDTO));
+    }
+
+    @Test
     void testGetDistricts() {
         //given
         String searchTerm = "test";

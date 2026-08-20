@@ -175,6 +175,17 @@ public interface DistrictRepository extends JpaRepository<District, Long> {
     boolean existsByNumericCodeAndIsDeletedFalseAndIdNot(@Param("code") String code, @Param("id") Long id);
 
     /**
+     * Active district with this numeric code (UHIS-1872 upload upsert). Same numeric
+     * equality as {@link #existsByNumericCodeAndIsDeletedFalse(String)}.
+     */
+    @Query(value = "SELECT * FROM district WHERE is_deleted = false "
+            + "AND CAST(code AS bigint) = CAST(:code AS bigint) LIMIT 1",
+            nativeQuery = true)
+    District findByNumericCodeAndIsDeletedFalse(@Param("code") String code);
+
+    District findByNameIgnoreCaseAndCountryIdAndIsDeletedFalse(String name, Long countryId);
+
+    /**
      * <p>
      * This method is used to get list of district for the provided tenant ID and active status.
      * </p>
