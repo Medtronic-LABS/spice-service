@@ -343,6 +343,105 @@ class FollowUpServiceTest {
         Assertions.assertEquals(expectedReferral.get(Calendar.DAY_OF_YEAR), referral.get(Calendar.DAY_OF_YEAR));
     }
 
+    /**
+     * Incremental sync forwards lastSyncTime but drops the isCompleted filter, so the repository can
+     * return every currently-due open follow-up regardless of when its row was last written.
+     */
+    @Test
+    void getFollowUpList_incrementalSync_forwardsSyncWindowAndSkipsIsCompletedFilter() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        Date lastSyncTime = dateDaysFromNow(-3);
+        requestDTO.setLastSyncTime(lastSyncTime);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        followUpService.getFollowUpList(requestDTO);
+
+        verify(callRegisterRepository).findByVillageIds(any(), any(), any(), any(), eq(lastSyncTime),
+                eq(requestDTO.getCurrentSyncTime()), isNull());
+    }
+
+    @Test
+    void getFollowUpList_fullSync_passesNullLastSyncTimeAndOpenOnlyFilter() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setLastSyncTime(null);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        followUpService.getFollowUpList(requestDTO);
+
+        verify(callRegisterRepository).findByVillageIds(any(), any(), any(), any(), isNull(), any(),
+                eq(Boolean.FALSE));
+    }
+
+    @Test
+    void getFollowUpList_chcpIncrementalSync_forwardsSyncWindowToCreatedByQuery() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setRoleName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        requestDTO.setUserId(42L);
+        Date lastSyncTime = dateDaysFromNow(-3);
+        requestDTO.setLastSyncTime(lastSyncTime);
+        when(callRegisterRepository.findByCreatedBy(eq(42L), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        followUpService.getFollowUpList(requestDTO);
+
+        verify(callRegisterRepository).findByCreatedBy(eq(42L), any(), any(), any(), eq(lastSyncTime),
+                eq(requestDTO.getCurrentSyncTime()), isNull());
+    }
+
+    @Test
+    void getFollowUpList_incrementalSync_includesNcdReferredThatBecameEligibleWithoutBeingUpdated() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setLastSyncTime(dateDaysFromNow(-2));
+        CallRegister referredNcd = buildNcdReferredCallRegisterDaysAgo(
+                Constants.REFERRED_FOLLOWUP_MIN_DAYS + Constants.TWO);
+        referredNcd.setUpdatedAt(dateDaysFromNow(-10));
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(referredNcd));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertEquals(AppointmentType.REFERRED, response.getFirst().getType());
+    }
+
+    @Test
+    void getFollowUpList_incrementalSync_includesHhVisitEnteringTwoDayWindowWithoutBeingUpdated() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setLastSyncTime(dateDaysFromNow(-3));
+        CallRegister ancVisit = buildEligibleAncHhVisitCallRegister();
+        ancVisit.setNextVisitDate(dateDaysFromNow(1));
+        ancVisit.setUpdatedAt(dateDaysFromNow(-10));
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(ancVisit));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertEquals(AppointmentType.HH_VISIT, response.getFirst().getType());
+    }
+
+    @Test
+    void getFollowUpList_incrementalSync_stillIncludesRowsUpdatedInsideWindow() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setLastSyncTime(dateDaysFromNow(-2));
+        CallRegister ancVisit = buildEligibleAncHhVisitCallRegister();
+        ancVisit.setUpdatedAt(dateDaysFromNow(-1));
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(ancVisit));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+    }
+
     @Test
     void getFollowUpList_excludesNcdReferredWithinFiveDaysOfEncounter() {
         RequestDTO requestDTO = buildFollowUpListRequest();
@@ -825,6 +924,17 @@ class FollowUpServiceTest {
 
     private static CallRegister buildEligibleNcdReferredCallRegister() {
         return buildNcdReferredCallRegisterDaysAgo(Constants.REFERRED_FOLLOWUP_MIN_DAYS + Constants.ONE);
+    }
+
+    private static Date dateDaysFromNow(int days) {
+        return addDays(Calendar.getInstance().getTime(), days);
+    }
+
+    private static Date addDays(Date date, int days) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        calendar.add(Calendar.DAY_OF_MONTH, days);
+        return calendar.getTime();
     }
 
     private static CallRegister buildNcdReferredCallRegisterDaysAgo(int daysSinceEncounter) {

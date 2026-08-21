@@ -27,6 +27,25 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 @Repository
 public interface CallRegisterRepository extends JpaRepository<CallRegister, Long> {
 
+    /**
+     * Incremental sync window shared by the offline follow-up queries below.
+     * <p>
+     * An incremental response carries every follow-up that is currently due, plus anything written in
+     * the sync window. Due-ness is decided by the clinical block in each query — encounter date plus
+     * five complete days for REFERRED, next visit date minus two days for HH_VISIT — so this fragment
+     * only has to let open rows through. Filtering on {@code updatedAt} alone cannot work here: a
+     * follow-up becomes due because time passed, which never touches the row, so an
+     * {@code updatedAt > lastSyncTime} gate hides it from every incremental sync for good.
+     * <p>
+     * The {@code updatedAt} arm remains so that state changes on rows that are <em>not</em> currently
+     * due — call attempts, completion — still reach the device.
+     */
+    String INCREMENTAL_SYNC_WINDOW =
+            " and (cast(:lastSyncTime as Date) is null" +
+            " OR (callRegister.updatedAt > :lastSyncTime" +
+            " and (cast(:currentSyncTime as Date) is null OR callRegister.updatedAt <= :currentSyncTime))" +
+            " OR (callRegister.isCompleted is null or callRegister.isCompleted = false))";
+
     // Optional sync/filter params: compare columns directly (no CAST on column) so btree indexes apply.
     // Null-parameter checks use CAST(:param AS type) only on the bind value — that does not defeat indexes.
     String GET_CALL_REGISTER_BY_VILLAGE_IDS = "FROM CallRegister as callRegister where" +
@@ -34,8 +53,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " and ((callRegister.type = 'HH_VISIT' and callRegister.nextVisitDate < :householdVisitDate)" +
             " or (callRegister.type = 'REFERRED' and callRegister.encounterDate <= :referralDate)" +
             " or (callRegister.type = 'MEDICAL_REVIEW' and callRegister.nextVisitDate < :medicalReviewDate))" +
-            " and (cast(:lastSyncTime as Date) is null OR (callRegister.updatedAt > :lastSyncTime))" +
-            " and (cast(:currentSyncTime as Date) is null OR (callRegister.updatedAt <= :currentSyncTime))" +
+            INCREMENTAL_SYNC_WINDOW +
             " and (cast(:isCompleted as Boolean) is null OR (callRegister.isCompleted = :isCompleted))" +
             " and callRegister.isDeleted=false";
 
@@ -44,8 +62,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " and ((callRegister.type = 'HH_VISIT' and callRegister.nextVisitDate < :householdVisitDate)" +
             " or (callRegister.type = 'REFERRED' and callRegister.encounterDate <= :referralDate)" +
             " or (callRegister.type = 'MEDICAL_REVIEW' and callRegister.nextVisitDate < :medicalReviewDate))" +
-            " and (cast(:lastSyncTime as Date) is null OR (callRegister.updatedAt > :lastSyncTime))" +
-            " and (cast(:currentSyncTime as Date) is null OR (callRegister.updatedAt <= :currentSyncTime))" +
+            INCREMENTAL_SYNC_WINDOW +
             " and (cast(:isCompleted as Boolean) is null OR (callRegister.isCompleted = :isCompleted))" +
             " and callRegister.isDeleted=false";
 
@@ -364,6 +381,8 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      * @param householdVisitDate - Household Visit Date
      * @param referralDate       - Referral Date
      * @param medicalReviewDate  - Medical Review Date
+     * @param lastSyncTime       - optional incremental sync lower bound
+     * @param currentSyncTime    - optional incremental sync upper bound
      * @param isCompleted        - Is completed
      * @return List<CallRegister>
      */
