@@ -1,25 +1,26 @@
 package com.mdtlabs.coreplatform.spiceservice.inappanalytics.service.impl;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.Objects;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.model.PutObjectRequest;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.inappanalytics.service.InAppAnalyticsService;
+import com.mdtlabs.coreplatform.spiceservice.inappanalytics.storage.AnalyticsFileNames;
+import com.mdtlabs.coreplatform.spiceservice.inappanalytics.storage.AnalyticsStorageService;
 
 /**
  * <p>
- * Class provides the implementation for the EnapAnalyticsService.
- * It contains methods to upload a file to Amazon S3 and convert a MultipartFile into a File object.
- * It uses the AmazonS3 client to interact with the S3 service.
+ * Implementation of in-app analytics file upload. Converts the incoming
+ * multipart file to a sanitized temp file and delegates storage to the
+ * environment-selected {@link AnalyticsStorageService} (S3 or GCS).
  * </p>
  *
  * @author Ragul Venkatesan
@@ -28,42 +29,82 @@ import com.mdtlabs.coreplatform.spiceservice.inappanalytics.service.InAppAnalyti
 @Service
 public class InAppAnalyticsServiceImpl implements InAppAnalyticsService {
 
-    @Value("${application.bucket.name}")
-    private String bucketName;
+    private final AnalyticsStorageService analyticsStorageService;
 
-    @Value("${application.bucket.in-app-analytics-folder}")
-    private String inAppAnalyticsBucket;
-
-    private final AmazonS3 s3Client;
-
-    public InAppAnalyticsServiceImpl(AmazonS3 s3Client) {
-        this.s3Client = s3Client;
+    public InAppAnalyticsServiceImpl(AnalyticsStorageService analyticsStorageService) {
+        this.analyticsStorageService = analyticsStorageService;
     }
 
     /**
      * {@inheritDoc}
      */
+    @Override
     public String uploadFileInS3(MultipartFile file) {
-        File fileObj = convertMultipartFileToFile(file);
-        s3Client.putObject(new PutObjectRequest(bucketName, inAppAnalyticsBucket.concat(fileObj.getName()), fileObj));
-        return s3Client.getUrl(bucketName, file.getName()).toString();
+        File fileObj = null;
+        try {
+            fileObj = convertMultipartFileToFile(file);
+            String objectName = AnalyticsFileNames.sanitize(file.getOriginalFilename());
+            return analyticsStorageService.upload(fileObj, objectName);
+        } finally {
+            deleteTempFile(fileObj);
+        }
     }
 
     /**
-     * Converts a MultipartFile into a File object.
+     * Writes the multipart payload to a generated file under a private,
+     * owner-only directory (not the publicly writable system temp dir).
+     * The client-supplied original filename is never used as a local path.
      *
      * @param file The MultipartFile to be converted.
-     * @return The converted File object.
+     * @return The converted File object in the private temp directory.
      * @throws SpiceValidation If an IOException occurs during the conversion process.
      */
     private File convertMultipartFileToFile(MultipartFile file) {
-        File convertedFile = new File(Objects.requireNonNull(file.getOriginalFilename()));
-        try (FileOutputStream fos = new FileOutputStream(convertedFile)) {
-            fos.write(file.getBytes());
-        } catch (IOException e) {
-            Logger.logError(e);
-            throw new SpiceValidation(1514, e.getMessage());
+        Path tempFile = null;
+        try {
+            Path tempDir = resolvePrivateTempDirectory();
+            tempFile = Files.createTempFile(tempDir, Constants.IN_APP_ANALYTICS_TEMP_PREFIX, Constants.JSON_EXTENSION);
+            restrictToOwner(tempFile, false);
+            Files.write(tempFile, file.getBytes());
+            return tempFile.toFile();
+        } catch (IOException exception) {
+            if (tempFile != null) {
+                deleteTempFile(tempFile.toFile());
+            }
+            Logger.logError("Failed to write in-app analytics upload to temp file", exception);
+            throw new SpiceValidation(1513, exception.getMessage());
         }
-        return convertedFile;
+    }
+
+    private Path resolvePrivateTempDirectory() throws IOException {
+        Path tempDir = Path.of(System.getProperty("user.home"), Constants.IN_APP_ANALYTICS_TEMP_HOME_DIR,
+                Constants.IN_APP_ANALYTICS_TEMP_SUBDIR);
+        Files.createDirectories(tempDir);
+        restrictToOwner(tempDir, true);
+        return tempDir;
+    }
+
+    private void restrictToOwner(Path path, boolean directory) throws IOException {
+        if (path.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+            Files.setPosixFilePermissions(path, PosixFilePermissions.fromString(
+                    directory ? Constants.POSIX_OWNER_RWX : Constants.POSIX_OWNER_RW));
+            return;
+        }
+        File file = path.toFile();
+        if (!file.setReadable(true, true) || !file.setWritable(true, true)
+                || !file.setExecutable(directory, true)) {
+            throw new IOException("Unable to restrict temp path permissions: " + path);
+        }
+    }
+
+    private void deleteTempFile(File file) {
+        if (file == null) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(file.toPath());
+        } catch (IOException exception) {
+            Logger.logError("Failed to delete in-app analytics temp file: " + file.getAbsolutePath(), exception);
+        }
     }
 }

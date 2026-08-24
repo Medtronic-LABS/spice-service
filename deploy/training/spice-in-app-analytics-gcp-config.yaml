@@ -1,0 +1,43 @@
+# GCP training overlay for in-app analytics uploads.
+#
+# The kubernetes manifests live in bhp-uhis-deploy-scripts
+# (kubernetes-manifest/training/spice-configmap.yaml and spice-service.yaml).
+# Apply the keys below there so spice-service stops calling S3 with empty
+# BUCKET_NAME / IN_APP_ANALYTICS_BUCKET_FOLDER.
+#
+# STORAGE_PROVIDER selects S3 vs GCS in spice-service; no image rebuild is
+# required when switching environments. GCS auth uses the same mounted
+# service-account JSON pattern as ai-runtime (GOOGLE_APPLICATION_CREDENTIALS).
+#
+# Replace GCS_ANALYTICS_BUCKET with the real training bucket before applying.
+# Credential secret ownership is tracked in the operational-readiness story.
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spice-config
+  namespace: uhis
+data:
+  STORAGE_PROVIDER: "gcs"
+  BUCKET_NAME: "GCS_ANALYTICS_BUCKET"
+  IN_APP_ANALYTICS_BUCKET_FOLDER: "in-app-analytics/"
+  GOOGLE_APPLICATION_CREDENTIALS: "/var/secrets/google/key.json"
+
+---
+# Fragment to merge into kubernetes-manifest/training/spice-service.yaml
+# (same SA-key mount pattern as ai-runtime.yaml).
+#
+# env:
+#   - name: GOOGLE_APPLICATION_CREDENTIALS
+#     value: /var/secrets/google/key.json
+# volumeMounts:
+#   - name: google-cloud-key
+#     mountPath: /var/secrets/google
+#     readOnly: true
+# volumes:
+#   - name: google-cloud-key
+#     secret:
+#       secretName: google-application-credentials
+#       items:
+#         - key: key.json
+#           path: key.json

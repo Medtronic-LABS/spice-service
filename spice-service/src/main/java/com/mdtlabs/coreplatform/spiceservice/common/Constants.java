@@ -198,6 +198,15 @@ public class Constants {
             PNC_NEONATE, PNC, CHILDHOOD_VISIT, CHILDHOOD);
     public static final String FOLLOW_UP = "FollowUp";
     public static final String AWS_ENVIRONMENT_EKS = "eks";
+    public static final String STORAGE_PROVIDER_S3 = "s3";
+    public static final String STORAGE_PROVIDER_GCS = "gcs";
+    public static final String IN_APP_ANALYTICS_TEMP_PREFIX = "in-app-analytics-";
+    public static final String IN_APP_ANALYTICS_FALLBACK_PREFIX = "analytics-";
+    public static final String IN_APP_ANALYTICS_TEMP_HOME_DIR = ".spice-service";
+    public static final String IN_APP_ANALYTICS_TEMP_SUBDIR = "in-app-analytics";
+    public static final String JSON_EXTENSION = ".json";
+    public static final String POSIX_OWNER_RWX = "rwx------";
+    public static final String POSIX_OWNER_RW = "rw-------";
     public static final String CHILD_VISIT = "CHILD_VISIT";
     //Medical Review
     public static final String ABOVE_5_GENERAL_MEDICAL_REVIEW = "ABOVE_FIVE_YEARS";

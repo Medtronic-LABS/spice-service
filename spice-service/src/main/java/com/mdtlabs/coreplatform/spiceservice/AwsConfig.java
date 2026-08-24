@@ -5,6 +5,7 @@ import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 import com.amazonaws.auth.WebIdentityTokenCredentialsProvider;
 
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -13,6 +14,14 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
  * <p>
  * A configuration class that provides a bean for the Amazon S3 client.
  * The region for the Amazon S3 client is set using the value from the application.properties file.
+ * Client construction is branched by {@code AWS_ENVIRONMENT} (EKS vs default),
+ * the same pattern {@link AnalyticsStorageConfig} uses for {@code STORAGE_PROVIDER}.
+ * </p>
+ * <p>
+ * This client remains for signature, screening, and registration uploads.
+ * In-app analytics object storage is selected separately by
+ * {@code application.storage.provider} (see {@link AnalyticsStorageConfig}).
+ * GCS credentials live in {@link GcsConfig}.
  * </p>
  *
  * @author Ragul Venkatesan
@@ -42,8 +51,9 @@ public class AwsConfig {
                     .withCredentials(WebIdentityTokenCredentialsProvider.create())
                     .build();
         }
-            return AmazonS3ClientBuilder.standard()
-                    .withRegion(region)
-                    .build();
+        return AmazonS3ClientBuilder.standard()
+            .withRegion(region)
+            .build();
+        
     }
 }

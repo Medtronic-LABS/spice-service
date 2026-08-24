@@ -1,0 +1,55 @@
+package com.mdtlabs.coreplatform.spiceservice.inappanalytics.storage;
+
+import java.io.File;
+
+import com.google.cloud.storage.BlobId;
+import com.google.cloud.storage.BlobInfo;
+import com.google.cloud.storage.Storage;
+import org.springframework.beans.factory.annotation.Value;
+
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
+import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+
+/**
+ * Uploads in-app analytics files to Google Cloud Storage using Application
+ * Default Credentials ({@code GOOGLE_APPLICATION_CREDENTIALS}).
+ */
+public class GcsAnalyticsStorageService implements AnalyticsStorageService {
+
+    @Value("${application.bucket.name}")
+    private String bucketName;
+
+    @Value("${application.bucket.in-app-analytics-folder}")
+    private String folder;
+
+    private final Storage storage;
+
+    public GcsAnalyticsStorageService(Storage storage) {
+        this.storage = storage;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String upload(File file, String objectName) {
+        String objectPath = AnalyticsFileNames.objectPath(folder, objectName);
+        try {
+            if (bucketName == null || bucketName.isBlank()) {
+                throw new IllegalStateException("Analytics storage bucket is not configured");
+            }
+            BlobId blobId = BlobId.of(bucketName, objectPath);
+            BlobInfo blobInfo = BlobInfo.newBuilder(blobId).build();
+            storage.createFrom(blobInfo, file.toPath());
+            return "https://storage.googleapis.com/" + bucketName + "/" + objectPath;
+        } catch (Exception exception) {
+            Logger.logError("In-app analytics upload failed. provider=" + Constants.STORAGE_PROVIDER_GCS
+                    + ", bucket=" + bucketName
+                    + ", folder=" + folder
+                    + ", object=" + objectPath
+                    + ", error=" + exception.getMessage(), exception);
+            throw new SpiceValidation(1514, exception.getMessage());
+        }
+    }
+}

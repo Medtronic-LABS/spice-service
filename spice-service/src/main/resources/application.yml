@@ -123,6 +123,8 @@ cloud:
     environment: ${AWS_ENVIRONMENT}
 
 application:
+  storage:
+    provider: ${STORAGE_PROVIDER:s3}
   bucket:
     name: ${BUCKET_NAME}
     signature-folder: ${SIGNATURE_BUCKET_FOLDER}
