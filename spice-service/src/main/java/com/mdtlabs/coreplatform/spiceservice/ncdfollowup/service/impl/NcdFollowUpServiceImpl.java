@@ -125,8 +125,7 @@ public class NcdFollowUpServiceImpl implements NcdFollowUpService {
             medicalReview.setMemberReference(patientResponse.getMemberId());
             medicalReview.setPatientReference(patientResponse.getId());
             medicalReview.setEncounterReference((String) visitResponse.get(KEY_ENCOUNTER_REFERENCE));
-            // NCD diagnosis subtypes are set once via patient.patientDiagnosisStatus at registration;
-            // this endpoint does not re-run the standalone confirm-diagnosis update.
+            // Diagnosis subtypes come from registration only; clear any review payload copy here.
             medicalReview.setConfirmDiagnosis(null);
             if (Objects.nonNull(patientRequest.getBioMetrics())) {
                 medicalReview.setIsPregnant(patientRequest.getBioMetrics().getIsPregnant());

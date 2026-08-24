@@ -540,9 +540,10 @@ public class PatientServiceImpl implements PatientService {
 
     /**
      * Links OVERDUE / MISSED_VISIT / LTF rows to MEDICAL_REVIEW call registers by encounterId
-     * (with memberId fallback when either side lacks encounterId). Completed registers only
-     * exclude the follow-up for the same encounter, so a later medical-review encounter can
-     * reappear on the list.
+     * (with memberId fallback when either side lacks encounterId). Completed registers normally
+     * exclude only the same encounter so a later medical-review encounter can reappear. Terminal
+     * completions ({@link InteractionMode#MEMBER_DECEASED}, {@link InteractionMode#MEMBER_MIGRATED})
+     * exclude every tele-support row for that member until a new incomplete register exists.
      */
     private void enrichAndExcludeTeleSupportCallRegister(ResponseListDTO<FollowUpListDTO> response,
             String followUpType, AppointmentType appointmentType) {
@@ -570,6 +571,8 @@ public class PatientServiceImpl implements PatientService {
         if (!memberIds.isEmpty()) {
             candidates.addAll(callRegisterRepository
                     .findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(memberIds, appointmentType));
+            candidates.addAll(callRegisterRepository
+                    .findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedTrue(memberIds, appointmentType));
         }
         if (!candidates.isEmpty()) {
             Map<Long, CallRegister> uniqueById = new LinkedHashMap<>();
@@ -594,6 +597,8 @@ public class PatientServiceImpl implements PatientService {
             });
 
             if (!completedCandidates.isEmpty()) {
+                Set<Long> terminalCompletedRegisterIds =
+                        resolveTerminalCompletedRegisterIds(completedCandidates);
                 applyFollowUpExclusion(response, followUp -> {
                     boolean hasIncomplete = incompleteCandidates.stream()
                             .anyMatch(callRegister -> matchesTeleSupportCallRegister(followUp, callRegister));
@@ -601,12 +606,82 @@ public class PatientServiceImpl implements PatientService {
                         return true;
                     }
                     return completedCandidates.stream()
-                            .noneMatch(callRegister -> matchesTeleSupportEncounter(followUp, callRegister));
+                            .noneMatch(callRegister -> excludesTeleSupportFollowUp(
+                                    followUp, callRegister, terminalCompletedRegisterIds));
                 });
             }
         }
 
         applyDefaultRetryAttempts(followUpList, followUpType);
+    }
+
+    /**
+     * Completed call registers exclude a tele-support row when the encounter matches, or when the
+     * register is a terminal member-level close (deceased / migrated) for the same member.
+     */
+    private boolean excludesTeleSupportFollowUp(FollowUpListDTO followUp, CallRegister callRegister,
+            Set<Long> terminalCompletedRegisterIds) {
+        if (matchesTeleSupportEncounter(followUp, callRegister)) {
+            return true;
+        }
+        boolean isTerminal = Objects.nonNull(callRegister.getId())
+                && terminalCompletedRegisterIds.contains(callRegister.getId());
+        if (!isTerminal) {
+            return false;
+        }
+        return Objects.nonNull(followUp.getMemberId()) && !followUp.getMemberId().isBlank()
+                && followUp.getMemberId().equals(callRegister.getMemberId());
+    }
+
+    /**
+     * Terminal completions are marked on the register via {@link InteractionMode}, or inferred from
+     * the latest call-detail reason for rows completed before that mode was persisted.
+     */
+    private Set<Long> resolveTerminalCompletedRegisterIds(List<CallRegister> completedCandidates) {
+        Set<Long> terminalIds = new HashSet<>();
+        List<Long> needsDetailLookup = new ArrayList<>();
+        completedCandidates.forEach(callRegister -> {
+            if (Objects.isNull(callRegister.getId())) {
+                return;
+            }
+            if (isTerminalTeleSupportCompletion(callRegister)) {
+                terminalIds.add(callRegister.getId());
+            } else {
+                needsDetailLookup.add(callRegister.getId());
+            }
+        });
+        if (needsDetailLookup.isEmpty()) {
+            return terminalIds;
+        }
+        List<CallRegisterDetail> details = callRegisterDetailRepository
+                .findByCallRegisterIdInAndIsDeletedFalse(needsDetailLookup);
+        if (Objects.isNull(details) || details.isEmpty()) {
+            return terminalIds;
+        }
+        Map<Long, CallRegisterDetail> latestDetailByRegisterId = new HashMap<>();
+        details.forEach(detail -> {
+            CallRegisterDetail existing = latestDetailByRegisterId.get(detail.getCallRegisterId());
+            if (Objects.isNull(existing) || isNewerCallRegisterDetail(detail, existing)) {
+                latestDetailByRegisterId.put(detail.getCallRegisterId(), detail);
+            }
+        });
+        latestDetailByRegisterId.forEach((registerId, detail) -> {
+            if (isMigratedCallDetailReason(detail.getReason())) {
+                terminalIds.add(registerId);
+            }
+        });
+        return terminalIds;
+    }
+
+    private boolean isTerminalTeleSupportCompletion(CallRegister callRegister) {
+        InteractionMode mode = callRegister.getLastInteractionMode();
+        return InteractionMode.MEMBER_DECEASED.equals(mode)
+                || InteractionMode.MEMBER_MIGRATED.equals(mode);
+    }
+
+    private boolean isMigratedCallDetailReason(String reason) {
+        return Objects.nonNull(reason)
+                && Constants.PATIENT_MIGRATED_OR_OTHER_FACILITY.equalsIgnoreCase(reason.trim());
     }
 
     /**

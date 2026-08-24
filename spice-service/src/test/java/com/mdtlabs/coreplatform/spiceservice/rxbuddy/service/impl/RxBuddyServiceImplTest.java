@@ -39,6 +39,7 @@ import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.mapper.RxBuddyMapper;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.repository.RxBuddyFollowUpRepository;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.repository.RxBuddyRepository;
+import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.RxBuddyService;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -61,6 +62,9 @@ class RxBuddyServiceImplTest {
 
     @Mock
     private RxBuddyMapper rxBuddyMapper;
+
+    @Mock
+    private RxBuddyService self;
 
     @Test
     void createRxBuddy() {

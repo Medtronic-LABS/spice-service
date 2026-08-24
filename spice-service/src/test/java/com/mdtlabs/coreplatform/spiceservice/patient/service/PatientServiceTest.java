@@ -39,6 +39,7 @@ import org.springframework.http.ResponseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -1106,7 +1107,8 @@ class PatientServiceTest {
         Assertions.assertNull(request.getUnionId());
         verify(callRegisterRepository).findByEncounterIdInAndTypeAndIsDeletedFalse(List.of("ncd-enc-42"),
                 AppointmentType.MEDICAL_REVIEW);
-        verify(callRegisterRepository, never()).findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedTrue(any(), any());
+        verify(callRegisterRepository).findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedTrue(
+                List.of("498764"), AppointmentType.MEDICAL_REVIEW);
         TestDataProvider.cleanUp();
     }
 
@@ -1712,6 +1714,9 @@ class PatientServiceTest {
         when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(
                 any(), eq(AppointmentType.MEDICAL_REVIEW)))
                 .thenReturn(List.of(openRegister));
+        when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedTrue(
+                any(), eq(AppointmentType.MEDICAL_REVIEW)))
+                .thenReturn(List.of(completedRegister));
 
         ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
 
@@ -1725,7 +1730,110 @@ class PatientServiceTest {
                 .anyMatch(followUp -> "enc-after-mr".equals(followUp.getEncounterId())));
         Assertions.assertTrue(response.getData().stream()
                 .noneMatch(followUp -> "enc-done".equals(followUp.getEncounterId())));
-        verify(callRegisterRepository, never()).findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedTrue(any(), any());
+        verify(callRegisterRepository).findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedTrue(
+                any(), eq(AppointmentType.MEDICAL_REVIEW));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_overdue_excludesMigratedMemberFromCallDetailReasonWithoutMode() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.OVERDUE);
+
+        FollowUpListDTO migratedFollowUp = new FollowUpListDTO();
+        migratedFollowUp.setMemberId("migrated-member");
+        migratedFollowUp.setEncounterId("enc-list-latest");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(List.of(migratedFollowUp), 1L);
+
+        CallRegister migratedRegister = new CallRegister();
+        migratedRegister.setId(50L);
+        migratedRegister.setMemberId("migrated-member");
+        migratedRegister.setEncounterId("enc-call-register");
+        migratedRegister.setAttempts(1);
+        migratedRegister.setIsCompleted(true);
+
+        CallRegisterDetail migratedDetail = new CallRegisterDetail();
+        migratedDetail.setId(501L);
+        migratedDetail.setCallRegisterId(50L);
+        migratedDetail.setAttempts(1);
+        migratedDetail.setReason(Constants.PATIENT_MIGRATED_OR_OTHER_FACILITY);
+
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setFhirId("14");
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(healthFacility);
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                .thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(
+                any(), eq(AppointmentType.MEDICAL_REVIEW)))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                any(), eq(AppointmentType.MEDICAL_REVIEW)))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedTrue(
+                any(), eq(AppointmentType.MEDICAL_REVIEW)))
+                .thenReturn(List.of(migratedRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(List.of(50L)))
+                .thenReturn(List.of(migratedDetail));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertTrue(response.getData().isEmpty());
+        Assertions.assertEquals(0L, response.getTotalCount());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_overdue_excludesMigratedMemberEvenWhenEncounterDiffers() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
+
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.OVERDUE);
+
+        FollowUpListDTO migratedFollowUp = new FollowUpListDTO();
+        migratedFollowUp.setMemberId("migrated-member");
+        migratedFollowUp.setEncounterId("enc-list-latest");
+        FollowUpListDTO otherFollowUp = new FollowUpListDTO();
+        otherFollowUp.setMemberId("other-member");
+        otherFollowUp.setEncounterId("enc-other");
+        ResponseListDTO<FollowUpListDTO> fhirResponse = new ResponseListDTO<>(
+                List.of(migratedFollowUp, otherFollowUp), 2L);
+
+        CallRegister migratedRegister = new CallRegister();
+        migratedRegister.setId(50L);
+        migratedRegister.setMemberId("migrated-member");
+        migratedRegister.setEncounterId("enc-call-register");
+        migratedRegister.setAttempts(1);
+        migratedRegister.setIsCompleted(true);
+        migratedRegister.setLastInteractionMode(InteractionMode.MEMBER_MIGRATED);
+
+        HealthFacility healthFacility = new HealthFacility();
+        healthFacility.setFhirId("14");
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(healthFacility);
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                .thenReturn(fhirResponse);
+        when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(
+                any(), eq(AppointmentType.MEDICAL_REVIEW)))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(
+                any(), eq(AppointmentType.MEDICAL_REVIEW)))
+                .thenReturn(Collections.emptyList());
+        when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedTrue(
+                any(), eq(AppointmentType.MEDICAL_REVIEW)))
+                .thenReturn(List.of(migratedRegister));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertEquals(1, response.getData().size());
+        Assertions.assertEquals("other-member", response.getData().getFirst().getMemberId());
+        Assertions.assertEquals(1L, response.getTotalCount());
         TestDataProvider.cleanUp();
     }
 

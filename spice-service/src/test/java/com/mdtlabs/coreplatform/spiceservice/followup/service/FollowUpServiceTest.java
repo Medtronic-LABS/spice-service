@@ -2021,6 +2021,92 @@ class FollowUpServiceTest {
     }
 
     @Test
+    void updateCallRegister_marksCompletedAndClosesStatusesWhenReasonIsMigrated() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, true);
+        callRegister.setMemberId("1285");
+        callRegister.setPatientId("patient-9");
+        callRegister.setType(AppointmentType.MEDICAL_REVIEW);
+        callRegister.setCallType(Constants.OVERDUE);
+        CallRegisterDetailDTO request = new CallRegisterDetailDTO();
+        request.setCallRegisterId(38L);
+        request.setStatus(Constants.SUCCESSFUL);
+        request.setReason(Constants.PATIENT_MIGRATED_OR_OTHER_FACILITY);
+        request.setIsWillingToVisitUHC(false);
+        request.setWrongNumber(false);
+        request.setSpiceUserId(1342L);
+
+        CallRegister otherOpenRegister = new CallRegister();
+        otherOpenRegister.setId(99L);
+        otherOpenRegister.setMemberId("1285");
+        otherOpenRegister.setIsCompleted(Boolean.FALSE);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterRepository.findByMemberIdAndIsCompletedAndIsDeletedFalse("1285", Boolean.FALSE))
+                .thenReturn(List.of(otherOpenRegister));
+        when(callRegisterRepository.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+        doNothing().when(patientStatusService).closePatientStatus(anyString(), any(), anyList(), anyList(),
+                any(), any());
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegister> registerCaptor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(registerCaptor.capture());
+        CallRegister savedRegister = registerCaptor.getValue();
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, savedRegister.getIsCompleted());
+        Assertions.assertEquals(InteractionMode.MEMBER_MIGRATED, savedRegister.getLastInteractionMode());
+
+        ArgumentCaptor<List<CallRegister>> closedRegistersCaptor = ArgumentCaptor.forClass(List.class);
+        verify(callRegisterRepository).saveAll(closedRegistersCaptor.capture());
+        Assertions.assertEquals(1, closedRegistersCaptor.getValue().size());
+        Assertions.assertEquals(99L, closedRegistersCaptor.getValue().getFirst().getId());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, closedRegistersCaptor.getValue().getFirst().getIsCompleted());
+        Assertions.assertEquals(InteractionMode.MEMBER_MIGRATED,
+                closedRegistersCaptor.getValue().getFirst().getLastInteractionMode());
+
+        verify(fhirServiceApiInterface, never()).updatePatientDeceased(anyString(), anyString(), any());
+        verify(patientStatusService).closePatientStatus(eq("1285"), eq(1342L), anyList(), anyList(),
+                isNull(), isNull());
+    }
+
+    @Test
+    void updateCallRegister_marksCompletedWhenMigratedReasonProvidedViaVisitRejectAlias() {
+        prepareRetryAttempts(3);
+        setupModelMapperForCallRegister();
+        CallRegister callRegister = prepareCallRegisterForUpdate(0, true);
+        callRegister.setMemberId("1285");
+        CallRegisterDetailDTO request = new CallRegisterDetailDTO();
+        request.setCallRegisterId(38L);
+        request.setStatus(Constants.SUCCESSFUL);
+        request.setVisitRejectReason(Constants.PATIENT_MIGRATED_OR_OTHER_FACILITY);
+        request.setIsWillingToVisitUHC(false);
+        request.setWrongNumber(false);
+        request.setSpiceUserId(7L);
+
+        when(callRegisterRepository.findByIdAndIsDeletedFalse(38L)).thenReturn(callRegister);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(callRegisterRepository.findByMemberIdAndIsCompletedAndIsDeletedFalse("1285", Boolean.FALSE))
+                .thenReturn(Collections.emptyList());
+        doNothing().when(patientStatusService).closePatientStatus(anyString(), any(), anyList(), anyList(),
+                any(), any());
+
+        followUpService.updateCallRegister(request);
+
+        ArgumentCaptor<CallRegister> registerCaptor = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(registerCaptor.capture());
+        Assertions.assertEquals(Constants.BOOLEAN_TRUE, registerCaptor.getValue().getIsCompleted());
+        verify(callRegisterRepository, never()).saveAll(anyList());
+        verify(fhirServiceApiInterface, never()).updatePatientDeceased(anyString(), anyString(), any());
+        verify(patientStatusService).closePatientStatus(eq("1285"), eq(7L), anyList(), anyList(),
+                isNull(), isNull());
+        Assertions.assertEquals(InteractionMode.MEMBER_MIGRATED, registerCaptor.getValue().getLastInteractionMode());
+    }
+
+    @Test
     void updateCallRegister_throwsNotAcceptableWhenNotInitiatedWithoutReferenceId() {
         CallRegister callRegister = prepareCallRegisterForUpdate(0, false);
         CallRegisterDetailDTO request = buildCallRegisterDetailRequest(Constants.UN_SUCCESSFUL, false);

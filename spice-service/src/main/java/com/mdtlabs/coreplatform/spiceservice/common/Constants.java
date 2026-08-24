@@ -469,6 +469,12 @@ public class Constants {
     public static final String RETEST = "ReTest";
     public static final List<String> OS_LIST = List.of(ABOVE_FIVE_YEARS, OTHER_SYMPTOMS);
     public static final String DIED = "Died";
+    /**
+     * Tele Support visit-reject reason: patient migrated / seeking care elsewhere.
+     * Completing the call register with this reason removes them from OVERDUE / MISSED / LTF lists.
+     */
+    public static final String PATIENT_MIGRATED_OR_OTHER_FACILITY =
+            "Patient Migrated to Other Place/Taking Treatment from Other Facility";
     public static final Map<String, String> PATIENT_STATUS_MAPPING = Map.of(ICCM, ICCM, OS, OS,
             RMNCH, RMNCH, CHILDHOOD_VISIT, CH, TB, TB, NCD, NCD, FAMILY_PLANNING, FP, HIV, HIV);
     public static final Map<String, String> PATIENT_STATUS_DISPLAY_NAME = Map.of(REFERRED, REFERRED,

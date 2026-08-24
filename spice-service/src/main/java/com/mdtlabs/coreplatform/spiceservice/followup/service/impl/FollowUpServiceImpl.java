@@ -476,12 +476,10 @@ public class FollowUpServiceImpl implements FollowUpService {
             throw new BadRequestException(23101);
         }
         String status = callRegisterDetailDTO.getStatus();
-        if (!(status.equals(Constants.SUCCESSFUL) || status.equals(Constants.UN_SUCCESSFUL) ||
-                status.equals(Constants.UN_ANSWERED) || status.equals(Constants.WRONG_NUMBER))) {
-            throw new BadRequestException(23107);
-        }
+        validateCallRegisterStatus(status);
         applyMobileReasonAliases(callRegisterDetailDTO);
         boolean isDiedReason = isDiedCallReason(callRegisterDetailDTO.getReason());
+        boolean isMigratedReason = isMigratedCallReason(callRegisterDetailDTO.getReason());
         CallRegister callRegister =
                 callRegisterRepository.findByIdAndIsDeletedFalse(callRegisterDetailDTO.getCallRegisterId());
         if (Objects.isNull(callRegister)) {
@@ -501,12 +499,10 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister.setIsInitiated(Constants.BOOLEAN_FALSE);
         boolean isWrongNumber = callRegisterDetailDTO.isWrongNumber()
                 || Constants.WRONG_NUMBER.equals(status);
-        if (isWrongNumber || isDiedReason) {
+        if (isWrongNumber || isDiedReason || isMigratedReason) {
             callRegister.setIsCompleted(Constants.BOOLEAN_TRUE);
         }
-        if (isDiedReason) {
-            callRegister.setLastInteractionMode(InteractionMode.MEMBER_DECEASED);
-        }
+        applyCallResultInteractionMode(callRegister, isDiedReason, isMigratedReason);
         callRegister.setCalledAt(System.currentTimeMillis());
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         CallRegisterDetail callRegisterDetail = modelMapper.map(callRegisterDetailDTO, CallRegisterDetail.class);
@@ -520,12 +516,35 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister = callRegisterRepository.save(callRegister);
         callRegisterDetail.setCallRegisterId(callRegister.getId());
         callRegisterDetail = callRegisterDetailRepository.save(callRegisterDetail);
-        if (isDiedReason) {
-            handleDiedCallResult(callRegister, callRegisterDetailDTO);
-        }
+        handleDiedOrMigratedCallResult(callRegister, callRegisterDetailDTO, isDiedReason, isMigratedReason);
         callRegisterDetailDTO = modelMapper.map(callRegisterDetail, CallRegisterDetailDTO.class);
         callRegisterDetailDTO.setCallRegisterId(callRegister.getId());
         return callRegisterDetailDTO;
+    }
+
+    private void validateCallRegisterStatus(String status) {
+        if (!(status.equals(Constants.SUCCESSFUL) || status.equals(Constants.UN_SUCCESSFUL) ||
+                status.equals(Constants.UN_ANSWERED) || status.equals(Constants.WRONG_NUMBER))) {
+            throw new BadRequestException(23107);
+        }
+    }
+
+    private void applyCallResultInteractionMode(CallRegister callRegister, boolean isDiedReason,
+            boolean isMigratedReason) {
+        if (isDiedReason) {
+            callRegister.setLastInteractionMode(InteractionMode.MEMBER_DECEASED);
+        } else if (isMigratedReason) {
+            callRegister.setLastInteractionMode(InteractionMode.MEMBER_MIGRATED);
+        }
+    }
+
+    private void handleDiedOrMigratedCallResult(CallRegister callRegister,
+            CallRegisterDetailDTO callRegisterDetailDTO, boolean isDiedReason, boolean isMigratedReason) {
+        if (isDiedReason) {
+            handleDiedCallResult(callRegister, callRegisterDetailDTO);
+        } else if (isMigratedReason) {
+            handleMigratedCallResult(callRegister, callRegisterDetailDTO);
+        }
     }
 
     /**
@@ -536,6 +555,14 @@ public class FollowUpServiceImpl implements FollowUpService {
     }
 
     /**
+     * True when call result reason indicates the patient migrated or is treated elsewhere
+     * (Tele Support visit-reject path that should leave OVERDUE / MISSED / LTF immediately).
+     */
+    private boolean isMigratedCallReason(String reason) {
+        return Constants.PATIENT_MIGRATED_OR_OTHER_FACILITY.equalsIgnoreCase(StringUtils.trimToEmpty(reason));
+    }
+
+    /**
      * Completes remaining open call registers for the member, marks the patient deceased in FHIR,
      * and closes open patient-status rows so they leave Tele Support Overdue/Missed/LTF lists.
      */
@@ -543,7 +570,8 @@ public class FollowUpServiceImpl implements FollowUpService {
         if (StringUtils.isBlank(callRegister.getMemberId())) {
             return;
         }
-        closeOpenCallRegistersForDeceasedMember(callRegister.getMemberId(), callRegister.getId());
+        closeOpenCallRegistersForMember(callRegister.getMemberId(), callRegister.getId(),
+                InteractionMode.MEMBER_DECEASED);
 
         HouseholdMemberDTO householdMemberDTO = new HouseholdMemberDTO();
         householdMemberDTO.setId(callRegister.getMemberId());
@@ -553,14 +581,31 @@ public class FollowUpServiceImpl implements FollowUpService {
         fhirServiceApiInterface.updatePatientDeceased(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
 
-        patientStatusService.closePatientStatus(callRegister.getMemberId(),
-                callRegisterDetailDTO.getSpiceUserId(),
+        closeTeleSupportPatientStatuses(callRegister.getMemberId(), callRegisterDetailDTO.getSpiceUserId());
+    }
+
+    /**
+     * Completes remaining open call registers for the member and closes open patient-status rows
+     * so they leave Tele Support Overdue/Missed/LTF lists. Does not mark the patient deceased.
+     */
+    private void handleMigratedCallResult(CallRegister callRegister, CallRegisterDetailDTO callRegisterDetailDTO) {
+        if (StringUtils.isBlank(callRegister.getMemberId())) {
+            return;
+        }
+        closeOpenCallRegistersForMember(callRegister.getMemberId(), callRegister.getId(),
+                InteractionMode.MEMBER_MIGRATED);
+        closeTeleSupportPatientStatuses(callRegister.getMemberId(), callRegisterDetailDTO.getSpiceUserId());
+    }
+
+    private void closeTeleSupportPatientStatuses(String memberId, Long spiceUserId) {
+        patientStatusService.closePatientStatus(memberId, spiceUserId,
                 List.of(Constants.ICCM, Constants.RMNCH, Constants.CHILDHOOD_VISIT, Constants.TB,
                         Constants.FAMILY_PLANNING, Constants.NCD, Constants.HIV, Constants.CBS),
                 List.of(Constants.REFERRED, Constants.ON_TREATMENT), null, null);
     }
 
-    private void closeOpenCallRegistersForDeceasedMember(String memberId, Long currentRegisterId) {
+    private void closeOpenCallRegistersForMember(String memberId, Long currentRegisterId,
+            InteractionMode lastInteractionMode) {
         List<CallRegister> openRegisters = callRegisterRepository
                 .findByMemberIdAndIsCompletedAndIsDeletedFalse(memberId, Boolean.FALSE);
         List<CallRegister> registersToClose = openRegisters.stream()
@@ -571,7 +616,9 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
         registersToClose.forEach(register -> {
             register.setIsCompleted(Boolean.TRUE);
-            register.setLastInteractionMode(InteractionMode.MEMBER_DECEASED);
+            if (Objects.nonNull(lastInteractionMode)) {
+                register.setLastInteractionMode(lastInteractionMode);
+            }
         });
         callRegisterRepository.saveAll(registersToClose);
     }

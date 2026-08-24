@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,15 +54,18 @@ public class RxBuddyServiceImpl implements RxBuddyService {
     private final RxBuddyFollowUpRepository rxBuddyFollowUpRepository;
     private final CallRegisterRepository callRegisterRepository;
     private final FollowUpService followUpService;
+    private final RxBuddyService self;
 
     public RxBuddyServiceImpl(RxBuddyRepository rxBuddyRepository, RxBuddyMapper rxBuddyMapper,
                               RxBuddyFollowUpRepository rxBuddyFollowUpRepository,
-                              CallRegisterRepository callRegisterRepository, FollowUpService followUpService) {
+                              CallRegisterRepository callRegisterRepository, FollowUpService followUpService,
+                              @Lazy RxBuddyService self) {
         this.rxBuddyRepository = rxBuddyRepository;
         this.rxBuddyMapper = rxBuddyMapper;
         this.rxBuddyFollowUpRepository = rxBuddyFollowUpRepository;
         this.callRegisterRepository = callRegisterRepository;
         this.followUpService = followUpService;
+        this.self = self;
     }
 
     /**
@@ -79,7 +83,7 @@ public class RxBuddyServiceImpl implements RxBuddyService {
         if (!Objects.isNull(rxBuddyDTO.getRegistry().getNextVisitDate())) createFollowUp(rxBuddyDTO,
                 rxBuddyDTO.getRegistry().getProvenance(), rxBuddyDTO.getRegistry().getNextVisitDate());
         if (!Objects.isNull(rxBuddyDTO.getFollowUps()) && !rxBuddyDTO.getFollowUps().isEmpty()) {
-            updateRxBuddyFollowUp(rxBuddyDTO);
+            self.updateRxBuddyFollowUp(rxBuddyDTO);
         }
         return rxBuddyMapper.toDto(savedRxBuddy);
     }
