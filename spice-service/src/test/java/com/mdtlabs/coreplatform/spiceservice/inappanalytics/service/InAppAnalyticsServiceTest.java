@@ -2,10 +2,13 @@ package com.mdtlabs.coreplatform.spiceservice.inappanalytics.service;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -13,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -46,6 +50,20 @@ class InAppAnalyticsServiceTest {
 
     @Mock
     private MultipartFile multipartFile;
+
+    private Path tempDir;
+
+    @BeforeEach
+    void setUp() throws IOException {
+        tempDir = Files.createTempDirectory("in-app-analytics-test-");
+        ReflectionTestUtils.setField(inAppAnalyticsService, "tempDirPath", tempDir.toString());
+        ReflectionTestUtils.invokeMethod(inAppAnalyticsService, "init");
+    }
+
+    @AfterEach
+    void tearDown() throws IOException {
+        Files.deleteIfExists(tempDir);
+    }
 
     @Test
     void uploadFileInS3() throws IOException {
@@ -111,6 +129,6 @@ class InAppAnalyticsServiceTest {
     }
 
     private String privateTempDir() {
-        return Path.of(System.getProperty("user.home"), ".spice-service", "in-app-analytics").toString();
+        return tempDir.toString();
     }
 }

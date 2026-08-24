@@ -38,13 +38,15 @@ public class S3AnalyticsStorageService implements AnalyticsStorageService {
                 throw new IllegalStateException("Analytics storage bucket is not configured");
             }
             s3Client.putObject(new PutObjectRequest(bucketName, objectPath, file));
+            Logger.logInfo("event=in_app_analytics_upload status=success provider=" + Constants.STORAGE_PROVIDER_S3
+                    + " bucket=" + bucketName
+                    + " path=" + objectPath);
             return s3Client.getUrl(bucketName, objectPath).toString();
         } catch (Exception exception) {
-            Logger.logError("In-app analytics upload failed. provider=" + Constants.STORAGE_PROVIDER_S3
-                    + ", bucket=" + bucketName
-                    + ", folder=" + folder
-                    + ", object=" + objectPath
-                    + ", error=" + exception.getMessage(), exception);
+            Logger.logError("event=in_app_analytics_upload status=failure provider=" + Constants.STORAGE_PROVIDER_S3
+                    + " bucket=" + bucketName
+                    + " path=" + objectPath
+                    + " error=" + exception.getMessage(), exception);
             throw new SpiceValidation(1514, exception.getMessage());
         }
     }

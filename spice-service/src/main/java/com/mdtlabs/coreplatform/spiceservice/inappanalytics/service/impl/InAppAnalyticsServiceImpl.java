@@ -2,10 +2,13 @@ package com.mdtlabs.coreplatform.spiceservice.inappanalytics.service.impl;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,8 +34,27 @@ public class InAppAnalyticsServiceImpl implements InAppAnalyticsService {
 
     private final AnalyticsStorageService analyticsStorageService;
 
+    @Value("${application.storage.in-app-analytics.temp-dir}")
+    private String tempDirPath;
+
+    private Path privateTempDirectory;
+
     public InAppAnalyticsServiceImpl(AnalyticsStorageService analyticsStorageService) {
         this.analyticsStorageService = analyticsStorageService;
+    }
+
+    /**
+     * Resolves the private, owner-only temp directory once at startup and
+     * caches it, rather than re-creating and re-locking it on every upload.
+     */
+    @PostConstruct
+    void init() {
+        try {
+            privateTempDirectory = resolvePrivateTempDirectory();
+        } catch (IOException exception) {
+            throw new UncheckedIOException(
+                    "Failed to initialize in-app analytics temp directory: " + tempDirPath, exception);
+        }
     }
 
     /**
@@ -62,8 +84,8 @@ public class InAppAnalyticsServiceImpl implements InAppAnalyticsService {
     private File convertMultipartFileToFile(MultipartFile file) {
         Path tempFile = null;
         try {
-            Path tempDir = resolvePrivateTempDirectory();
-            tempFile = Files.createTempFile(tempDir, Constants.IN_APP_ANALYTICS_TEMP_PREFIX, Constants.JSON_EXTENSION);
+            tempFile = Files.createTempFile(privateTempDirectory, Constants.IN_APP_ANALYTICS_TEMP_PREFIX,
+                    Constants.JSON_EXTENSION);
             restrictToOwner(tempFile, false);
             Files.write(tempFile, file.getBytes());
             return tempFile.toFile();
@@ -77,8 +99,7 @@ public class InAppAnalyticsServiceImpl implements InAppAnalyticsService {
     }
 
     private Path resolvePrivateTempDirectory() throws IOException {
-        Path tempDir = Path.of(System.getProperty("user.home"), Constants.IN_APP_ANALYTICS_TEMP_HOME_DIR,
-                Constants.IN_APP_ANALYTICS_TEMP_SUBDIR);
+        Path tempDir = Path.of(tempDirPath);
         Files.createDirectories(tempDir);
         restrictToOwner(tempDir, true);
         return tempDir;

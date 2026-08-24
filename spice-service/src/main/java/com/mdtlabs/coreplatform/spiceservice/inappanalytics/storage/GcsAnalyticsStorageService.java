@@ -42,13 +42,15 @@ public class GcsAnalyticsStorageService implements AnalyticsStorageService {
             BlobId blobId = BlobId.of(bucketName, objectPath);
             BlobInfo blobInfo = BlobInfo.newBuilder(blobId).build();
             storage.createFrom(blobInfo, file.toPath());
+            Logger.logInfo("event=in_app_analytics_upload status=success provider=" + Constants.STORAGE_PROVIDER_GCS
+                    + " bucket=" + bucketName
+                    + " path=" + objectPath);
             return "https://storage.googleapis.com/" + bucketName + "/" + objectPath;
         } catch (Exception exception) {
-            Logger.logError("In-app analytics upload failed. provider=" + Constants.STORAGE_PROVIDER_GCS
-                    + ", bucket=" + bucketName
-                    + ", folder=" + folder
-                    + ", object=" + objectPath
-                    + ", error=" + exception.getMessage(), exception);
+            Logger.logError("event=in_app_analytics_upload status=failure provider=" + Constants.STORAGE_PROVIDER_GCS
+                    + " bucket=" + bucketName
+                    + " path=" + objectPath
+                    + " error=" + exception.getMessage(), exception);
             throw new SpiceValidation(1514, exception.getMessage());
         }
     }

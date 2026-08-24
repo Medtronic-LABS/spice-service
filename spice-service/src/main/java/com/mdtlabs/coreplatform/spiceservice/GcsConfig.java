@@ -11,6 +11,7 @@ import com.google.auth.oauth2.GoogleCredentials;
 import com.google.auth.oauth2.ServiceAccountCredentials;
 import com.google.cloud.storage.Storage;
 import com.google.cloud.storage.StorageOptions;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,6 +31,9 @@ public class GcsConfig {
 
     private static final String GCS_READ_WRITE_SCOPE = "https://www.googleapis.com/auth/devstorage.read_write";
 
+    @Value("${application.storage.gcs.credentials-path}")
+    private String credentialsPath;
+
     /**
      * Builds a GCS client from the mounted service-account key.
      *
@@ -37,10 +41,10 @@ public class GcsConfig {
      */
     @Bean
     public Storage googleCloudStorage() {
-        String credentialsPath = System.getenv("GOOGLE_APPLICATION_CREDENTIALS");
         if (credentialsPath == null || credentialsPath.isBlank()) {
             throw new IllegalStateException(
-                    "GOOGLE_APPLICATION_CREDENTIALS is not set; required when STORAGE_PROVIDER=gcs");
+                    "application.storage.gcs.credentials-path (GOOGLE_APPLICATION_CREDENTIALS) is not set; "
+                            + "required when STORAGE_PROVIDER=gcs");
         }
         Path path = Path.of(credentialsPath);
         if (!Files.isRegularFile(path)) {
