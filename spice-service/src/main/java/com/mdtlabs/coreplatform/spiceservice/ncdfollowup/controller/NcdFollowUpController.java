@@ -23,6 +23,13 @@ import com.mdtlabs.coreplatform.spiceservice.ncdfollowup.service.NcdFollowUpServ
  * unchanged and remain available for existing callers.
  * </p>
  * <p>
+ * Large follow-up histories should be sent in multiple requests for the same
+ * patient rather than as one oversized batch. Once the first call returns the
+ * patient/member identifiers, callers can use those identifiers on later calls
+ * so the patient is enrolled only once while each request stays small enough
+ * to avoid long-running synchronous processing.
+ * </p>
+ * <p>
  * This orchestration is not atomic. The patient is committed by the register
  * step before any {@code medicalReviews[]} entry is processed, so a later
  * visit/review failure does not roll back the patient or earlier successful
@@ -48,7 +55,8 @@ public class NcdFollowUpController {
      * <ul>
      * <li>{@code 400} — validation failed before register (for example empty
      * or oversized {@code medicalReviews}). No patient is created; the body
-     * has no {@code id}/{@code patientId}.</li>
+     * has no {@code id}/{@code patientId}. Split large histories across
+     * multiple requests for the same patient.</li>
      * <li>{@code 201} — the register/enroll step succeeded. The body always
      * includes {@code id} (member fhirId) and {@code patientId} (Patient
      * fhirId). HTTP 201 is also returned when one or more reviews fail;

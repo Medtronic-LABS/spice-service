@@ -40,7 +40,7 @@ import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationSe
 @Service
 public class NcdFollowUpServiceImpl implements NcdFollowUpService {
 
-    private static final int MAX_MEDICAL_REVIEWS = 10;
+    private static final int MAX_MEDICAL_REVIEWS = 50;
     private static final String STATUS_CREATED = "created";
     private static final String STATUS_ENROLLED = "enrolled";
     private static final String KEY_ENCOUNTER_REFERENCE = "encounterReference";

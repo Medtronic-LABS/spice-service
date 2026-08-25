@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.ncdfollowup.service.impl;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -195,11 +196,7 @@ class NcdFollowUpServiceImplTest {
         //given
         NcdFollowUpRequestDTO request = new NcdFollowUpRequestDTO();
         request.setPatient(TestDataProvider.getEnrollmentRequestDto());
-        request.setMedicalReviews(List.of(
-                new MedicalReviewCreateDTO(), new MedicalReviewCreateDTO(), new MedicalReviewCreateDTO(),
-                new MedicalReviewCreateDTO(), new MedicalReviewCreateDTO(), new MedicalReviewCreateDTO(),
-                new MedicalReviewCreateDTO(), new MedicalReviewCreateDTO(), new MedicalReviewCreateDTO(),
-                new MedicalReviewCreateDTO(), new MedicalReviewCreateDTO()));
+        request.setMedicalReviews(Collections.nCopies(51, new MedicalReviewCreateDTO()));
 
         //then
         Assertions.assertThrows(Validation.class, () -> ncdFollowUpService.createNcdFollowUp(request));
@@ -291,6 +288,47 @@ class NcdFollowUpServiceImplTest {
         Assertions.assertEquals("ncd-review-2", response.getMedicalReviews().get(1).getMedicalReviewEncounterId());
         Assertions.assertNull(response.getMedicalReviews().get(1).getError());
         Mockito.verify(medicalReviewService, Mockito.times(1))
+                .createMedicalReview(Mockito.any(MedicalReviewCreateDTO.class));
+    }
+
+    @Test
+    void createNcdFollowUp_whenCalledAcrossMultipleBatches_reusesReturnedIdAndAppendsReviews() {
+        //given: first call enrolls a new patient with a batch of 20 reviews
+        EnrollmentRequestDTO firstBatchPatient = TestDataProvider.getEnrollmentRequestDto();
+        firstBatchPatient.setId(null);
+        firstBatchPatient.setMemberId(null);
+        NcdFollowUpRequestDTO firstRequest = new NcdFollowUpRequestDTO();
+        firstRequest.setPatient(firstBatchPatient);
+        firstRequest.setMedicalReviews(Collections.nCopies(20, new MedicalReviewCreateDTO()));
+        mockRegistration();
+        mockVisitAndReview("visit-shell-1", "ncd-review-1");
+
+        //then: first batch creates the patient and returns its ids
+        NcdFollowUpResponseDTO firstResponse = ncdFollowUpService.createNcdFollowUp(firstRequest);
+        Assertions.assertEquals("created", firstResponse.getStatus());
+        Assertions.assertEquals(20, firstResponse.getMedicalReviews().size());
+        String returnedMemberId = firstResponse.getId();
+        String returnedPatientId = firstResponse.getPatientId();
+
+        //given: second call reuses the returned member id for another batch of 20 reviews
+        EnrollmentRequestDTO secondBatchPatient = TestDataProvider.getEnrollmentRequestDto();
+        secondBatchPatient.setId(null);
+        secondBatchPatient.setMemberId(returnedMemberId);
+        NcdFollowUpRequestDTO secondRequest = new NcdFollowUpRequestDTO();
+        secondRequest.setPatient(secondBatchPatient);
+        secondRequest.setMedicalReviews(Collections.nCopies(20, new MedicalReviewCreateDTO()));
+
+        //then: the same patient is treated as already enrolled and the batch is appended
+        NcdFollowUpResponseDTO secondResponse = ncdFollowUpService.createNcdFollowUp(secondRequest);
+        Assertions.assertEquals("enrolled", secondResponse.getStatus());
+        Assertions.assertEquals(returnedMemberId, secondResponse.getId());
+        Assertions.assertEquals(returnedPatientId, secondResponse.getPatientId());
+        Assertions.assertEquals(20, secondResponse.getMedicalReviews().size());
+        secondResponse.getMedicalReviews().forEach(result -> Assertions.assertNull(result.getError()));
+
+        Mockito.verify(registrationService, Mockito.times(2))
+                .registerPatientAndMember(Mockito.any(), Mockito.isNull());
+        Mockito.verify(medicalReviewService, Mockito.times(40))
                 .createMedicalReview(Mockito.any(MedicalReviewCreateDTO.class));
     }
 
