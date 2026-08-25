@@ -126,7 +126,7 @@ application:
   storage:
     provider: ${STORAGE_PROVIDER:s3}
     gcs:
-      credentials-path: ${GOOGLE_APPLICATION_CREDENTIALS:}
+      credentials-path: ${GOOGLE_APPLICATION_CREDENTIALS:/path/to/google-service-account.json}
     in-app-analytics:
       temp-dir: ${IN_APP_ANALYTICS_TEMP_DIR:${user.home}/.spice-service/in-app-analytics}
   bucket:
