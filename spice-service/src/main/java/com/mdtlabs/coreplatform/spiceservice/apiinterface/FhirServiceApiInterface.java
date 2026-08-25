@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -892,6 +893,20 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/prescription-request/update-prescribed-facility")
     Boolean updatePrescribedFacility(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
+            @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Returns every "Prescribed Facility Update" (down-referral) timestamp recorded for the
+     * member identified by {@code requestDTO.getMemberId()}.
+     *
+     * @param token      auth token
+     * @param client     auth client
+     * @param requestDTO the {@link RequestDTO} containing the member id.
+     * @return authoredOn dates of matching down-referral ServiceRequests, unsorted.
+     * @throws FeignException
+     */
+    @PostMapping("/prescription-request/prescribed-facility-history")
+    List<Date> getPrescribedFacilityUpdateDates(@RequestHeader("Authorization") String token, @RequestHeader("client") String client,
             @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**

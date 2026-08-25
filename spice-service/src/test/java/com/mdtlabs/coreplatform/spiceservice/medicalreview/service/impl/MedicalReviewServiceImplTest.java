@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -568,6 +569,69 @@ class MedicalReviewServiceImplTest {
         ArgumentCaptor<RequestDTO> requestCaptor = ArgumentCaptor.forClass(RequestDTO.class);
         verify(fhirServiceApiInterface).updatePrescribedFacility(any(), any(), requestCaptor.capture());
         assertEquals("1297", requestCaptor.getValue().getProvenance().getOrganizationId());
+    }
+
+    @Test
+    void testUpdatePrescribedFacility_WithSuppliedModifiedDate_UsesBackdatedReferralDate() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("383597");
+        requestDTO.setHealthFacilityId(1297L);
+        Date backdatedReferralDate = new Date(1754384400000L); // 2025-08-05T10:00:00Z
+        ProvenanceDTO suppliedProvenance = new ProvenanceDTO();
+        suppliedProvenance.setModifiedDate(backdatedReferralDate);
+        requestDTO.setProvenance(suppliedProvenance);
+
+        when(fhirServiceApiInterface.updatePrescribedFacility(any(), any(), any(RequestDTO.class)))
+                .thenReturn(Boolean.TRUE);
+
+        boolean result = medicalReviewService.updatePrescribedFacility(requestDTO);
+
+        assertTrue(result);
+        ArgumentCaptor<RequestDTO> requestCaptor = ArgumentCaptor.forClass(RequestDTO.class);
+        verify(fhirServiceApiInterface).updatePrescribedFacility(any(), any(), requestCaptor.capture());
+        assertEquals(backdatedReferralDate, requestCaptor.getValue().getProvenance().getModifiedDate());
+        assertEquals("1297", requestCaptor.getValue().getProvenance().getOrganizationId());
+    }
+
+    @Test
+    void testUpdatePrescribedFacility_WithoutProvenance_DefaultsModifiedDateToNow() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("383597");
+        requestDTO.setHealthFacilityId(1297L);
+
+        when(fhirServiceApiInterface.updatePrescribedFacility(any(), any(), any(RequestDTO.class)))
+                .thenReturn(Boolean.TRUE);
+
+        Date beforeCall = new Date();
+        medicalReviewService.updatePrescribedFacility(requestDTO);
+        Date afterCall = new Date();
+
+        ArgumentCaptor<RequestDTO> requestCaptor = ArgumentCaptor.forClass(RequestDTO.class);
+        verify(fhirServiceApiInterface).updatePrescribedFacility(any(), any(), requestCaptor.capture());
+        Date capturedModifiedDate = requestCaptor.getValue().getProvenance().getModifiedDate();
+        assertFalse(capturedModifiedDate.before(beforeCall));
+        assertFalse(capturedModifiedDate.after(afterCall));
+    }
+
+    @Test
+    void testUpdatePrescribedFacility_WithProvenanceButNullModifiedDate_DefaultsModifiedDateToNow() {
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("383597");
+        requestDTO.setHealthFacilityId(1297L);
+        requestDTO.setProvenance(new ProvenanceDTO());
+
+        when(fhirServiceApiInterface.updatePrescribedFacility(any(), any(), any(RequestDTO.class)))
+                .thenReturn(Boolean.TRUE);
+
+        Date beforeCall = new Date();
+        medicalReviewService.updatePrescribedFacility(requestDTO);
+        Date afterCall = new Date();
+
+        ArgumentCaptor<RequestDTO> requestCaptor = ArgumentCaptor.forClass(RequestDTO.class);
+        verify(fhirServiceApiInterface).updatePrescribedFacility(any(), any(), requestCaptor.capture());
+        Date capturedModifiedDate = requestCaptor.getValue().getProvenance().getModifiedDate();
+        assertFalse(capturedModifiedDate.before(beforeCall));
+        assertFalse(capturedModifiedDate.after(afterCall));
     }
 
     @Test

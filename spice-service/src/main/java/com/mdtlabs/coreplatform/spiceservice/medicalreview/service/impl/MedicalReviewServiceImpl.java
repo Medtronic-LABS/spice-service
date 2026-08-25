@@ -1267,7 +1267,10 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
             provenance.setSpiceUserId(user.getId());
         }
         provenance.setOrganizationId(String.valueOf(requestDTO.getHealthFacilityId()));
-        provenance.setModifiedDate(new Date());
+        Date referralDate = Objects.nonNull(requestDTO.getProvenance()) && Objects.nonNull(requestDTO.getProvenance().getModifiedDate())
+                ? requestDTO.getProvenance().getModifiedDate()
+                : new Date();
+        provenance.setModifiedDate(referralDate);
         requestDTO.setProvenance(provenance);
         return fhirServiceApiInterface.updatePrescribedFacility(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }

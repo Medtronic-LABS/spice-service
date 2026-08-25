@@ -125,6 +125,8 @@ public class TeleSupportServiceImpl implements TeleSupportService {
                 () -> fetchEnrolledPatientDetails(member, null, authToken, client));
         CompletableFuture<List<AssessmentHistoryItemDTO>> assessmentHistoryFuture = CompletableFuture.supplyAsync(
                 () -> fetchAssessmentHistory(memberId, authToken, client));
+        CompletableFuture<List<Date>> prescribedFacilityDatesFuture = CompletableFuture.supplyAsync(
+                () -> fetchPrescribedFacilityUpdateDates(memberId, authToken, client));
         // buildLastTenCalls → FollowUpService resolves callers via CommonUtil (ThreadLocal).
         // Propagate UserContextHolder onto the worker thread so calledBy / calledByRole enrich.
         UserContextDTO userContext = UserContextHolder.getUserDto();
@@ -155,14 +157,53 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         PatientDetailsDTO patientDetails = mergePatientDetails(searchDetails, enrolledDetails);
         List<AssessmentHistoryItemDTO> assessmentHistory = assessmentHistoryFuture.join();
         List<TeleSupportCallInfoDTO> calls = callsFuture.join();
+        List<Date> prescribedFacilityDates = prescribedFacilityDatesFuture.join();
         enrichConfirmDiagnosis(patientDetails, member, authToken, client);
         Map<String, List<String>> medicationsByEncounter = buildMedicationsByEncounter(member, patientDetails);
 
+        List<TeleSupportClinicalInfoDTO> lastTenClinical = buildLastTenClinical(assessmentHistory, medicationsByEncounter);
+        applyNurseReferralCheck(lastTenClinical, prescribedFacilityDates);
+
         TeleSupportPatientRecordDTO patientRecord = new TeleSupportPatientRecordDTO();
         patientRecord.setBioData(buildBioData(member, patientDetails, assessmentHistory, followUpType, authToken, client));
-        patientRecord.setLastTenClinicalInformation(buildLastTenClinical(assessmentHistory, medicationsByEncounter));
+        patientRecord.setLastTenClinicalInformation(lastTenClinical);
         patientRecord.setLastTenCallInformation(calls);
         return patientRecord;
+    }
+
+    /**
+     * Fetches every "Prescribed Facility Update" (down-referral to CC) timestamp recorded for the
+     * member, used to recompute {@code referredToCc} for NURSE-performed clinical records.
+     */
+    private List<Date> fetchPrescribedFacilityUpdateDates(String memberId, String authToken, String client) {
+        try {
+            RequestDTO requestDTO = new RequestDTO();
+            requestDTO.setMemberId(memberId);
+            List<Date> dates = fhirServiceApiInterface.getPrescribedFacilityUpdateDates(authToken, client, requestDTO);
+            return Objects.isNull(dates) ? List.of() : dates;
+        } catch (Exception exception) {
+            Logger.logError("Failed to fetch prescribed-facility update dates for tele support memberId=" + memberId, exception);
+            return List.of();
+        }
+    }
+
+    /**
+     * For NURSE-performed clinical records, {@code referredToCc} reflects the static
+     * {@code referralFacilityType} recorded at that visit (see {@link #formatReferralStatus}), which
+     * doesn't capture a later down-referral. Recompute it instead: per product, a down-referral is
+     * only considered associated with a nurse medical review when it was authored on the same
+     * calendar date as that review — not merely at any point afterward. Non-NURSE records keep
+     * their existing value.
+     */
+    private void applyNurseReferralCheck(List<TeleSupportClinicalInfoDTO> clinicalInfoList, List<Date> prescribedFacilityDates) {
+        for (TeleSupportClinicalInfoDTO info : clinicalInfoList) {
+            if (com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE.equalsIgnoreCase(info.getPerformedByRole())
+                    && Objects.nonNull(info.getVisitDate())) {
+                boolean referredOnSameDate = prescribedFacilityDates.stream()
+                        .anyMatch(date -> DateUtil.isSameDate(date, info.getVisitDate()));
+                info.setReferredToCc(referredOnSameDate);
+            }
+        }
     }
 
     private HouseholdMemberDTO fetchMemberById(String memberId, String authToken, String client) {

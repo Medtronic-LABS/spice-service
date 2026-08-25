@@ -840,6 +840,163 @@ class TeleSupportServiceImplTest {
         }
     }
 
+    @Test
+    void getPatientRecord_nurseVisitSameDateAsDownReferral_marksReferredToCcTrue() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("819281");
+            member.setName("Nurse Visit Patient");
+            member.setGender("female");
+
+            Date visitDate = Date.from(Instant.parse("2026-08-05T05:41:20Z"));
+            Date referralDate = Date.from(Instant.parse("2026-08-05T10:00:00Z"));
+
+            AssessmentHistoryItemDTO nurseVisit = new AssessmentHistoryItemDTO();
+            nurseVisit.setServiceProvided("ncdmedicalreview");
+            nurseVisit.setVisitDate(visitDate);
+            nurseVisit.setServiceProvidedByRole("NURSE");
+            nurseVisit.setObservations(Map.of("bp", "120/80"));
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(null);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(nurseVisit));
+            when(fhirServiceApiInterface.getPrescribedFacilityUpdateDates(anyString(), anyString(), any()))
+                    .thenReturn(List.of(referralDate));
+            when(followUpService.getFollowUpsByMemberId("819281")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819281L, Constants.OVERDUE);
+
+            Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
+            Assertions.assertEquals(Boolean.TRUE,
+                    patientRecord.getLastTenClinicalInformation().get(0).getReferredToCc());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_nurseVisitDifferentDateFromDownReferral_marksReferredToCcFalse() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("819282");
+            member.setName("Nurse Visit Patient Two");
+            member.setGender("female");
+
+            Date visitDate = Date.from(Instant.parse("2026-08-05T05:41:20Z"));
+            // Referral authored the day after the visit — must not retroactively apply.
+            Date referralDate = Date.from(Instant.parse("2026-08-06T10:00:00Z"));
+
+            AssessmentHistoryItemDTO nurseVisit = new AssessmentHistoryItemDTO();
+            nurseVisit.setServiceProvided("ncdmedicalreview");
+            nurseVisit.setVisitDate(visitDate);
+            nurseVisit.setServiceProvidedByRole("NURSE");
+            nurseVisit.setObservations(Map.of("bp", "120/80"));
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(null);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(nurseVisit));
+            when(fhirServiceApiInterface.getPrescribedFacilityUpdateDates(anyString(), anyString(), any()))
+                    .thenReturn(List.of(referralDate));
+            when(followUpService.getFollowUpsByMemberId("819282")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819282L, Constants.OVERDUE);
+
+            Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
+            Assertions.assertEquals(Boolean.FALSE,
+                    patientRecord.getLastTenClinicalInformation().get(0).getReferredToCc());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_nonNurseRole_referredToCcUnaffectedByDownReferralOnSameDate() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("819283");
+            member.setName("Community Worker Visit Patient");
+            member.setGender("female");
+
+            Date visitDate = Date.from(Instant.parse("2026-08-05T05:41:20Z"));
+            Date referralDate = Date.from(Instant.parse("2026-08-05T09:00:00Z"));
+
+            AssessmentHistoryItemDTO communityVisit = new AssessmentHistoryItemDTO();
+            communityVisit.setServiceProvided("NCD");
+            communityVisit.setVisitDate(visitDate);
+            communityVisit.setServiceProvidedByRole("SHASTIYA_KORMI");
+            communityVisit.setObservations(Map.of("bp", "120/80"));
+            communityVisit.setReferralStatus("Referred");
+            communityVisit.setReferralFacilityType("Upazila Health Complex");
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(null);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(communityVisit));
+            when(fhirServiceApiInterface.getPrescribedFacilityUpdateDates(anyString(), anyString(), any()))
+                    .thenReturn(List.of(referralDate));
+            when(followUpService.getFollowUpsByMemberId("819283")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819283L, Constants.OVERDUE);
+
+            // Non-NURSE records keep formatReferralStatus's static referralFacilityType-based value,
+            // regardless of any same-date down-referral event.
+            Assertions.assertEquals(Boolean.FALSE,
+                    patientRecord.getLastTenClinicalInformation().get(0).getReferredToCc());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_prescribedFacilityHistoryFetchFails_fallsBackWithoutBreakingClinicalHistory() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("819284");
+            member.setName("Fetch Failure Patient");
+            member.setGender("female");
+
+            AssessmentHistoryItemDTO nurseVisit = new AssessmentHistoryItemDTO();
+            nurseVisit.setServiceProvided("ncdmedicalreview");
+            nurseVisit.setVisitDate(Date.from(Instant.parse("2026-08-05T05:41:20Z")));
+            nurseVisit.setServiceProvidedByRole("NURSE");
+            nurseVisit.setObservations(Map.of("bp", "120/80"));
+
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenReturn(member);
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenReturn(null);
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenReturn(List.of(nurseVisit));
+            when(fhirServiceApiInterface.getPrescribedFacilityUpdateDates(anyString(), anyString(), any()))
+                    .thenThrow(new RuntimeException("fhir-mapper unavailable"));
+            when(followUpService.getFollowUpsByMemberId("819284")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819284L, Constants.OVERDUE);
+
+            Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
+            Assertions.assertEquals(Boolean.FALSE,
+                    patientRecord.getLastTenClinicalInformation().get(0).getReferredToCc());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
     private AssessmentHistoryItemDTO historyItem(String serviceProvided, String encounterId, Date visitDate,
             Map<String, String> observations, String facilityName) {
         AssessmentHistoryItemDTO item = new AssessmentHistoryItemDTO();
