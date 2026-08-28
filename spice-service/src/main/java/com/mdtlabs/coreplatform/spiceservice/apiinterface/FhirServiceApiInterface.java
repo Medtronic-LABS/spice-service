@@ -87,6 +87,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
@@ -1655,6 +1656,18 @@ public interface FhirServiceApiInterface {
     DashboardDetails getPatientCount(@RequestHeader("Authorization") String authToken,
                                      @RequestHeader("client") String client,
                                      @RequestBody DashboardDetailsRequestDTO request) throws FeignException;
+
+    /**
+     * This method is used to fetch the RMNCH services count of a user in a given date range from fhir server
+     * </p>
+     * @param request {@link DashboardDetailsRequestDTO} patient count details request dto is given
+     * @return {@link RmnchServiceCountDTO} RMNCH services count for the user
+     * @throws FeignException Throws the error if something went wrong
+     */
+    @PostMapping("screening/rmnch-service-count")
+    RmnchServiceCountDTO getRmnchServiceCount(@RequestHeader("Authorization") String authToken,
+                                              @RequestHeader("client") String client,
+                                              @RequestBody DashboardDetailsRequestDTO request) throws FeignException;
 
     /**
      * Gets patient lifestyle details.

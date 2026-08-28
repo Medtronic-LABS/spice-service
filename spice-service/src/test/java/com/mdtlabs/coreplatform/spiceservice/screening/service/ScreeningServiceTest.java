@@ -166,4 +166,20 @@ class ScreeningServiceTest {
         Assertions.assertNotNull(result);
         TestDataProvider.cleanUp();
     }
+
+    @Test
+    void getRmnchServiceCount() {
+        //given
+        TestDataProvider.init();
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        RmnchServiceCountDTO response = new RmnchServiceCountDTO();
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getRmnchServiceCount(CommonUtil.getAuthToken()
+                , CommonUtil.getClient(), request)).thenReturn(response);
+        //then
+        RmnchServiceCountDTO result = screeningService.getRmnchServiceCount(request);
+        Assertions.assertNotNull(result);
+        TestDataProvider.cleanUp();
+    }
 }

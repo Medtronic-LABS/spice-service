@@ -23,6 +23,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ProvenanceDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
@@ -238,6 +239,19 @@ public class ScreeningServiceImpl implements ScreeningService {
     @Override
     public DashboardDetails getPatientCountOfUsers(DashboardDetailsRequestDTO request) throws SpiceValidation {
         DashboardDetails response = fhirServiceApiInterface.getPatientCount(CommonUtil.getAuthToken()
+                , CommonUtil.getClient(), request);
+        if (Objects.isNull(response)) {
+            throw new SpiceValidation(1012);
+        }
+        return response;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public RmnchServiceCountDTO getRmnchServiceCount(DashboardDetailsRequestDTO request) throws SpiceValidation {
+        RmnchServiceCountDTO response = fhirServiceApiInterface.getRmnchServiceCount(CommonUtil.getAuthToken()
                 , CommonUtil.getClient(), request);
         if (Objects.isNull(response)) {
             throw new SpiceValidation(1012);

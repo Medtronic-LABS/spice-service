@@ -5,6 +5,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 
 /**
@@ -39,4 +40,15 @@ public interface ScreeningService {
      * @return {@link DashboardDetails} Patient count like screened, enrolled and assessed information.
      */
     DashboardDetails getPatientCountOfUsers(DashboardDetailsRequestDTO request);
+
+    /**
+     * <p>
+     * Method used to get the RMNCH services count for a user within a date range, fetched from
+     * the FHIR server. Used to validate the RMNCH services count shown on the SK App Dashboard.
+     * <p/>
+     *
+     * @param request Patient request DTO containing the user id and date range.
+     * @return {@link RmnchServiceCountDTO} RMNCH services count, overall and by assessment type.
+     */
+    RmnchServiceCountDTO getRmnchServiceCount(DashboardDetailsRequestDTO request);
 }

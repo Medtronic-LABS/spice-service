@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -76,5 +77,19 @@ public class ScreeningController {
     @PostMapping("/dashboard-count")
     public SuccessResponse<DashboardDetails> getCountOfUser(@RequestBody DashboardDetailsRequestDTO request) throws RuntimeException{
         return new SuccessResponse<>(SuccessCode.PATIENTS_COUNT_FETCHED, screeningService.getPatientCountOfUsers(request), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Method used to get the RMNCH services count for a given user and date range, to validate
+     * the RMNCH services count shown on the SK App Dashboard.
+     * <p/>
+     *
+     * @param request Patient request DTO containing the user id and date range.
+     * @return RMNCH services count information.
+     */
+    @PostMapping("/rmnch-service-count")
+    public SuccessResponse<RmnchServiceCountDTO> getRmnchServiceCount(@RequestBody DashboardDetailsRequestDTO request) throws RuntimeException {
+        return new SuccessResponse<>(SuccessCode.RMNCH_SERVICE_COUNT_FETCHED, screeningService.getRmnchServiceCount(request), HttpStatus.OK);
     }
 }

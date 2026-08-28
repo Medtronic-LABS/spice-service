@@ -62,4 +62,14 @@ class ScreeningControllerTest {
         SuccessResponse<DashboardDetails> response = screeningController.getCountOfUser(request);
         Assertions.assertNotNull(response);
     }
+
+    @Test
+    void getRmnchServiceCountTest() {
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        //when
+        when(screeningService.getRmnchServiceCount(request)).thenReturn(new RmnchServiceCountDTO());
+        //then
+        SuccessResponse<RmnchServiceCountDTO> response = screeningController.getRmnchServiceCount(request);
+        Assertions.assertNotNull(response);
+    }
 }
