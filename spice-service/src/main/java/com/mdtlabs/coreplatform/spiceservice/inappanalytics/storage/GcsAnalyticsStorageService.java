@@ -37,7 +37,7 @@ public class GcsAnalyticsStorageService implements AnalyticsStorageService {
         String objectPath = AnalyticsFileNames.objectPath(folder, objectName);
         try {
             if (bucketName == null || bucketName.isBlank()) {
-                throw new IllegalStateException("Analytics storage bucket is not configured");
+                throw new IllegalStateException("Analytics storage bucket is not configured GCS");
             }
             BlobId blobId = BlobId.of(bucketName, objectPath);
             BlobInfo blobInfo = BlobInfo.newBuilder(blobId).build();

@@ -35,7 +35,7 @@ public class S3AnalyticsStorageService implements AnalyticsStorageService {
         String objectPath = AnalyticsFileNames.objectPath(folder, objectName);
         try {
             if (bucketName == null || bucketName.isBlank()) {
-                throw new IllegalStateException("Analytics storage bucket is not configured");
+                throw new IllegalStateException("Analytics storage bucket is not configured for s3");
             }
             s3Client.putObject(new PutObjectRequest(bucketName, objectPath, file));
             Logger.logInfo("event=in_app_analytics_upload status=success provider=" + Constants.STORAGE_PROVIDER_S3
