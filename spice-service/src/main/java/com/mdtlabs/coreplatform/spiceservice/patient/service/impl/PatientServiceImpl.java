@@ -1169,6 +1169,60 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
+     * V2 variant of {@link #getPregnancyInfoByVillages}: dedups by
+     * (householdMemberId, pregnancyEpisodeId) instead of full DTO equality. The Set-based dedup
+     * above uses Lombok @Data equals/hashCode, but fields like ancWeight,
+     * pncIllness/highRiskMother/gapsInPnc, and ancVisitNo are populated by separate enrichment
+     * passes inside fhir-mapper, so the same episode fetched across different pages could produce
+     * two "different" DTOs and slip through the Set. Keying on episode identity also preserves
+     * insertion order — mirrors the same fix already applied to getMemberAssessmentHistory above.
+     * Used only by {@code /offline-sync/pregnancy-info}; {@link #getPregnancyInfoByVillages} (and
+     * {@code /fetch-synced-data}, which calls it) is unaffected.
+     */
+    @Override
+    public List<PregnancyInfo> getPregnancyInfoByVillagesV2(RequestDTO request) {
+        Map<String, PregnancyInfo> pregnancyInfoByMemberEpisode = new LinkedHashMap<>();
+        List<PregnancyInfo> pregnancyInfoResponseList;
+        int skip = Constants.OFFLINE_RESOURCE_LIST_SKIP;
+        int limit = Constants.OFFLINE_RESOURCE_LIST_LIMIT;
+        do {
+            request.setSkip(skip);
+            request.setLimit(limit);
+            pregnancyInfoResponseList = fhirServiceApiInterface.getPregnancyInfoByVillages(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+            if (pregnancyInfoResponseList == null || pregnancyInfoResponseList.isEmpty()) {
+                break;
+            }
+            for (PregnancyInfo pregnancyInfo : pregnancyInfoResponseList) {
+                if (pregnancyInfo == null) {
+                    continue;
+                }
+                pregnancyInfoByMemberEpisode.putIfAbsent(pregnancyEpisodeKey(pregnancyInfo), pregnancyInfo);
+            }
+            // NOTE: do NOT break on size<limit here. fhir-mapper paginates by unique member
+            // (getHouseholdMemberByVillagesWithPatientVitals applies skip/limit to member ids)
+            // but returns 0..N PregnancyInfo rows per member, so response size is rarely
+            // equal to limit even when more member pages remain. Only the empty-page
+            // check above is a correct termination signal.
+            skip += limit;
+        } while (true);
+        return new ArrayList<>(pregnancyInfoByMemberEpisode.values());
+    }
+
+    /**
+     * Dedup key for a {@link PregnancyInfo}: (householdMemberId, pregnancyEpisodeId). Falls back to
+     * object identity when both are blank so a malformed entry isn't silently dropped, but doesn't
+     * collide with real ids.
+     */
+    private String pregnancyEpisodeKey(PregnancyInfo pregnancyInfo) {
+        String memberId = pregnancyInfo.getHouseholdMemberId();
+        String episodeId = pregnancyInfo.getPregnancyEpisodeId();
+        if ((memberId == null || memberId.isBlank()) && (episodeId == null || episodeId.isBlank())) {
+            return "__no_id__" + System.identityHashCode(pregnancyInfo);
+        }
+        return memberId + "::" + episodeId;
+    }
+
+    /**
      * {@inheritDoc}
      */
     public PregnancyDetailsDTO getLatestPregnancyDetails(@RequestBody RequestDTO request) {

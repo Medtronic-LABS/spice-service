@@ -108,6 +108,19 @@ public class FollowUpController {
     }
 
     /**
+     * V2 variant of {@link #getFollowUpList}, used only by offline-service's
+     * {@code /offline-sync/follow-ups} endpoint. {@link #getFollowUpList} (and
+     * {@code /fetch-synced-data}, which calls it) is unaffected.
+     *
+     * @param request The criteria for retrieving follow-up records as a {@link RequestDTO} object.
+     * @return A list of {@link FollowUpDTO} objects.
+     */
+    @PostMapping("/list/v2")
+    public List<FollowUpDTO> getFollowUpListV2(@RequestBody RequestDTO request) {
+        return followUpService.getFollowUpListV2(request);
+    }
+
+    /**
      * Retrieves the follow-up criteria based on the provided request.
      * <p>
      * This endpoint accepts a {@link RequestDTO} object and returns the {@link FollowUpCriteria} object

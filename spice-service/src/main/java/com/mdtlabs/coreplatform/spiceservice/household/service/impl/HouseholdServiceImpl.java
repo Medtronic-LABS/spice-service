@@ -185,6 +185,21 @@ public class HouseholdServiceImpl implements HouseholdService {
     }
 
     /**
+     * V2 variant of {@link #getHouseholdList}: fhir-mapper's
+     * {@code /household/list/v2} walks every FHIR page internally and returns the
+     * complete result in one response, so this doesn't need the cross-service page loop above.
+     * Used only by {@code /offline-sync/households}; {@link #getHouseholdList} (and
+     * {@code /fetch-synced-data}, which calls it) is unaffected.
+     */
+    @Override
+    public List<HouseholdDTO> getHouseholdListV2(RequestDTO request) {
+        request.setSkip(Constants.OFFLINE_RESOURCE_LIST_SKIP);
+        request.setLimit(Constants.OFFLINE_RESOURCE_LIST_LIMIT);
+        List<HouseholdDTO> householdResponseList = fhirServiceApiInterface.getHouseholdListV2(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+        return householdResponseList == null ? new ArrayList<>() : householdResponseList;
+    }
+
+    /**
      * {@inheritDoc}
      */
     public List<HouseholdMemberDTO> getHouseholdMemberList(RequestDTO request) {
@@ -205,6 +220,27 @@ public class HouseholdServiceImpl implements HouseholdService {
             // is a correct termination signal.
             skip += limit;
         } while (true);
+        if (isChcpRole(request.getRoleName())) {
+            mergeFollowUpMembersForChcp(householdMemberList, request);
+        }
+        return householdMemberList;
+    }
+
+    /**
+     * V2 variant of {@link #getHouseholdMemberList}: fhir-mapper's
+     * {@code /household/member/list/v2} returns the complete result in one response, so
+     * this doesn't need the cross-service page loop above. Used only by
+     * {@code /offline-sync/members}; {@link #getHouseholdMemberList} (and
+     * {@code /fetch-synced-data}, which calls it) is unaffected.
+     */
+    public List<HouseholdMemberDTO> getHouseholdMemberListV2(RequestDTO request) {
+        request.setSkip(Constants.OFFLINE_RESOURCE_LIST_SKIP);
+        request.setLimit(Constants.OFFLINE_RESOURCE_LIST_LIMIT);
+        List<HouseholdMemberDTO> householdMemberResponseList = fhirServiceApiInterface.getHouseholdMemberListV2(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+        // Always a fresh mutable ArrayList: mergeFollowUpMembersForChcp below calls addAll() on it,
+        // and Feign's returned list implementation isn't guaranteed mutable.
+        List<HouseholdMemberDTO> householdMemberList = new ArrayList<>(
+                householdMemberResponseList == null ? List.of() : householdMemberResponseList);
         if (isChcpRole(request.getRoleName())) {
             mergeFollowUpMembersForChcp(householdMemberList, request);
         }

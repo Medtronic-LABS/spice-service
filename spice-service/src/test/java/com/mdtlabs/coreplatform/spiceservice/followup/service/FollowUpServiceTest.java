@@ -315,6 +315,51 @@ class FollowUpServiceTest {
     }
 
     @Test
+    void getFollowUpListV2() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        CallRegister callRegister = buildEligibleAncHhVisitCallRegister();
+        CallRegisterDetail callRegisterDetail = TestDataProvider.getCallRegisterDetail();
+        callRegisterDetail.setCallRegisterId(callRegister.getId());
+        callRegisterDetail.setCreatedBy(75L);
+        when(callRegisterRepository.findByVillageIdsV2(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(callRegisterDetail));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpListV2(requestDTO);
+
+        Assertions.assertNotNull(response);
+        Assertions.assertFalse(response.isEmpty());
+        Assertions.assertNotNull(response.getFirst().getFollowUpDetails());
+        Assertions.assertEquals(1, response.getFirst().getFollowUpDetails().size());
+        verify(callRegisterRepository).findByVillageIdsV2(any(), any(), any(), any(), any(), any(), any());
+        verify(callRegisterRepository, never()).findByVillageIds(any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void getFollowUpListV2_chcpRole_usesCreatedByV2InsteadOfVillageIdsV2() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setRoleName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        requestDTO.setUserId(42L);
+        CallRegister callRegister = buildEligibleAncHhVisitCallRegister();
+        when(callRegisterRepository.findByCreatedByV2(eq(42L), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(callRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(Collections.emptyList());
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any()))
+                .thenReturn(Collections.emptyMap());
+
+        List<FollowUpDTO> response = followUpService.getFollowUpListV2(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        verify(callRegisterRepository).findByCreatedByV2(eq(42L), any(), any(), any(), any(), any(), any());
+        verify(callRegisterRepository, never()).findByVillageIdsV2(any(), any(), any(), any(), any(), any(), any());
+        verify(callRegisterRepository, never()).findByCreatedBy(any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
     void getFollowUpList_usesTwoDayHhVisitAndSixDayReferredWindows() {
         RequestDTO requestDTO = buildFollowUpListRequest();
         when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))

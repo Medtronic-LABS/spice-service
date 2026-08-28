@@ -143,6 +143,34 @@ class HouseholdControllerTest {
     }
 
     @Test
+    void getHouseholdListV2() {
+        //given
+        HouseholdDTO householdDTO = TestDataProvider.getHouseholdData();
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        when(householdService.getHouseholdListV2(requestDTO)).thenReturn(List.of(householdDTO));
+
+        //then
+        List<HouseholdDTO> response = householdController.getHouseholdListV2(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getHouseholdMemberListV2() {
+        //given
+        HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        when(householdService.getHouseholdMemberListV2(requestDTO)).thenReturn(List.of(householdMemberDTO));
+
+        //then
+        List<HouseholdMemberDTO> response = householdController.getHouseholdMemberListV2(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
     void testUpdateSignature() {
         RequestDTO requestDTO = new RequestDTO();
         HouseholdMemberDTO householdMemberDTO = new HouseholdMemberDTO();

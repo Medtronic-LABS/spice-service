@@ -271,6 +271,110 @@ class HouseholdServiceTest {
     }
 
     @Test
+    void getHouseholdListV2() {
+        //given
+        TestDataProvider.init();
+        HouseholdDTO householdDTO = TestDataProvider.getHouseholdData();
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdListV2("BearerTest", "mob", requestDTO)).thenReturn(List.of(householdDTO));
+
+        //then
+        List<HouseholdDTO> response = householdService.getHouseholdListV2(requestDTO);
+        Assertions.assertEquals(List.of(householdDTO), response);
+        verify(fhirServiceApiInterface, never()).getHouseholdList(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getHouseholdListV2_withNullResponse() {
+        //given
+        TestDataProvider.init();
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdListV2(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(null);
+
+        //then
+        List<HouseholdDTO> response = householdService.getHouseholdListV2(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
+    }
+
+    @Test
+    void getHouseholdMemberListV2() {
+        //given
+        TestDataProvider.init();
+        HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdMemberListV2(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(List.of(householdMemberDTO));
+
+        //then
+        List<HouseholdMemberDTO> response = householdService.getHouseholdMemberListV2(requestDTO);
+        Assertions.assertEquals(List.of(householdMemberDTO), response);
+        verify(followUpService, never()).getFollowUpList(any());
+        verify(fhirServiceApiInterface, never()).getHouseholdMemberList(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getHouseholdMemberListV2_chcpRole_mergesMembersFromFollowUps() {
+        TestDataProvider.init();
+        HouseholdMemberDTO createdMember = TestDataProvider.getHouseHoldMember();
+        createdMember.setId("created-1");
+        HouseholdMemberDTO followUpMember = TestDataProvider.getHouseHoldMember();
+        followUpMember.setId("follow-up-2");
+
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setRoleName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        requestDTO.setUserId(99L);
+
+        FollowUpDTO followUp = new FollowUpDTO();
+        followUp.setMemberId("follow-up-2");
+
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdMemberListV2(anyString(), anyString(), any()))
+                .thenReturn(List.of(createdMember));
+        when(followUpService.getFollowUpList(requestDTO)).thenReturn(List.of(followUp));
+        when(fhirServiceApiInterface.getHouseholdMemberByIds(anyString(), anyString(), eq(List.of("follow-up-2"))))
+                .thenReturn(List.of(followUpMember));
+
+        List<HouseholdMemberDTO> response = householdService.getHouseholdMemberListV2(requestDTO);
+
+        Assertions.assertEquals(2, response.size());
+        Assertions.assertTrue(response.stream().anyMatch(member -> "created-1".equals(member.getId())));
+        Assertions.assertTrue(response.stream().anyMatch(member -> "follow-up-2".equals(member.getId())));
+        verify(followUpService).getFollowUpList(requestDTO);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getHouseholdMemberListV2_withNullResponse() {
+        //given
+        TestDataProvider.init();
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getHouseholdMemberListV2(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(null);
+
+        //then
+        List<HouseholdMemberDTO> response = householdService.getHouseholdMemberListV2(requestDTO);
+        TestDataProvider.cleanUp();
+        Assertions.assertNotNull(response);
+        Assertions.assertTrue(response.isEmpty());
+    }
+
+    @Test
     void getHouseholdMemberList_withNullResponse() {
         //given
         TestDataProvider.init();

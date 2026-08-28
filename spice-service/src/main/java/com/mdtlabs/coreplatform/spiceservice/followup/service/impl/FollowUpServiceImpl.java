@@ -1077,6 +1077,34 @@ public class FollowUpServiceImpl implements FollowUpService {
     }
 
     /**
+     * V2 variant of {@link #getFollowUpList}: identical logic today, but reads through
+     * {@link #resolveOfflineCallRegistersV2} (which hits {@code findByVillageIdsV2}/
+     * {@code findByCreatedByV2}) so this path can evolve independently — e.g. indexing or
+     * incremental-window changes — without touching {@link #getFollowUpList}, which still backs
+     * {@code /fetch-synced-data}. Used only by the {@code /offline-sync/follow-ups} endpoint.
+     */
+    public List<FollowUpDTO> getFollowUpListV2(RequestDTO request) {
+        if (Objects.isNull(request)) {
+            return new ArrayList<>();
+        }
+        Date householdVisitDate = DateUtil.addDaysToCurrentDate(Constants.TWO);
+        Date referralDate = DateUtil.addDaysToCurrentDate(-(Constants.REFERRED_FOLLOWUP_MIN_DAYS + Constants.ONE));
+        Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
+        List<String> encounterTypes = resolveEncounterTypesForFollowUpList(request);
+        Boolean isCompleted = Objects.isNull(request.getLastSyncTime()) ? Boolean.FALSE : null;
+        List<CallRegister> callRegisters = resolveOfflineCallRegistersV2(request, householdVisitDate, referralDate,
+                medicalReviewDate, isCompleted);
+        if (callRegisters.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<CallRegister> eligibleCallRegisters = callRegisters.stream()
+                .filter(callRegister -> matchesEncounterTypeFilter(callRegister, encounterTypes))
+                .filter(this::isEligibleOfflineFollowUp)
+                .toList();
+        return mapCallRegistersToFollowUps(eligibleCallRegisters);
+    }
+
+    /**
      * CHCP offline sync is scoped to call registers created by the logged-in user.
      * Other roles continue to use village-scoped follow-ups (SK My Patient / community sync).
      */
@@ -1090,6 +1118,23 @@ public class FollowUpServiceImpl implements FollowUpService {
             return Collections.emptyList();
         }
         return callRegisterRepository.findByVillageIds(request.getVillageIds(), householdVisitDate, referralDate,
+                medicalReviewDate, request.getLastSyncTime(), request.getCurrentSyncTime(), isCompleted);
+    }
+
+    /**
+     * V2 variant of {@link #resolveOfflineCallRegisters}, reading through
+     * {@code findByVillageIdsV2}/{@code findByCreatedByV2}.
+     */
+    private List<CallRegister> resolveOfflineCallRegistersV2(RequestDTO request, Date householdVisitDate,
+            Date referralDate, Date medicalReviewDate, Boolean isCompleted) {
+        if (isChcpUserScopedFollowUpRequest(request)) {
+            return callRegisterRepository.findByCreatedByV2(request.getUserId(), householdVisitDate, referralDate,
+                    medicalReviewDate, request.getLastSyncTime(), request.getCurrentSyncTime(), isCompleted);
+        }
+        if (Objects.isNull(request.getVillageIds()) || request.getVillageIds().isEmpty()) {
+            return Collections.emptyList();
+        }
+        return callRegisterRepository.findByVillageIdsV2(request.getVillageIds(), householdVisitDate, referralDate,
                 medicalReviewDate, request.getLastSyncTime(), request.getCurrentSyncTime(), isCompleted);
     }
 

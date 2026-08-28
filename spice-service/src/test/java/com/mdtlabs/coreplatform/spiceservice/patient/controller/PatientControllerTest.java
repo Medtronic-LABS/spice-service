@@ -191,6 +191,16 @@ class PatientControllerTest {
     }
 
     @Test
+    void getPregnancyInfoByVillagesV2() {
+        //given
+        RequestDTO requestDTO = new RequestDTO();
+
+        //then
+        List<PregnancyInfo> response = patientController.getPregnancyInfoByVillagesV2(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
     void createPatientByPatientId() {
         //given
         RequestDTO requestDTO = new RequestDTO();

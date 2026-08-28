@@ -332,6 +332,20 @@ public class PatientController {
     }
 
     /**
+     * V2 variant of {@link #getPregnancyInfoByVillages}, used only by
+     * offline-service's {@code /offline-sync/pregnancy-info} endpoint.
+     * {@link #getPregnancyInfoByVillages} (and {@code /fetch-synced-data}, which calls it) is
+     * unaffected.
+     *
+     * @param request The {@link RequestDTO} containing the search criteria, typically village identifiers.
+     * @return A list of {@link PregnancyInfo} objects containing pregnancy details of patients from specified villages.
+     */
+    @PostMapping("/pregnancy/info/v2")
+    public List<PregnancyInfo> getPregnancyInfoByVillagesV2(@RequestBody RequestDTO request) {
+        return patientService.getPregnancyInfoByVillagesV2(request);
+    }
+
+    /**
      * Gets member assessment history for all members in the given villages.
      *
      * @param request request with villageIds, optional skip, limit, lastSyncTime, currentSyncTime

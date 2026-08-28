@@ -66,6 +66,28 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             " and (cast(:isCompleted as Boolean) is null OR (callRegister.isCompleted = :isCompleted))" +
             " and callRegister.isDeleted=false";
 
+    // V2 variants: identical query today, kept as separate constants so the offline-sync
+    // /follow-ups-v2 path (findByVillageIdsV2/findByCreatedByV2 below) can evolve independently
+    // (e.g. indexing/incremental-window changes) without touching GET_CALL_REGISTER_BY_VILLAGE_IDS /
+    // GET_CALL_REGISTER_BY_CREATED_BY, which still back /fetch-synced-data and /follow-up/list.
+    String GET_CALL_REGISTER_BY_VILLAGE_IDS_V2 = "FROM CallRegister as callRegister where" +
+            " (COALESCE(:villageIds) is null OR (callRegister.villageId in (:villageIds)))" +
+            " and ((callRegister.type = 'HH_VISIT' and callRegister.nextVisitDate < :householdVisitDate)" +
+            " or (callRegister.type = 'REFERRED' and callRegister.encounterDate <= :referralDate)" +
+            " or (callRegister.type = 'MEDICAL_REVIEW' and callRegister.nextVisitDate < :medicalReviewDate))" +
+            INCREMENTAL_SYNC_WINDOW +
+            " and (cast(:isCompleted as Boolean) is null OR (callRegister.isCompleted = :isCompleted))" +
+            " and callRegister.isDeleted=false";
+
+    String GET_CALL_REGISTER_BY_CREATED_BY_V2 = "FROM CallRegister as callRegister where" +
+            " callRegister.createdBy = :createdBy" +
+            " and ((callRegister.type = 'HH_VISIT' and callRegister.nextVisitDate < :householdVisitDate)" +
+            " or (callRegister.type = 'REFERRED' and callRegister.encounterDate <= :referralDate)" +
+            " or (callRegister.type = 'MEDICAL_REVIEW' and callRegister.nextVisitDate < :medicalReviewDate))" +
+            INCREMENTAL_SYNC_WINDOW +
+            " and (cast(:isCompleted as Boolean) is null OR (callRegister.isCompleted = :isCompleted))" +
+            " and callRegister.isDeleted=false";
+
     // Join casts the VARCHAR village_id side so idx_user_village_village (bigint) remains usable.
     // REFERRED window rewritten as a range on encounter_date so idx_call_register_encounter_date can apply.
     String GET_CALL_REGISTER_BY_VILLAGE_ID = "select cr.patient_id as patientId, cr.patient_status as patientStatus, " +
@@ -410,6 +432,34 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      */
     @Query(value = GET_CALL_REGISTER_BY_CREATED_BY)
     List<CallRegister> findByCreatedBy(@Param(Constants.CREATED_BY) Long createdBy,
+                                       @Param(Constants.HOUSEHOLD_VISIT_DATE) Date householdVisitDate,
+                                       @Param(Constants.REFERRAL_DATE) Date referralDate,
+                                       @Param(Constants.MEDICAL_REVIEW_DATE) Date medicalReviewDate,
+                                       @Param(Constants.LAST_SYNC_TIME) Date lastSyncTime,
+                                       @Param(Constants.CURRENT_SYNC_TIME) Date currentSyncTime,
+                                       @Param(Constants.IS_COMPLETED) Boolean isCompleted);
+
+    /**
+     * V2 variant of {@link #findByVillageIds}, used only by
+     * {@code FollowUpServiceImpl.getFollowUpListV2} (the {@code /offline-sync/follow-ups}
+     * path). {@link #findByVillageIds} is unaffected and still backs {@code /fetch-synced-data}.
+     */
+    @Query(value = GET_CALL_REGISTER_BY_VILLAGE_IDS_V2)
+    List<CallRegister> findByVillageIdsV2(@Param(Constants.VILLAGE_IDS) List<String> villageIds,
+                                        @Param(Constants.HOUSEHOLD_VISIT_DATE) Date householdVisitDate,
+                                        @Param(Constants.REFERRAL_DATE) Date referralDate,
+                                        @Param(Constants.MEDICAL_REVIEW_DATE) Date medicalReviewDate,
+                                        @Param(Constants.LAST_SYNC_TIME) Date lastSyncTime,
+                                        @Param(Constants.CURRENT_SYNC_TIME) Date currentSyncTime,
+                                        @Param(Constants.IS_COMPLETED) Boolean isCompleted);
+
+    /**
+     * V2 variant of {@link #findByCreatedBy}, used only by
+     * {@code FollowUpServiceImpl.getFollowUpListV2} (the {@code /offline-sync/follow-ups}
+     * path). {@link #findByCreatedBy} is unaffected and still backs {@code /fetch-synced-data}.
+     */
+    @Query(value = GET_CALL_REGISTER_BY_CREATED_BY_V2)
+    List<CallRegister> findByCreatedByV2(@Param(Constants.CREATED_BY) Long createdBy,
                                        @Param(Constants.HOUSEHOLD_VISIT_DATE) Date householdVisitDate,
                                        @Param(Constants.REFERRAL_DATE) Date referralDate,
                                        @Param(Constants.MEDICAL_REVIEW_DATE) Date medicalReviewDate,

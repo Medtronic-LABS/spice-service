@@ -739,6 +739,84 @@ class PatientServiceTest {
     }
 
     @Test
+    void getPregnancyInfoByVillagesV2_withData() {
+        //given
+        TestDataProvider.init();
+        RequestDTO request = new RequestDTO();
+        PregnancyInfo pregnancyInfo = new PregnancyInfo();
+        pregnancyInfo.setHouseholdMemberId("member-1");
+        pregnancyInfo.setPregnancyEpisodeId("episode-1");
+        pregnancyInfo.setPncVisitNo(1);
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getPregnancyInfoByVillages(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(List.of(pregnancyInfo))
+                .thenReturn(null);
+
+        //then
+        List<PregnancyInfo> response = patientService.getPregnancyInfoByVillagesV2(request);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertEquals(pregnancyInfo, response.get(0));
+    }
+
+    /**
+     * Regression coverage for the getPregnancyInfoByVillagesV2 dedup fix: the same
+     * (householdMemberId, pregnancyEpisodeId) episode returned with different mutable fields across
+     * two pages (as separate enrichment passes populate them at different times) must collapse to
+     * one entry, keeping the FIRST-seen values. A Lombok @Data-equality Set (the pre-fix approach)
+     * would have treated these as two distinct entries since ancWeight differs.
+     */
+    @Test
+    void getPregnancyInfoByVillagesV2_dedupsByMemberAndEpisode_notFullDtoEquality() {
+        //given
+        TestDataProvider.init();
+        RequestDTO request = new RequestDTO();
+        PregnancyInfo firstPage = new PregnancyInfo();
+        firstPage.setHouseholdMemberId("member-1");
+        firstPage.setPregnancyEpisodeId("episode-1");
+        firstPage.setAncWeight(60.0);
+        PregnancyInfo secondPage = new PregnancyInfo();
+        secondPage.setHouseholdMemberId("member-1");
+        secondPage.setPregnancyEpisodeId("episode-1");
+        secondPage.setAncWeight(61.0);
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getPregnancyInfoByVillages(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(List.of(firstPage))
+                .thenReturn(List.of(secondPage))
+                .thenReturn(null);
+
+        //then
+        List<PregnancyInfo> response = patientService.getPregnancyInfoByVillagesV2(request);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertEquals(60.0, response.get(0).getAncWeight());
+    }
+
+    @Test
+    void getPregnancyInfoByVillagesV2_malformedEntryWithNoIds_isNotDropped() {
+        //given
+        TestDataProvider.init();
+        RequestDTO request = new RequestDTO();
+        PregnancyInfo malformed = new PregnancyInfo();
+        malformed.setPncVisitNo(1);
+
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getPregnancyInfoByVillages(anyString(), anyString(), any(RequestDTO.class)))
+                .thenReturn(List.of(malformed))
+                .thenReturn(null);
+
+        //then
+        List<PregnancyInfo> response = patientService.getPregnancyInfoByVillagesV2(request);
+        TestDataProvider.cleanUp();
+        Assertions.assertEquals(1, response.size());
+    }
+
+    @Test
     void getMemberAssessmentHistory_withValidItems() {
         //given
         TestDataProvider.init();

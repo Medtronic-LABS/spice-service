@@ -87,6 +87,20 @@ class FollowUpControllerTest {
     }
 
     @Test
+    void getFollowUpListV2() {
+        //given
+        RequestDTO requestDTO = TestDataProvider.getRequestDTO();
+        List<FollowUpDTO> followUpDTO = List.of(TestDataProvider.getFollowUp());
+
+        //when
+        when(followUpService.getFollowUpListV2(requestDTO)).thenReturn(followUpDTO);
+
+        //then
+        List<FollowUpDTO> response = followUpController.getFollowUpListV2(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
     void getFollowUpCriteria() {
         //given
         FollowUpCriteria followUpCriteria = TestDataProvider.getFollowUpCriteria();

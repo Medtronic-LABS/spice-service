@@ -406,6 +406,19 @@ public interface FhirServiceApiInterface {
     public List<HouseholdDTO> getHouseholdList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
+     * V2 variant of {@link #getHouseholdList}, used only by
+     * {@code HouseholdServiceImpl.getHouseholdListV2}.
+     *
+     * @param token      auth token
+     * @param client     auth client
+     * @param requestDTO Request DTO
+     * @return Household List
+     * @throws FeignException
+     */
+    @PostMapping("/household/list/v2")
+    public List<HouseholdDTO> getHouseholdListV2(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
      * Retrieve household member list from FHIR DB
      *
      * @param token      auth token
@@ -416,6 +429,19 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("/household/member/list")
     public List<HouseholdMemberDTO> getHouseholdMemberList(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * V2 variant of {@link #getHouseholdMemberList}, used only by
+     * {@code HouseholdServiceImpl.getHouseholdMemberListV2}.
+     *
+     * @param token      auth token
+     * @param client     auth client
+     * @param requestDTO Request DTO
+     * @return Household member List
+     * @throws FeignException
+     */
+    @PostMapping("/household/member/list/v2")
+    public List<HouseholdMemberDTO> getHouseholdMemberListV2(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
 
     /**
      * Update Household member signature

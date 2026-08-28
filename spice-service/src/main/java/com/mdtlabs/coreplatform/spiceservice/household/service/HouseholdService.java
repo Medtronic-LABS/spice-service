@@ -96,6 +96,16 @@ public interface HouseholdService {
     List<HouseholdDTO> getHouseholdList(RequestDTO request);
 
     /**
+     * V2 variant of {@link #getHouseholdList}, used only by the offline-sync
+     * {@code /offline-sync/households} endpoint. {@link #getHouseholdList} is unaffected and still
+     * backs {@code /fetch-synced-data}.
+     *
+     * @param request The criteria for retrieving households as a {@link RequestDTO} object.
+     * @return A list of {@link HouseholdDTO} objects.
+     */
+    List<HouseholdDTO> getHouseholdListV2(RequestDTO request);
+
+    /**
      * Retrieves a list of household members based on the provided criteria.
      * <p>This method fetches a list of household members that match the criteria specified in the {@link RequestDTO} object.
      * It returns a list of {@link HouseholdMemberDTO} objects that match the criteria.</p>
@@ -104,6 +114,16 @@ public interface HouseholdService {
      * @return A list of {@link HouseholdMemberDTO} objects.
      */
     List<HouseholdMemberDTO> getHouseholdMemberList(RequestDTO request);
+
+    /**
+     * V2 variant of {@link #getHouseholdMemberList}, used only by the offline-sync
+     * {@code /offline-sync/members} endpoint. {@link #getHouseholdMemberList} is unaffected and
+     * still backs {@code /fetch-synced-data}.
+     *
+     * @param request The criteria for retrieving household members as a {@link RequestDTO} object.
+     * @return A list of {@link HouseholdMemberDTO} objects.
+     */
+    List<HouseholdMemberDTO> getHouseholdMemberListV2(RequestDTO request);
 
     /**
      * Update Household member signature

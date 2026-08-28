@@ -110,6 +110,16 @@ public interface FollowUpService {
     List<FollowUpDTO> getFollowUpList(RequestDTO request);
 
     /**
+     * V2 variant of {@link #getFollowUpList}, used only by the offline-sync
+     * {@code /offline-sync/follow-ups} endpoint. {@link #getFollowUpList} is unaffected and still
+     * backs {@code /fetch-synced-data}.
+     *
+     * @param request The criteria for retrieving follow-up records as a {@link RequestDTO} object.
+     * @return A list of {@link FollowUpDTO} objects.
+     */
+    List<FollowUpDTO> getFollowUpListV2(RequestDTO request);
+
+    /**
      * Retrieves all call-register follow-ups for a single household member.
      *
      * @param memberId RelatedPerson FHIR id

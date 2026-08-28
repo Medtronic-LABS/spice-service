@@ -149,6 +149,16 @@ public interface PatientService {
     public List<PregnancyInfo> getPregnancyInfoByVillages(RequestDTO request);
 
     /**
+     * V2 variant of {@link #getPregnancyInfoByVillages}, used only by the
+     * offline-sync {@code /offline-sync/pregnancy-info} endpoint. {@link #getPregnancyInfoByVillages}
+     * is unaffected and still backs {@code /fetch-synced-data}.
+     *
+     * @param request - RequestDTO Entity
+     * @return PregnancyInfo list
+     */
+    public List<PregnancyInfo> getPregnancyInfoByVillagesV2(RequestDTO request);
+
+    /**
      * Gets member assessment history for all members in the given villages.
      *
      * @param request request with villageIds, optional skip, limit, lastSyncTime, currentSyncTime
