@@ -1113,6 +1113,9 @@ public class PatientServiceImpl implements PatientService {
     }
 
     public EnrollmentResponseDTO updatePatient(EnrollmentRequestDTO enrollmentRequestDto) {
+        enrollmentRequestDto.setQrCode(Objects.nonNull(enrollmentRequestDto.getQrCard())
+                && Objects.nonNull(enrollmentRequestDto.getQrCard().get("qrCode"))
+                ? enrollmentRequestDto.getQrCard().get("qrCode").toString() : null);
         return fhirServiceApiInterface.updatePatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), enrollmentRequestDto);
     }
 

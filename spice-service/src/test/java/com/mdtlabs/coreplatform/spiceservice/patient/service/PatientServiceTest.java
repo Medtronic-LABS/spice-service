@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -603,6 +604,44 @@ class PatientServiceTest {
         //then
         EnrollmentResponseDTO enrollmentResponseDto = patientService.updatePatient(enrollmentRequestDTO);
         Assertions.assertNotNull(enrollmentResponseDto);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void updatePatient_withQrCardPresent_extractsQrCodeOntoRequest() {
+        //given
+        TestDataProvider.init();
+        EnrollmentRequestDTO enrollmentRequestDTO = new EnrollmentRequestDTO();
+        Map<String, Object> qrCard = new HashMap<>();
+        qrCard.put("qrCode", "01a04291-2ffb-7329-9499-4d2d127892df");
+        enrollmentRequestDTO.setQrCard(qrCard);
+
+        TestDataProvider.getStaticMock();
+        ArgumentCaptor<EnrollmentRequestDTO> requestCaptor = ArgumentCaptor.forClass(EnrollmentRequestDTO.class);
+        when(fhirServiceApiInterface.updatePatient(eq("BearerTest"), eq(TestConstants.CLIENT), requestCaptor.capture()))
+                .thenReturn(new EnrollmentResponseDTO());
+        //then
+        EnrollmentResponseDTO enrollmentResponseDto = patientService.updatePatient(enrollmentRequestDTO);
+        Assertions.assertNotNull(enrollmentResponseDto);
+        Assertions.assertEquals("01a04291-2ffb-7329-9499-4d2d127892df", requestCaptor.getValue().getQrCode());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void updatePatient_withoutQrCard_leavesQrCodeNull() {
+        //given
+        TestDataProvider.init();
+        EnrollmentRequestDTO enrollmentRequestDTO = new EnrollmentRequestDTO();
+        enrollmentRequestDTO.setQrCard(null);
+
+        TestDataProvider.getStaticMock();
+        ArgumentCaptor<EnrollmentRequestDTO> requestCaptor = ArgumentCaptor.forClass(EnrollmentRequestDTO.class);
+        when(fhirServiceApiInterface.updatePatient(eq("BearerTest"), eq(TestConstants.CLIENT), requestCaptor.capture()))
+                .thenReturn(new EnrollmentResponseDTO());
+        //then
+        EnrollmentResponseDTO enrollmentResponseDto = patientService.updatePatient(enrollmentRequestDTO);
+        Assertions.assertNotNull(enrollmentResponseDto);
+        Assertions.assertNull(requestCaptor.getValue().getQrCode());
         TestDataProvider.cleanUp();
     }
 
