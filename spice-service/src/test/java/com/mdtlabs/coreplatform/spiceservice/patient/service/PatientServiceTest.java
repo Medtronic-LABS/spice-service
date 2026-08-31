@@ -1877,7 +1877,7 @@ class PatientServiceTest {
         migratedDetail.setId(501L);
         migratedDetail.setCallRegisterId(50L);
         migratedDetail.setAttempts(1);
-        migratedDetail.setReason(Constants.PATIENT_MIGRATED_OR_OTHER_FACILITY);
+        migratedDetail.setReason(Constants.PATIENT_TREATMENT_FROM_OTHER_FACILITY);
 
         HealthFacility healthFacility = new HealthFacility();
         healthFacility.setFhirId("14");

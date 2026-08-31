@@ -2077,7 +2077,7 @@ class FollowUpServiceTest {
         CallRegisterDetailDTO request = new CallRegisterDetailDTO();
         request.setCallRegisterId(38L);
         request.setStatus(Constants.SUCCESSFUL);
-        request.setReason(Constants.PATIENT_MIGRATED_OR_OTHER_FACILITY);
+        request.setReason(Constants.PATIENT_TREATMENT_FROM_OTHER_FACILITY);
         request.setIsWillingToVisitUHC(false);
         request.setWrongNumber(false);
         request.setSpiceUserId(1342L);
@@ -2126,7 +2126,7 @@ class FollowUpServiceTest {
         CallRegisterDetailDTO request = new CallRegisterDetailDTO();
         request.setCallRegisterId(38L);
         request.setStatus(Constants.SUCCESSFUL);
-        request.setVisitRejectReason(Constants.PATIENT_MIGRATED_OR_OTHER_FACILITY);
+        request.setVisitRejectReason(Constants.PATIENT_MIGRATED_TO_OTHER_PLACES);
         request.setIsWillingToVisitUHC(false);
         request.setWrongNumber(false);
         request.setSpiceUserId(7L);

@@ -49,6 +49,7 @@ import org.apache.commons.lang3.StringUtils;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.CallRegisterUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
@@ -559,7 +560,7 @@ public class FollowUpServiceImpl implements FollowUpService {
      * (Tele Support visit-reject path that should leave OVERDUE / MISSED / LTF immediately).
      */
     private boolean isMigratedCallReason(String reason) {
-        return Constants.PATIENT_MIGRATED_OR_OTHER_FACILITY.equalsIgnoreCase(StringUtils.trimToEmpty(reason));
+        return CallRegisterUtil.isPatientMigratedOrOtherFacilityReason(reason);
     }
 
     /**

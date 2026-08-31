@@ -42,6 +42,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.spiceservice.common.CallRegisterUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
@@ -680,8 +681,7 @@ public class PatientServiceImpl implements PatientService {
     }
 
     private boolean isMigratedCallDetailReason(String reason) {
-        return Objects.nonNull(reason)
-                && Constants.PATIENT_MIGRATED_OR_OTHER_FACILITY.equalsIgnoreCase(reason.trim());
+        return CallRegisterUtil.isPatientMigratedOrOtherFacilityReason(reason);
     }
 
     /**
