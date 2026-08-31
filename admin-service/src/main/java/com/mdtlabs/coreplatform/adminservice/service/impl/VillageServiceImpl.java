@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
@@ -41,11 +42,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionUploadResult;
+import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DivisionRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
@@ -55,6 +58,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
+import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
@@ -68,6 +72,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ProgramOrganizerUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
@@ -104,6 +109,8 @@ public class VillageServiceImpl implements VillageService {
     private final CountryService countryService;
 
     private final StringRedisTemplate stringRedisTemplate;
+
+    private final UserServiceApiInterface userServiceApiInterface;
 
     /** Display value map keys for community hierarchy (region, division, district, chiefdom, village, subVillage). */
     private static final String[] DISPLAY_VALUE_KEYS_COMMUNITY =
@@ -179,7 +186,8 @@ public class VillageServiceImpl implements VillageService {
             DistrictRepository districtRepository, DivisionRepository divisionRepository,
             OrganizationRepository organizationRepository, SubVillageRepository subVillageRepository,
             VillageRepository villageRepository, SubVillageService subVillageService,
-            RedisTemplate<String, Map<Long, List<Long>>> redisTemplate, CountryService countryService, StringRedisTemplate stringRedisTemplate) {
+            RedisTemplate<String, Map<Long, List<Long>>> redisTemplate, CountryService countryService, StringRedisTemplate stringRedisTemplate,
+            UserServiceApiInterface userServiceApiInterface) {
         this.chiefdomRepository = chiefdomRepository;
         this.countryRepository = countryRepository;
         this.districtRepository = districtRepository;
@@ -191,6 +199,7 @@ public class VillageServiceImpl implements VillageService {
         this.redisTemplate = redisTemplate;
         this.countryService = countryService;
         this.stringRedisTemplate = stringRedisTemplate;
+        this.userServiceApiInterface = userServiceApiInterface;
     }
 
     /** Max number of country display-value entries to cache to avoid repeated getCountryDetails calls. */
@@ -2684,5 +2693,25 @@ public class VillageServiceImpl implements VillageService {
     public VillageDTO getVillageDetailsByVillageId(Long id) {
         ModelMapper mapper = new ModelMapper();
         return mapper.map(villageRepository.findByIdAndIsDeletedFalseAndIsActiveTrue( id), VillageDTO.class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<ProgramOrganizerUserSummaryDTO> getProgramOrganizersByVillageIds(List<Long> villageIds) {
+        if (villageIds == null || villageIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        try {
+            ResponseEntity<List<ProgramOrganizerUserSummaryDTO>> response = userServiceApiInterface
+                    .getProgramOrganizersByVillageIds(CommonUtil.getAuthToken(), CommonUtil.getClient(), villageIds);
+            List<ProgramOrganizerUserSummaryDTO> body = response != null ? response.getBody() : null;
+            return body != null ? body : Collections.emptyList();
+        } catch (Exception e) {
+            Logger.logError("getProgramOrganizersByVillageIds: failed to fetch Program Organizers for villageIds="
+                    + villageIds + ", error=" + e.getMessage(), e);
+            throw e;
+        }
     }
 }

@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
+import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
@@ -54,12 +55,14 @@ class VillageServiceImplDivisionTest {
     private CountryService countryService;
     @Mock
     private StringRedisTemplate stringRedisTemplate;
+    @Mock
+    private UserServiceApiInterface userServiceApiInterface;
 
     @Test
     void buildHeaderLabelsFromDisplayValues_includesDivisionKeysForCommunity() throws Exception {
         VillageServiceImpl service = new VillageServiceImpl(chiefdomRepository, countryRepository, districtRepository,
                 divisionRepository, organizationRepository, subVillageRepository, villageRepository, subVillageService,
-                redisTemplate, countryService, stringRedisTemplate);
+                redisTemplate, countryService, stringRedisTemplate, userServiceApiInterface);
         Method method = VillageServiceImpl.class.getDeclaredMethod("buildHeaderLabelsFromDisplayValues", Map.class, boolean.class);
         method.setAccessible(true);
 

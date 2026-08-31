@@ -15,7 +15,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionUploadResult;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ProgramOrganizerUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 
@@ -113,5 +115,20 @@ public class VillageController {
     @PostMapping("/village")
     public VillageDTO getVillageDetails(@RequestBody SearchRequestDTO requestDTO) {
         return villageService.getVillageDetailsByVillageId(requestDTO.getId());
+    }
+
+    /**
+     * <p>
+     *     Lists active Program Organizer (PO) users assigned to any of the given villages (unions).
+     *     Used by the SK creation/edit form to populate the "Program Organizer" dropdown, filtered
+     *     to POs eligible for the SK's selected village(s).
+     * </p>
+     *
+     * @param requestDTO Wraps the village (union) IDs selected for the SK.
+     * @return Matching PO user summaries; empty list when no villageIds or no matches.
+     */
+    @PostMapping("/program-organizers/by-village-ids")
+    public List<ProgramOrganizerUserSummaryDTO> getProgramOrganizersByVillageIds(@RequestBody DataRequestDTO requestDTO) {
+        return villageService.getProgramOrganizersByVillageIds(requestDTO.getVillageIds());
     }
 }
