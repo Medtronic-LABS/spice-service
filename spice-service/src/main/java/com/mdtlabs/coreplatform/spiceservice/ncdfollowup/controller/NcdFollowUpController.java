@@ -17,8 +17,8 @@ import com.mdtlabs.coreplatform.spiceservice.ncdfollowup.service.NcdFollowUpServ
 
 /**
  * <p>
- * Combined NCD follow-up API: register/enroll a patient and record one or more
- * follow-up visits in a single call. It orchestrates the existing register,
+ * Combined NCD follow-up API: register/enroll a patient and optionally record
+ * one or more follow-up visits in a single call. It orchestrates the existing register,
  * visit-create and medical-review-create services; those endpoints are
  * unchanged and remain available for existing callers.
  * </p>
@@ -47,14 +47,15 @@ public class NcdFollowUpController {
     }
 
     /**
-     * Registers/enrolls the patient and records each {@code medicalReviews[]}
-     * entry as a visit + medical review against that patient.
+     * Registers/enrolls the patient and records each optional
+     * {@code medicalReviews[]} entry as a visit + medical review against that
+     * patient.
      * <p>
      * HTTP contract:
      * </p>
      * <ul>
-     * <li>{@code 400} — validation failed before register (for example empty
-     * or oversized {@code medicalReviews}). No patient is created; the body
+     * <li>{@code 400} — validation failed before register (for example oversized
+     * {@code medicalReviews}). No patient is created; the body
      * has no {@code id}/{@code patientId}. Split large histories across
      * multiple requests for the same patient.</li>
      * <li>{@code 201} — the register/enroll step succeeded. The body always

@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.ncdfollowup.service.impl;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -24,8 +25,9 @@ import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationSe
 /**
  * <p>
  * Orchestrates the existing register, visit-create and medical-review-create
- * services behind one call. It does not duplicate their logic and does not
- * change the contract of {@code /patient/register}, {@code /patientvisit/create}
+ * services behind one call, with medical reviews optional. It does not duplicate
+ * their logic or change the contract of {@code /patient/register},
+ * {@code /patientvisit/create}
  * or {@code /medical-review/create}, which remain available as-is.
  * </p>
  * <p>
@@ -40,7 +42,7 @@ import com.mdtlabs.coreplatform.spiceservice.registration.service.RegistrationSe
 @Service
 public class NcdFollowUpServiceImpl implements NcdFollowUpService {
 
-    private static final int MAX_MEDICAL_REVIEWS = 50;
+    private static final int MAX_MEDICAL_REVIEWS = 100;
     private static final String STATUS_CREATED = "created";
     private static final String STATUS_ENROLLED = "enrolled";
     private static final String KEY_ENCOUNTER_REFERENCE = "encounterReference";
@@ -64,8 +66,11 @@ public class NcdFollowUpServiceImpl implements NcdFollowUpService {
     @Override
     public NcdFollowUpResponseDTO createNcdFollowUp(NcdFollowUpRequestDTO request) {
         List<MedicalReviewCreateDTO> medicalReviews = request.getMedicalReviews();
-        if (Objects.isNull(medicalReviews) || medicalReviews.isEmpty() || medicalReviews.size() > MAX_MEDICAL_REVIEWS) {
+        if (Objects.nonNull(medicalReviews) && medicalReviews.size() > MAX_MEDICAL_REVIEWS) {
             throw new Validation(1013);
+        }
+        if (Objects.isNull(medicalReviews)) {
+            medicalReviews = Collections.emptyList();
         }
 
         EnrollmentRequestDTO patientRequest = request.getPatient();

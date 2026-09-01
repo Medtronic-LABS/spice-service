@@ -179,16 +179,40 @@ class NcdFollowUpServiceImplTest {
     }
 
     @Test
-    void createNcdFollowUp_whenMedicalReviewsEmpty_throwsValidation() {
+    void createNcdFollowUp_whenMedicalReviewsEmpty_registersPatientWithoutReviews() {
         //given
         NcdFollowUpRequestDTO request = new NcdFollowUpRequestDTO();
         request.setPatient(TestDataProvider.getEnrollmentRequestDto());
         request.setMedicalReviews(List.of());
+        mockRegistration();
+
+        //when
+        NcdFollowUpResponseDTO response = ncdFollowUpService.createNcdFollowUp(request);
 
         //then
-        Validation exception = Assertions.assertThrows(Validation.class,
-                () -> ncdFollowUpService.createNcdFollowUp(request));
-        Assertions.assertEquals(1013, exception.getCode());
+        Assertions.assertEquals("member-1", response.getId());
+        Assertions.assertEquals("patient-fhir-1", response.getPatientId());
+        Assertions.assertEquals("created", response.getStatus());
+        Assertions.assertTrue(response.getMedicalReviews().isEmpty());
+        Mockito.verify(patientVisitService, Mockito.never()).createPatientVisit(Mockito.any());
+        Mockito.verify(medicalReviewService, Mockito.never())
+                .createMedicalReview(Mockito.any(MedicalReviewCreateDTO.class));
+    }
+
+    @Test
+    void createNcdFollowUp_whenMedicalReviewsMissing_registersPatientWithoutReviews() {
+        //given
+        NcdFollowUpRequestDTO request = new NcdFollowUpRequestDTO();
+        request.setPatient(TestDataProvider.getEnrollmentRequestDto());
+        mockRegistration();
+
+        //when
+        NcdFollowUpResponseDTO response = ncdFollowUpService.createNcdFollowUp(request);
+
+        //then
+        Assertions.assertEquals("member-1", response.getId());
+        Assertions.assertEquals("patient-fhir-1", response.getPatientId());
+        Assertions.assertTrue(response.getMedicalReviews().isEmpty());
     }
 
     @Test
@@ -196,10 +220,33 @@ class NcdFollowUpServiceImplTest {
         //given
         NcdFollowUpRequestDTO request = new NcdFollowUpRequestDTO();
         request.setPatient(TestDataProvider.getEnrollmentRequestDto());
-        request.setMedicalReviews(Collections.nCopies(51, new MedicalReviewCreateDTO()));
+        request.setMedicalReviews(Collections.nCopies(101, new MedicalReviewCreateDTO()));
 
         //then
         Assertions.assertThrows(Validation.class, () -> ncdFollowUpService.createNcdFollowUp(request));
+    }
+
+    @Test
+    void createNcdFollowUp_whenMedicalReviewsAtCap_processesAllReviews() {
+        //given
+        EnrollmentRequestDTO patient = TestDataProvider.getEnrollmentRequestDto();
+        NcdFollowUpRequestDTO request = new NcdFollowUpRequestDTO();
+        request.setPatient(patient);
+        request.setMedicalReviews(Collections.nCopies(100, new MedicalReviewCreateDTO()));
+        mockRegistration();
+        mockVisitAndReview("visit-shell-1", "ncd-review-1");
+
+        //when
+        NcdFollowUpResponseDTO response = ncdFollowUpService.createNcdFollowUp(request);
+
+        //then
+        Assertions.assertEquals(100, response.getMedicalReviews().size());
+        Assertions.assertTrue(response.getMedicalReviews().stream()
+                .allMatch(review -> "visit-shell-1".equals(review.getVisitEncounterId())
+                        && "ncd-review-1".equals(review.getMedicalReviewEncounterId())));
+        Mockito.verify(patientVisitService, Mockito.times(100)).createPatientVisit(Mockito.any());
+        Mockito.verify(medicalReviewService, Mockito.times(100))
+                .createMedicalReview(Mockito.any(MedicalReviewCreateDTO.class));
     }
 
     @Test
