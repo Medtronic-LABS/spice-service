@@ -221,6 +221,7 @@ public class TeleSupportServiceImpl implements TeleSupportService {
             PatientDTO patientDTO = new PatientDTO();
             patientDTO.setId(memberId);
             patientDTO.setType(Constants.ASSESSMENT);
+            patientDTO.setScopeToCurrentUser(Boolean.TRUE);
             return fhirServiceApiInterface.searchPatientDetails(authToken, client, patientDTO);
         } catch (Exception exception) {
             // Screened / incomplete FHIR records can fail ncd-patientDetails; bio falls back to member.

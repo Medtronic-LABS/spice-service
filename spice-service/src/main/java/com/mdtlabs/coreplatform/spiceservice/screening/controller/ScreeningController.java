@@ -75,7 +75,7 @@ public class ScreeningController {
      * @return Patient dashboard count information.
      */
     @PostMapping("/dashboard-count")
-    public SuccessResponse<DashboardDetails> getCountOfUser(@RequestBody DashboardDetailsRequestDTO request) throws RuntimeException{
+    public SuccessResponse<DashboardDetails> getCountOfUser(@RequestBody DashboardDetailsRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.PATIENTS_COUNT_FETCHED, screeningService.getPatientCountOfUsers(request), HttpStatus.OK);
     }
 
@@ -89,7 +89,7 @@ public class ScreeningController {
      * @return RMNCH services count information.
      */
     @PostMapping("/rmnch-service-count")
-    public SuccessResponse<RmnchServiceCountDTO> getRmnchServiceCount(@RequestBody DashboardDetailsRequestDTO request) throws RuntimeException {
+    public SuccessResponse<RmnchServiceCountDTO> getRmnchServiceCount(@RequestBody DashboardDetailsRequestDTO request) {
         return new SuccessResponse<>(SuccessCode.RMNCH_SERVICE_COUNT_FETCHED, screeningService.getRmnchServiceCount(request), HttpStatus.OK);
     }
 }

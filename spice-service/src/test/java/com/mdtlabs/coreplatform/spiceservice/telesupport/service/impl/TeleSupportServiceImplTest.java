@@ -145,6 +145,7 @@ class TeleSupportServiceImplTest {
             verify(fhirServiceApiInterface).searchPatientDetails(anyString(), anyString(), patientCaptor.capture());
             Assertions.assertEquals("1285", patientCaptor.getValue().getId());
             Assertions.assertEquals(Constants.ASSESSMENT, patientCaptor.getValue().getType());
+            Assertions.assertEquals(Boolean.TRUE, patientCaptor.getValue().getScopeToCurrentUser());
 
             Assertions.assertNotNull(patientRecord.getBioData());
             Assertions.assertEquals("AFRUZA", patientRecord.getBioData().getFirstName());

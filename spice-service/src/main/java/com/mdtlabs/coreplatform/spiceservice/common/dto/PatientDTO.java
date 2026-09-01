@@ -52,6 +52,11 @@ public class PatientDTO {
 
     private String type;
 
+    /**
+     * Requests district scoping for member-specific patient detail reads.
+     */
+    private Boolean scopeToCurrentUser;
+
     private List<String> diagnosisType;
 
     private String identityType;
