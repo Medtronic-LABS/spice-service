@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Date;
+import java.util.List;
 
 import lombok.Data;
 
@@ -33,4 +34,6 @@ public class SummaryDTO {
     private String feverCondition;
 
     private String diarrheaCondition;
+
+    private List<String> matchedLogicIds;
 }
