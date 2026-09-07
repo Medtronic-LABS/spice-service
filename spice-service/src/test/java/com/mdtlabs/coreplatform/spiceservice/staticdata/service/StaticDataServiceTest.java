@@ -443,6 +443,73 @@ class StaticDataServiceTest {
         Assertions.assertNotNull(actualResponse);
     }
 
+    private StaticUserDataResponseDTO invokeGetUserStaticDataWithHealthFacilityWorkflows(
+            List<ClinicalWorkflow> clinicalWorkflows) {
+        HealthFacilityDTO healthFacilityDTO = TestDataProvider.getHealthFacilityDTO();
+        healthFacilityDTO.setLinkedVillages(List.of(TestDataProvider.getVillage()));
+        healthFacilityDTO.setCustomizedWorkflows(TestDataProvider.getCustomizedWorkflows());
+        healthFacilityDTO.setClinicalWorkflows(clinicalWorkflows);
+        healthFacilityDTO.setTenantId(TestConstants.ONE);
+        List<HealthFacilityDTO> healthFacilityDTOs = List.of(healthFacilityDTO);
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        userResponseDTO.setVillages(List.of(TestDataProvider.getVillage()));
+
+        stubGetUserStaticDataSharedMocks(healthFacilityDTOs, userResponseDTO);
+        when(adminServiceApiInterface.getVillageByIds(any(), any(), anyList()))
+                .thenReturn(List.of(TestDataProvider.getVillage()));
+        when(adminServiceApiInterface.getDistrictsByIds(any(), any(), any(), anyList()))
+                .thenReturn(new ArrayList<>());
+        when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), any(), anyList()))
+                .thenReturn(new ArrayList<>());
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(any(), any(), anyList()))
+                .thenReturn(healthFacilityDTOs);
+
+        return staticDataService.getUserStaticData();
+    }
+
+    @Test
+    void getUserStaticData_otherServicesFilteredFromHealthFacilities_forNonShasthyaKormi() {
+        TestDataProvider.getStaticMock();
+        ClinicalWorkflow otherServices = new ClinicalWorkflow();
+        otherServices.setId(104L);
+        otherServices.setWorkflowName(Constants.OTHER_SERVICES_WORKFLOW_NAME);
+        ClinicalWorkflow anc = new ClinicalWorkflow();
+        anc.setId(4L);
+        anc.setWorkflowName("anc");
+
+        StaticUserDataResponseDTO response = invokeGetUserStaticDataWithHealthFacilityWorkflows(
+                new ArrayList<>(List.of(otherServices, anc)));
+
+        Assertions.assertNotNull(response.getDefaultHealthFacility());
+        Assertions.assertEquals(1, response.getDefaultHealthFacility().getClinicalWorkflows().size());
+        Assertions.assertEquals("anc",
+                response.getDefaultHealthFacility().getClinicalWorkflows().get(0).getWorkflowName());
+        response.getUserHealthFacilities().forEach(healthFacility ->
+                Assertions.assertTrue(healthFacility.getClinicalWorkflows().stream()
+                        .noneMatch(workflow -> Constants.OTHER_SERVICES_WORKFLOW_NAME.equals(workflow.getWorkflowName()))));
+        Assertions.assertFalse(response.getWorkflowIds().contains(104L));
+        Assertions.assertTrue(response.getWorkflowIds().contains(4L));
+    }
+
+    @Test
+    void getUserStaticData_otherServicesKeptInHealthFacilities_forShasthyaKormi() {
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI);
+        ClinicalWorkflow otherServices = new ClinicalWorkflow();
+        otherServices.setId(104L);
+        otherServices.setWorkflowName(Constants.OTHER_SERVICES_WORKFLOW_NAME);
+        ClinicalWorkflow anc = new ClinicalWorkflow();
+        anc.setId(4L);
+        anc.setWorkflowName("anc");
+
+        StaticUserDataResponseDTO response = invokeGetUserStaticDataWithHealthFacilityWorkflows(
+                new ArrayList<>(List.of(otherServices, anc)));
+
+        Assertions.assertNotNull(response.getDefaultHealthFacility());
+        Assertions.assertEquals(2, response.getDefaultHealthFacility().getClinicalWorkflows().size());
+        Assertions.assertTrue(response.getWorkflowIds().contains(104L));
+        Assertions.assertTrue(response.getWorkflowIds().contains(4L));
+    }
+
     private void stubGetUserStaticDataSharedMocks(List<HealthFacilityDTO> tenantHealthFacilities,
                                                   UserResponseDTO userResponseDTO) {
         Culture culture = new Culture();
@@ -937,6 +1004,61 @@ class StaticDataServiceTest {
         when(formMetaRepository.getFormMetaByClinicalWorkflowIds(ids, Constants.DEFAULT_FORMS, stringArray)).thenReturn(formMetas);
         response = staticDataService.getWorkflowFormDataForStaticData(request);
         Assertions.assertNotNull(response);
+    }
+
+    private MetaDTO invokeGetWorkflowFormDataForStaticDataWithClinicalTools(List<ClinicalWorkflow> clinicalTools) {
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        healthFacility.setCustomizedWorkflows(TestDataProvider.getCustomizedWorkflows());
+        List<CountryCustomization> countryCustomizations = TestDataProvider.getCountryCustomizations();
+        List<WorkflowCustomization> workflowCustomizations = TestDataProvider.getWorkflowCustomizations();
+        SearchRequestDTO request = new SearchRequestDTO();
+        request.setDistrictId(healthFacility.getDistrict().getId());
+        Culture culture = new Culture();
+        ValueOperations operations = mock(ValueOperations.class);
+        when(redisTemplate.opsForValue()).thenReturn(operations);
+
+        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(),
+                UserSelectedTenantContextHolder.get(), UserSelectedTenantContextHolder.get())).thenReturn(healthFacility);
+        when(cultureRepository.findByNameIgnoreCase(Constants.DEFAULT_CULTURE_VALUE)).thenReturn(culture);
+        when(adminServiceApiInterface.getUnSelectedClinicalWorkFlows(eq(CommonUtil.getAuthToken()), any(), any()))
+                .thenReturn(new ArrayList<>());
+        when(adminServiceApiInterface.getCountryCustomizations(CommonUtil.getAuthToken(),
+                UserSelectedTenantContextHolder.get(), TestConstants.ONE)).thenReturn(countryCustomizations);
+        when(adminServiceApiInterface.getWorkflowCustomization(eq(CommonUtil.getAuthToken()), any(), any()))
+                .thenReturn(workflowCustomizations);
+        when(adminServiceApiInterface.getClinicalWorkflows(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                request.getWorkflowIds())).thenReturn(clinicalTools);
+
+        return staticDataService.getWorkflowFormDataForStaticData(request);
+    }
+
+    @Test
+    void testGetWorkflowFormDataForStaticData_otherServicesFilteredForNonShasthyaKormi() {
+        TestDataProvider.getStaticMock();
+        ClinicalWorkflow otherServices = new ClinicalWorkflow();
+        otherServices.setWorkflowName(Constants.OTHER_SERVICES_WORKFLOW_NAME);
+        ClinicalWorkflow anc = new ClinicalWorkflow();
+        anc.setWorkflowName("anc");
+
+        MetaDTO response = invokeGetWorkflowFormDataForStaticDataWithClinicalTools(
+                new ArrayList<>(List.of(otherServices, anc)));
+
+        Assertions.assertEquals(1, response.getClinicalTools().size());
+        Assertions.assertEquals("anc", response.getClinicalTools().get(0).getWorkflowName());
+    }
+
+    @Test
+    void testGetWorkflowFormDataForStaticData_otherServicesKeptForShasthyaKormi() {
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHASTIYA_KORMI);
+        ClinicalWorkflow otherServices = new ClinicalWorkflow();
+        otherServices.setWorkflowName(Constants.OTHER_SERVICES_WORKFLOW_NAME);
+        ClinicalWorkflow anc = new ClinicalWorkflow();
+        anc.setWorkflowName("anc");
+
+        MetaDTO response = invokeGetWorkflowFormDataForStaticDataWithClinicalTools(
+                new ArrayList<>(List.of(otherServices, anc)));
+
+        Assertions.assertEquals(2, response.getClinicalTools().size());
     }
 
     @Test

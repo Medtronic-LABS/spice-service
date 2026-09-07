@@ -330,7 +330,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         // Optimization: derive workflow facilities by filtering tenantHealthFacilities by tenantId,
         // eliminating the duplicate getHealthFacilitiesByTenants(selectedTenant) call.
         Set<Long> workflowIds = collectWorkflowIds(
-                tenantHealthFacilities.stream().filter(hf -> tenantId.equals(hf.getTenantId())).toList());
+                tenantHealthFacilities.stream().filter(hf -> tenantId.equals(hf.getTenantId())).toList(), userDTO);
 
         Set<VillageDTO> villages = new HashSet<>();
         populateDefaultHealthFacilityAndVillages(tenantHealthFacilities, tenantId, response, villages, userDTO);
@@ -365,6 +365,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         populateShasthyaShebikas(response, userDTO, userResponse, tenantId);
         filterOrganizerShasthyaHierarchyByAllowedVillages(response, userDTO, userResponse);
         populateFacilityChiefdomGeoDataForNurse(response, userDTO);
+        filterOtherServicesFromHealthFacilities(response, userDTO);
 
         // supervisorFuture was fired in Wave 1 — by this point it is already complete.
         userResponse.setSupervisor(supervisorFuture.join());
@@ -462,10 +463,15 @@ public class StaticDataServiceImpl implements StaticDataService {
         }
     }
 
-    private Set<Long> collectWorkflowIds(List<HealthFacilityDTO> workflowHealthFacilities) {
+    private Set<Long> collectWorkflowIds(List<HealthFacilityDTO> workflowHealthFacilities, UserContextDTO userDTO) {
+        boolean isShasthyaKormi = isShasthyaKormi(userDTO);
         Set<Long> workflowIds = new HashSet<>();
         for (HealthFacilityDTO healthFacility : workflowHealthFacilities) {
-            workflowIds.addAll(healthFacility.getClinicalWorkflows().stream().map(BaseEntity::getId).toList());
+            healthFacility.getClinicalWorkflows().stream()
+                    .filter(workflow -> isShasthyaKormi
+                            || !Constants.OTHER_SERVICES_WORKFLOW_NAME.equalsIgnoreCase(workflow.getWorkflowName()))
+                    .map(BaseEntity::getId)
+                    .forEach(workflowIds::add);
             if (Objects.nonNull(healthFacility.getCustomizedWorkflows())) {
                 workflowIds.addAll(healthFacility.getCustomizedWorkflows().stream().map(BaseEntity::getId).toList());
             }
@@ -1045,6 +1051,49 @@ public class StaticDataServiceImpl implements StaticDataService {
         return userMatchesAnyRoleName(userDTO, List.of(ROLE_SHASTIYA_KORMI));
     }
 
+    /**
+     * "Other Services" (workflow_name = other_services) is an SK-only workflow for this
+     * release — every other role's clinical-tools list has it stripped out here since
+     * {@link com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow}
+     * has no role-scoping of its own.
+     */
+    private List<ClinicalWorkflow> filterOtherServicesForNonShasthyaKormi(List<ClinicalWorkflow> workflows,
+            UserContextDTO userDTO) {
+        if (isShasthyaKormi(userDTO)) {
+            return workflows;
+        }
+        return removeOtherServicesWorkflow(workflows);
+    }
+
+    /**
+     * Strips the SK-only "Other Services" workflow out of every health facility's
+     * clinicalWorkflows (defaultHealthFacility and userHealthFacilities) for non-SK
+     * roles — those DTOs come straight from admin-service's per-facility workflow
+     * assignment and are not covered by {@link #filterOtherServicesForNonShasthyaKormi}.
+     */
+    private void filterOtherServicesFromHealthFacilities(StaticUserDataResponseDTO response, UserContextDTO userDTO) {
+        if (isShasthyaKormi(userDTO)) {
+            return;
+        }
+        if (!Objects.isNull(response.getDefaultHealthFacility())) {
+            response.getDefaultHealthFacility().setClinicalWorkflows(
+                    removeOtherServicesWorkflow(response.getDefaultHealthFacility().getClinicalWorkflows()));
+        }
+        if (!Objects.isNull(response.getUserHealthFacilities())) {
+            response.getUserHealthFacilities().forEach(healthFacility -> healthFacility.setClinicalWorkflows(
+                    removeOtherServicesWorkflow(healthFacility.getClinicalWorkflows())));
+        }
+    }
+
+    private List<ClinicalWorkflow> removeOtherServicesWorkflow(List<ClinicalWorkflow> workflows) {
+        if (Objects.isNull(workflows)) {
+            return workflows;
+        }
+        return workflows.stream()
+                .filter(workflow -> !Constants.OTHER_SERVICES_WORKFLOW_NAME.equalsIgnoreCase(workflow.getWorkflowName()))
+                .toList();
+    }
+
     private boolean isNurse(UserContextDTO userDTO) {
         return userMatchesAnyRoleName(userDTO, List.of(ROLE_NURSE));
     }
@@ -1205,7 +1254,7 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setFormData(responseForms);
         List<ClinicalWorkflow> tools = adminServiceApiInterface.getClinicalWorkflows(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), request.getWorkflowIds());
-        response.setClinicalTools(tools);
+        response.setClinicalTools(filterOtherServicesForNonShasthyaKormi(tools, UserContextHolder.getUserDto()));
         return response;
     }
 

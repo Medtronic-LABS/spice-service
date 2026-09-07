@@ -271,6 +271,7 @@ public class Constants {
     public static final String WORKFLOW_SCREENING = "Screening";
     public static final String WORKFLOW_ENROLLMENT = "Enrollment";
     public static final String WORKFLOW_ASSESSMENT = "Assessment";
+    public static final String OTHER_SERVICES_WORKFLOW_NAME = "other_services";
     public static final String SCREEN_TYPES = "screenTypes";
     public static final String EMPTY = "";
     public static final String FORM_LAYOUT = "formLayout";
