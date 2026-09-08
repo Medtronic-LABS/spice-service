@@ -51,6 +51,6 @@ public class AssessmentDetailsDTO {
 
     private ChildImmunizationDTO childImmunization;
 
-    @JsonProperty("otherservices")
+    @JsonProperty("other_services")
     private OtherServicesDTO otherServices;
 }

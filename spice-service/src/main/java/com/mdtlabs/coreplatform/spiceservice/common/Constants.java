@@ -145,7 +145,7 @@ public class Constants {
     public static final String PWPROFILE = "PWPROFILE";
     public static final String PREGNANCYOUTCOME = "PREGNANCYOUTCOME";
     public static final String CHILD_IMMUNIZATION = "CHILD_IMMUNIZATION";
-    public static final String OTHER_SERVICES = "OTHERSERVICES";
+    public static final String OTHER_SERVICES = "OTHER_SERVICES";
     public static final String CHILDHOOD = "Childhood";
     public static final String RECOVERED = "Recovered";
     public static final String REFERRED = "Referred";
