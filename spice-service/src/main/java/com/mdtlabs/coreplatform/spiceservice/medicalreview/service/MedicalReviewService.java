@@ -2,7 +2,6 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
 import java.util.List;
 import java.util.Map;
-
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContraceptiveDTO;
@@ -27,8 +26,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancyDT
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
-
 import org.springframework.web.bind.annotation.RequestBody;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 
 /**
  * <p>
@@ -326,7 +326,7 @@ public interface MedicalReviewService {
 
     /**
      * Creates Ncd medical review.
-     * 
+     *
      * @param request
      * @return Map<String, String>
      */
@@ -461,4 +461,41 @@ public interface MedicalReviewService {
      */
     ObservationDTO createEmtctVisitStatus(ObservationDTO observationDTO);
 
+    /**
+     * Retrieves the PNC medical review history for a given patient or encounter.
+     * Implementing classes should provide the logic to retrieve the PNC medical review history based on the provided request.
+     *
+     * @param requestDTO The request data transfer object containing the patientId and/or encounterId.
+     * @return A MedicalReviewHistoryDTO object containing the PNC medical review history of the patient or encounter.
+     */
+    MedicalReviewHistoryDTO getPncHistory(MedicalReviewRequestDTO requestDTO);
+
+
+    /**
+     * <p>
+     * Creates a summary for the given NCD medical review.
+     *</p>
+     *
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     */
+    void createSummary(NCDMedicalReviewDTO request);
+
+    /**
+     * Get medical review details.
+     *
+     * @param request
+     * @return
+     */
+    NcdMedicalReviewResponse ncdMedicalReviewSummary(MedicalReviewRequestDTO request);
+
+    /**
+     * <p>
+     *     Method used to get the birth details of patient.
+     * </p>
+     *
+     * @param requestDTO - Request params to fetch data.
+     * @return           - Returns the neonate details.
+     */
+    NeonateDTO getBirthDetails(RequestDTO requestDTO);
 }
+

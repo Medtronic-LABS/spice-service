@@ -41,7 +41,6 @@ import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -445,17 +444,6 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     }
 
     /**
-     * {@inheritDoc}
-     */
-    public List<HealthFacilityDTO> getAllHealthFacilitiesByDistrictId(SearchRequestDTO requestDTO) {
-        if (Objects.isNull(requestDTO.getDistrictId())) {
-            throw new DataNotFoundException(1010);
-        }
-        return mapHealthFacilityToDTO(healthFacilityRepository.findAllByDistrictIdAndIsDeletedFalseAndIsActiveTrue(
-                requestDTO.getDistrictId()));
-    }
-
-    /**
      * Converts a list of {@link HealthFacility} entities into a list of {@link HealthFacilityDTO} objects.
      * <p>
      * This method iterates over each {@link HealthFacility} in the provided list, creating a new {@link HealthFacilityDTO}
@@ -729,16 +717,6 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findDistrictFacilitiesByTenantId(tenantId);
         return healthFacilities.stream().map(
                 healthFacility -> modelMapper.map(healthFacility, HealthFacilityDTO.class)).toList();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public List<HealthFacility> getHealthFacilityByCountry(CommonRequestDTO requestDTO) {
-        List<HealthFacility> sites = null;
-        sites = healthFacilityRepository.getHealthFacilityByCountryAndTenant(requestDTO.getSearchTerm(), requestDTO.getTenantId(),
-                requestDTO.getCountryId());
-        return Objects.isNull(sites) ? new ArrayList<>() : sites;
     }
 
     /**

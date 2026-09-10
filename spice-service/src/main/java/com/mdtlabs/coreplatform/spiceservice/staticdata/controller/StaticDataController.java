@@ -6,7 +6,6 @@ import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppTyp
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
@@ -95,116 +94,6 @@ public class StaticDataController {
     }
 
     /**
-     * It provides end point to get the static meta data for both above and under 5Y patients.
-     *
-     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
-     */
-    @ConfigureAppType
-    @PostMapping("/meta-data/iccm-abovefive")
-    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaData() {
-        List<String> metaNames = List.of(Constants.SYSTEMIC_EXAMINATION, Constants.DISEASE, Constants.PRESENTING_COMPLAINTS,
-                Constants.MEDICAL_SUPPLIES, Constants.COST, Constants.PATIENT_STATUS, Constants.DOSAGE_FREQUENCY);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-                Constants.ABOVE_FIVE_YEARS),
-                HttpStatus.OK);
-    }
-
-    /**
-     * It provides end point to get the static meta data for both above and under 5Y patients.
-     *
-     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
-     */
-    @ConfigureAppType
-    @PostMapping("/meta-data/iccm-under-two-months")
-    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderTwoMonths() {
-        List<String> metaNames = List.of(Constants.EXAMINATION, Constants.DISEASE, Constants.PATIENT_STATUS,
-                Constants.COUNSELLED_ON, Constants.DOSAGE_FREQUENCY, Constants.IMMUNISATION_STATUS);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-                Constants.UNDER_TWO_MONTHS),
-                HttpStatus.OK);
-    }
-
-    /**
-     * It provides end point to get the static meta data for both above and under 5Y patients.
-     *
-     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
-     */
-    @ConfigureAppType
-    @PostMapping("/meta-data/iccm-under-five-years")
-    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForICCMUnderFiveYears() {
-        List<String> metaNames = List.of(Constants.EXAMINATION, Constants.SYSTEMIC_EXAMINATION,
-                Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY, Constants.DISEASE,
-                Constants.PATIENT_STATUS, Constants.IMMUNISATION_STATUS, Constants.MUAC);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-                Constants.UNDER_FIVE_YEARS),
-                HttpStatus.OK);
-    }
-
-    /**
-     * It provides end point to get the static meta data for mother and neonate ANC .
-     *
-     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
-     */
-    @ConfigureAppType
-    @PostMapping("/meta-data/mother-neonate-anc")
-    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonateANC() {
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION,
-                Constants.PREGNANCY_HISTORY, Constants.PATIENT_STATUS, Constants.BLOOD_GROUP,
-                Constants.DOSAGE_FREQUENCY, Constants.DISEASE);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-                Constants.ANC_REVIEW),
-                HttpStatus.OK);
-    }
-
-    /**
-     * It provides end point to get the static meta data for mother and neonate PNC Mother.
-     *
-     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
-     */
-    @ConfigureAppType
-    @PostMapping("/meta-data/mother-neonate-pnc-mother")
-    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCMother() {
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
-                Constants.DOSAGE_FREQUENCY, Constants.DISEASE, Constants.PATIENT_STATUS);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-                Constants.PNC_MOTHER_REVIEW),
-                HttpStatus.OK);
-    }
-
-    /**
-     * It provides end point to get the static meta data for mother and neonate PNC Baby.
-     *
-     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
-     */
-    @ConfigureAppType
-    @PostMapping("/meta-data/mother-neonate-pnc-baby")
-    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherNeonatePNCBaby() {
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
-                Constants.OBSTETRIC_EXAMINATION, Constants.PATIENT_STATUS, Constants.DOSAGE_FREQUENCY, Constants.DISEASE);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-                Constants.PNC_CHILD_REVIEW),
-                HttpStatus.OK);
-    }
-
-    /**
-     * It provides end point to get the static metadata for mother delivery.
-     *
-     * @return SuccessResponse<List < StaticMetaDataResponseDTO>> Response of the end point.
-     */
-    @ConfigureAppType
-    @PostMapping("/meta-data/mother-delivery")
-    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForMotherDelivery() {
-        List<String> metaNames = List.of(Constants.DELIVERY_AT, Constants.DELIVERY_BY, Constants.DELIVERY_TYPE,
-                Constants.DELIVERY_STATUS, Constants.NEONATE_OUTCOME, Constants.RISK_FACTORS,
-                Constants.CONDITION_OF_MOTHER, Constants.NEONATE_OUTCOME, Constants.MOTHER_DELIVERY_STATUS,
-                Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY,
-                Constants.STATE_OF_PERINEUM, Constants.PNC_NEONATE_OUTCOME);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-                Constants.MOTHER_DELIVERY_REVIEW),
-                HttpStatus.OK);
-    }
-
-    /**
      * Fetches mobile users and facilities data.
      *
      * @return SuccessResponse<StaticUserDataResponseDTO> - The response object containing the status code,
@@ -235,19 +124,6 @@ public class StaticDataController {
         return new SuccessResponse<>(SuccessCode.UPDATE_APP_VERSION, response
                 , HttpStatus.OK, appVersion);
     }
-
-    /**
-	 * <p>
-	 * Fetch all the medical review related data for spice service.
-	 * </p>
-	 * 
-	 * @return Medical Review Static data
-	 */
-	@PostMapping("/ncd-medical-review")
-	public SuccessResponse<MedicalReviewStaticDataDTO> getMedicalReviewStaticData() {
-		return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_STATIC_DATA,
-				staticDataService.getNCDMedicalReviewStaticData(), HttpStatus.OK);
-	}
 
     /**
      * <p>
@@ -305,41 +181,4 @@ public class StaticDataController {
                 HttpStatus.OK);
     }
 
-    /**
-     * <p>
-     *     Gets all meta details to mobile based on the type for HIV medicalReview.
-     * </p>
-     *
-     * @return List<StaticMetaDataResponseDTO> list meta-data details.
-     */
-    @ConfigureAppType
-    @PostMapping("/meta-data/hiv")
-    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForHIV() {
-        List<String> metaNames = List.of(Constants.POPULATION_TYPE, Constants.HIV_HISTORY, Constants.HIV_TEST_DURATIONS,
-                Constants.ENTRY_POINT, Constants.ESTABLISHED_MODELS, Constants.NON_ESTABLISHED_MODELS,
-                Constants.WHO_CLINICAL_STAGE, Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION, Constants.SYSTEMIC_EXAMINATION,
-                Constants.META_COMORBIDITIES, Constants.DISEASE, Constants.PATIENT_TYPE, Constants.PATIENT_STATUS,
-                Constants.TB_STATUS, Constants.EMTCT_ENTRY_POINT, Constants.EMTCT_VISIT_STATUS,
-                Constants.OBSTETRIC_EXAMINATION,
-                Constants.MATERNAL_OUTCOME, Constants.HIV_TEST_RESULTS, Constants.HIV_PREGANANCY_BREAST_FEEDING_STATUS,
-                Constants.AHD_STATUS, Constants.DSD_STATUS, Constants.HIV_SYPILLIS_DUO_TEST, Constants.HBS_AG_TEST,
-                Constants.EMTCT_AHD_STATUS);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA,
-                staticDataService.getNonNCDMetaData(metaNames, Constants.HIV_REVIEW), HttpStatus.OK);
-    }
-
-    /**
-     * <p>
-     *     Gets all meta details to mobile based on the type for familyPlanning medicalReview.
-     * </p>
-     *
-     * @return List<StaticMetaDataResponseDTO> list meta-data details.
-     */
-    @PostMapping("/meta-data/family-planning")
-    public SuccessResponse<StaticMetaDataResponseDTO> getStaticMetaDataForFamilyPlanning() {
-        List<String> metaNames = List.of(Constants.FAMILY_PLANNING);
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getNonNCDMetaData(metaNames,
-                Constants.FAMILY_PLANNING_REVIEW),
-                HttpStatus.OK);
-    }
 }

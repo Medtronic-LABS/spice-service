@@ -1,9 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.controller;
 
-import jakarta.validation.Valid;
-
-import java.util.Objects;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -15,8 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
-import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientBpLogsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
@@ -38,22 +32,6 @@ public class BpLogController {
     @Autowired
     public BpLogController(BpLogService bpLogService) {
         this.bpLogService = bpLogService;
-    }
-
-    /**
-     * Creates new Bp log information
-     *
-     * @param bpLogDto - entity
-     * @return BpLog Entity
-     */
-    @PostMapping("/create")
-    @TenantValidation
-    public SuccessResponse<BpLogDTO> addBpLog(@Valid @RequestBody BpLogDTO bpLogDto) {
-        Logger.logDebug("In BpLogController, creating bp log information");
-        if (Objects.isNull(bpLogDto.getType())) {
-            bpLogDto.setType(Constants.MEDICAL_REVIEW);
-        }
-        return new SuccessResponse<>(SuccessCode.BP_LOG_SAVE, bpLogService.addBpLog(bpLogDto), HttpStatus.CREATED);
     }
 
     /**

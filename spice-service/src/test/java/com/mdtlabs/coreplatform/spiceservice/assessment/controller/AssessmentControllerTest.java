@@ -11,10 +11,8 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
-
 import com.mdtlabs.coreplatform.spiceservice.assessment.service.AssessmentService;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
@@ -64,4 +62,18 @@ class AssessmentControllerTest {
         Assertions.assertNotNull(response);
 
     }
+
+    @Test
+    void createBpLog() {
+        //given
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+
+        //when
+        doNothing().when(assessmentService).createBpAssessment(assessmentDTO);
+
+        //then
+        SuccessResponse<String> response = assessmentController.createBpLog(assessmentDTO);
+        Assertions.assertNotNull(response);
+    }
 }
+

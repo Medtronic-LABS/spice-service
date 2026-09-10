@@ -19,7 +19,6 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -85,112 +84,6 @@ class StaticDataControllerTest {
     }
 
     @Test
-    void getStaticMetaData() {
-        //given
-        StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
-        List<String> metaNames = List.of(Constants.SYSTEMIC_EXAMINATION, Constants.DIAGNOSIS, Constants.PRESENTING_COMPLAINTS,
-                Constants.MEDICAL_SUPPLIES, Constants.COST, Constants.PATIENT_STATUS, Constants.DOSAGE_FREQUENCY);
-
-        //when
-        when(staticDataService.getNonNCDMetaData(metaNames, Constants.ABOVE_FIVE_YEARS)).thenReturn(staticMetaDataResponseDTO);
-
-        //then
-        SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaData();
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void getStaticMetaDataForICCMUnderTwoMonths() {
-        //given
-        List<String> metaNames = List.of(Constants.EXAMINATION, Constants.DIAGNOSIS, Constants.PATIENT_STATUS,
-                Constants.COUNSELLED_ON, Constants.DOSAGE_FREQUENCY);
-        StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
-
-        //when
-        when(staticDataService.getNonNCDMetaData(metaNames, Constants.UNDER_TWO_MONTHS)).thenReturn(staticMetaDataResponseDTO);
-
-        //then
-        SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaDataForICCMUnderTwoMonths();
-        Assertions.assertNotNull(response);
-    }
-    @Test
-    void getStaticMetaDataForICCMUnderFiveYears() {
-        //given
-        List<String> metaNames = List.of(Constants.EXAMINATION, Constants.SYSTEMIC_EXAMINATION,
-                Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS);
-        StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
-
-        //when
-        when(staticDataService.getNonNCDMetaData(metaNames, Constants.UNDER_FIVE_YEARS)).thenReturn(staticMetaDataResponseDTO);
-
-        //then
-        SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaDataForICCMUnderFiveYears();
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void getStaticMetaDataForMotherNeonateANC() {
-        //given
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.OBSTETRIC_EXAMINATION,
-                Constants.PREGNANCY_HISTORY, Constants.PATIENT_STATUS, Constants.BLOOD_GROUP,
-                Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS);
-        StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
-
-        //when
-        when(staticDataService.getNonNCDMetaData(metaNames, Constants.ANC)).thenReturn(staticMetaDataResponseDTO);
-
-        //then
-        SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaDataForMotherNeonateANC();
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void getStaticMetaDataForMotherNeonatePNCMother() {
-        //given
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION,
-                Constants.DOSAGE_FREQUENCY, Constants.DIAGNOSIS);
-        StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
-
-        //when
-        when(staticDataService.getNonNCDMetaData(metaNames, Constants.PNC_MOTHER)).thenReturn(staticMetaDataResponseDTO);
-
-        //then
-        SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaDataForMotherNeonatePNCMother();
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void getStaticMetaDataForMotherNeonatePNCBaby() {
-        //given
-        List<String> metaNames = List.of(Constants.PRESENTING_COMPLAINTS, Constants.SYSTEMIC_EXAMINATION, Constants.DOSAGE_FREQUENCY);
-        StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
-
-        //when
-        when(staticDataService.getNonNCDMetaData(metaNames, Constants.PNC_CHILD_REVIEW)).thenReturn(staticMetaDataResponseDTO);
-
-        //then
-        SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaDataForMotherNeonatePNCBaby();
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void getStaticMetaDataForMotherDelivery() {
-        //given
-        List<String> metaNames = List.of(Constants.DELIVERY_AT, Constants.DELIVERY_BY, Constants.DELIVERY_TYPE,
-                Constants.DELIVERY_STATUS, Constants.NEONATE_OUTCOME, Constants.RISK_FACTORS,
-                Constants.CONDITION_OF_MOTHER, Constants.NEONATE_OUTCOME, Constants.MOTHER_DELIVERY_STATUS,
-                Constants.SYMPTOMS_BY_CATEGORY, Constants.SYMPTOMS_BY_CATEGORY, Constants.DOSAGE_FREQUENCY);
-        StaticMetaDataResponseDTO staticMetaDataResponseDTO = TestDataProvider.getStaticMetaDataResponseDTO();
-
-        //when
-        when(staticDataService.getNonNCDMetaData(metaNames, Constants.MOTHER_DELIVERY_REVIEW)).thenReturn(staticMetaDataResponseDTO);
-
-        //then
-        SuccessResponse<StaticMetaDataResponseDTO> response = staticDataController.getStaticMetaDataForMotherDelivery();
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
     void getMobileUsersAndFacilities() {
         //given
         StaticUserDataResponseDTO staticUserDataResponseDTO = TestDataProvider.getStaticUserDataResponseDTO();
@@ -223,15 +116,6 @@ class StaticDataControllerTest {
     }
 
 
-
-    @Test
-    void getMedicalReviewStaticData() {
-        MedicalReviewStaticDataDTO medicalReviewStaticDataDTO = new MedicalReviewStaticDataDTO();
-        when(staticDataService.getNCDMedicalReviewStaticData()).thenReturn(medicalReviewStaticDataDTO);
-
-        SuccessResponse<MedicalReviewStaticDataDTO> response = staticDataController.getMedicalReviewStaticData();
-        Assertions.assertNotNull(response);
-    }
 
     @Test
     void getMetaFormData() {

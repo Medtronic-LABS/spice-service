@@ -3,7 +3,6 @@ package com.mdtlabs.coreplatform.spiceservice.patient.controller;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -18,10 +17,8 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
-
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 
@@ -311,4 +308,40 @@ class PatientControllerTest {
         Assertions.assertNotNull(response);
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
+
+    @Test
+    void getReferralTicket() {
+        //given
+        RequestDTO requestDTO = new RequestDTO();
+
+        //when
+        when(patientService.getReferralTickets(requestDTO)).thenReturn(List.of(new ReferralTicketDTO()));
+
+        //then
+        SuccessResponse<ReferralTicketDTO> response = patientController.getReferralTicket(requestDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void createPregnancyDetails() {
+        //given
+        PregnancyDetailsDTO pregnancyDetailsDTO = new PregnancyDetailsDTO();
+        //when
+        when(patientService.createPregnancyDetails(pregnancyDetailsDTO)).thenReturn(pregnancyDetailsDTO);
+        //then
+        SuccessResponse<PregnancyDetailsDTO> response = patientController.createPregnancyDetails(pregnancyDetailsDTO);
+        Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getPregnancyDetails() {
+        //given
+        RequestDTO requestData = new RequestDTO();
+        //when
+        when(patientService.getPregnancyDetails(requestData)).thenReturn(new PregnancyDetailsDTO());
+        //then
+        SuccessResponse<PregnancyDetailsDTO> response = patientController.getPregnancyDetails(requestData);
+        Assertions.assertNotNull(response);
+    }
 }
+

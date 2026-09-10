@@ -6,7 +6,6 @@ import java.util.List;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -613,32 +612,6 @@ class AdminControllerTest {
         SuccessResponse<VillageDTO> response = adminController.getVillagesByTenants(request);
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
-
-    @Test
-    @DisplayName("Should return all health facilities by district id when exist")
-    void shouldReturnAllHealthFacilitiesByDistrictIdWhenExist() {
-        SearchRequestDTO requestDTO = new SearchRequestDTO();
-        List<HealthFacilityDTO> mockFacilities = List.of(new HealthFacilityDTO());
-
-        when(healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO)).thenReturn(mockFacilities);
-
-        SuccessResponse<HealthFacilityDTO> response = adminController.getAllHealthFacilities(requestDTO);
-
-        assertNotNull(response);
-    }
-
-    @Test
-    @DisplayName("Should return empty list when no health facilities exist for district id")
-    void shouldReturnEmptyListWhenNoHealthFacilitiesExistForDistrictId() {
-        List<HealthFacilityDTO> mockFacilities = new ArrayList<>();
-        SearchRequestDTO requestDTO = new SearchRequestDTO();
-
-        when(healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO)).thenReturn(mockFacilities);
-
-        SuccessResponse<HealthFacilityDTO> response = adminController.getAllHealthFacilities(requestDTO);
-
-        assertNotNull(response);
     }
 
     @Test

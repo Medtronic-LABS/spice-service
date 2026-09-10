@@ -1,13 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.labtest.controller;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -125,42 +121,4 @@ class InvestigationControllerTest {
         Assertions.assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
     }
 
-    @Test
-    void testCreateOrUpdateInvestigationResult() {
-        LabTestRequestDTO labTestRequestDTO = new LabTestRequestDTO();
-        SuccessResponse<String> response = investigationController.createOrUpdateInvestigationResult(labTestRequestDTO);
-        assertNotNull(response);
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        verify(investigationService, times(1)).updateInvestigationResult(labTestRequestDTO);
-    }
-
-    @Test
-    void testGetIntensificationDetails() {
-        RequestDTO requestData = new RequestDTO();
-
-        List<LabTestDTO> labTestDTOList = new ArrayList<>();
-        LabTestDTO labTestDTO = new LabTestDTO();
-        labTestDTOList.add(labTestDTO);
-
-        Map<String, List<LabTestDTO>> mockResponse = new HashMap<>();
-        mockResponse.put("testKey", labTestDTOList);
-
-        when(investigationService.getIntensificationDetails(any())).thenReturn(mockResponse);
-
-        SuccessResponse<Map<String, List<LabTestDTO>>> response = investigationController.getIntensificationDetails(requestData);
-
-        assertNotNull(response);
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(mockResponse, investigationService.getIntensificationDetails(requestData));
-    }
-
-    @Test
-    void testReviewInvestigation() {
-        RequestDTO requestDTO = new RequestDTO();
-        SuccessResponse<String> response = investigationController.reviewInvestigation(requestDTO);
-
-        assertNotNull(response);
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        verify(investigationService, times(1)).reviewInvestigation(requestDTO);
-    }
 }

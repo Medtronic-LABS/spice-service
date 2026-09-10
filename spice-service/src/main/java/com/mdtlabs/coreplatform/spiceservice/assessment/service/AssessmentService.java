@@ -48,6 +48,15 @@ public interface AssessmentService {
 
 	/**
 	 * <p>
+	 * This method is used to add a new BpLog Assessment.
+	 * </p>
+	 *
+	 * @param assessmentDTO {@link AssessmentDTO} entity is given
+	 */
+	void createBpAssessment(AssessmentDTO assessmentDTO);
+
+	/**
+	 * <p>
 	 * This method is used to add a new Glucose Log Assessment.
 	 * </p>
 	 *

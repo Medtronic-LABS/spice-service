@@ -195,20 +195,6 @@ public interface MedicationService {
     ResponseListDTO<MedicationDTO> searchMedicationByName(SearchRequestDTO requestDTO);
 
     /**
-     * Retrieves all medication details By group Name.
-     * <p>
-     * This method processes a POST request to retrieve details of medications by group. It accepts a {@link SearchRequestDTO}
-     * object as a request parameter. The  method is called
-     * to fetch the list of all medications. The response is wrapped in a {@link SuccessResponse} with the status OK,
-     * including the list of medications and the total count.
-     * </p>
-     *
-     * @param request A {@link SearchRequestDTO} object containing the request parameters.
-     * @return A {@link SuccessResponse<MedicationDTO>} containing the list of medications and the total count.
-     */
-    ResponseListDTO<MedicationDTO> getMedicationsByGroup(SearchRequestDTO request);
-
-    /**
      * <p>
      * This method used to get all medications based on the ids given
      * </p>

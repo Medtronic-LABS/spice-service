@@ -2,9 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.patient.service;
 
 import java.util.List;
 import java.util.Map;
-
 import org.springframework.web.bind.annotation.RequestBody;
-
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO.DiseaseDTO;
@@ -26,8 +24,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.WgsDataDTO;
-
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 
 /**
  * <p>
@@ -87,6 +85,7 @@ public interface PatientService {
      * @return List of Tickets
      */
     ReferralDetailsDTO createReferralTicket(ReferralDetailsDTO referralTicketDTO);
+
 
     /**
      * Creates a Patient resource in a FHIR Bundle by using patient id.
@@ -300,4 +299,29 @@ public interface PatientService {
      * @return paginated household members mapped from RelatedPerson
      */
     ResponseListDTO<FollowUpListDTO> getFollowUpListByUnionIds(PatientRequestDTO patientRequestDTO);
+
+    /**
+     * Get Patient Referral Ticket by PatientId
+     *
+     * @param requestDTO patient Id
+     * @return List of Tickets
+     */
+    List<ReferralTicketDTO> getReferralTickets(RequestDTO requestDTO);
+
+    /**
+     * Create pregnancy details to the patient.
+     *
+     * @param pregnancyDetailsDTO {@link PregnancyDetailsDTO} containing pregnancy details.
+     * @return PatientPregnancyDetails Entity.
+     */
+    PregnancyDetailsDTO createPregnancyDetails(PregnancyDetailsDTO pregnancyDetailsDTO);
+
+    /**
+     * Gets Pregnancy details of a patient.
+     *
+     * @param requestData Request data with patientTrackId
+     * @return PregnancyDetailsDTO object.
+     */
+    PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData);
 }
+

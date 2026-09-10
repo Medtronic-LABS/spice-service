@@ -1,12 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.service;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 
@@ -23,31 +21,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 public interface PrescriptionService {
 
     /**
-     * Creates a medication request for a list of prescriptions.
-     * <p>
-     * This method takes a {@link PrescriptionRequestDTO} containing prescription details and uses it to create
-     * a medication request resource. It returns a map containing the operation's result, typically including
-     * identifiers or status information.
-     * </p>
-     *
-     * @param prescriptionRequestDTO The prescription request DTO containing the data for adding medication-request reference.
-     * @return A map containing the response data indicating the result of the operation.
-     * @throws IOException If an input/output exception occurs during the operation.
-     */
-    Map<String, String> createMedicationRequest(PrescriptionRequestDTO prescriptionRequestDTO) throws IOException;
-
-    /**
-     * Removes a prescription by its identifier.
-     * <p>
-     * This method accepts a {@link PrescriptionRequestDTO} containing the identifier of the prescription to be removed.
-     * It performs the removal operation without returning a result.
-     * </p>
-     *
-     * @param prescriptionRequestList The DTO containing the ID of the prescription to be removed.
-     */
-    void removePrescription(List<PrescriptionRequestDTO> prescriptionRequestList);
-
-    /**
      * Retrieves a list of prescriptions based on a given criteria.
      * <p>
      * This method takes a {@link RequestDTO} containing criteria for filtering prescriptions and returns a list
@@ -59,27 +32,6 @@ public interface PrescriptionService {
      * @return A list of {@link PrescriptionDTO} objects matching the criteria.
      */
     List<PrescriptionDTO> getPrescriptions(RequestDTO requestDTO);
-
-    /**
-     * Retrieves a list of prescriptions grouped by regimen line based on the details provided in the request.
-     *
-     * @param requestDTO the request data transfer object containing criteria for fetching grouped prescriptions
-     * @return a list of {@code PrescriptionDTO} objects grouped by regimen line
-     */
-    List<PrescriptionDTO> getPrescriptionsGroupedByRegimenLine(RequestDTO requestDTO);
-
-    /**
-     * Retrieves the prescription history for a given prescription ID.
-     * <p>
-     * This method accepts a {@link RequestDTO} containing the prescription ID and returns a list of
-     * {@link PrescriptionDTO} objects representing the prescription's history. It is useful for tracking
-     * changes or reviewing the prescription history of a patient.
-     * </p>
-     *
-     * @param request The DTO containing the prescription ID for which history is requested.
-     * @return A list of {@link PrescriptionDTO} objects representing the prescription's history.
-     */
-    List<PrescriptionDTO> getPrescriptionHistory(RequestDTO request);
 
     /**
      * Retrieves detailed prescription information for a patient.
@@ -131,17 +83,4 @@ public interface PrescriptionService {
      * @return A list of {@link PrescriptionDTO} objects representing the fill prescription's history.
      */
     List<PrescriptionDTO> getRefillPrescriptionHistory(RequestDTO request);
-
-    /**
-     * Retrieves patient prescription prediction details
-     * <p>
-     * This method accepts a {@link RequestDTO} containing the patient visit id and returns a list of
-     * {@link PrescriptionPredictionDTO} objects representing the prescription prediction details.
-     * It is useful for tracking changes or reviewing the prescription prediction of a patient.
-     * </p>
-     *
-     * @param request The DTO containing the patient member id for which prescription prediction is requested.
-     * @return A list of {@link PrescriptionPredictionDTO} objects representing the prescription prediction details.
-     */
-    PrescriptionPredictionDTO getPrescriptionPrediction(RequestDTO request);
 }

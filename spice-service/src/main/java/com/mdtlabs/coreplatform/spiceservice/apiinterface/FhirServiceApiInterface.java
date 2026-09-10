@@ -3,7 +3,6 @@ package com.mdtlabs.coreplatform.spiceservice.apiinterface;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,7 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
-
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
@@ -86,6 +84,12 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import feign.FeignException;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentPlanResponseDTO;
 
 /**
  * This API interface used to interact with FHIR mapper
@@ -1952,4 +1956,148 @@ public interface FhirServiceApiInterface {
     Map<String, Boolean> isViralLoadTestRecommended(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
                                        @RequestHeader(Constants.CLIENT) String client,
                                        @RequestBody RequestDTO requestDTO);
+
+    /**
+     * To create screening log
+     *
+     * @param authToken     auth token
+     * @param client        auth client
+     * @param screeningDTO  screening log details
+     * @return created screening log details
+     */
+    @PostMapping("/screening/create")
+    BioDataDTO screeningCreate(@RequestHeader("Authorization") String authToken,
+                               @RequestHeader("client") String client,
+                               @RequestBody ScreeningLogRequestDTO screeningDTO) throws FeignException;
+
+    /**
+     * To Get referral Tickets
+     *
+     * @param authToken  auth token
+     * @param client     auth client
+     * @param requestDTO assessment Details
+     * @return Ticket Details
+     */
+    @PostMapping("/patient/referral-tickets")
+    public List<ReferralTicketDTO> getReferralTickets(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client, @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Get All PNC Medical Review of Child
+     *
+     * @param token      auth Token
+     * @param client     auth Client
+     * @param requestDTO MedicalReviewRequestDTO
+     * @return MedicalReviewHistoryDTO
+     * @throws FeignException
+     */
+    @PostMapping("/medical-review/pnc-history")
+    MedicalReviewHistoryDTO getPncMedicalReviewHistory(@RequestHeader("Authorization") String token,
+                                                       @RequestHeader("client") String client,
+                                                       @RequestBody MedicalReviewRequestDTO requestDTO) throws FeignException;
+
+    /**
+     * Registers patient and member.
+     * 
+     * @param request
+     * @return EnrollmentResponseDTO
+     */
+    @PostMapping("/patient-treatment-plan/details")
+    public TreatmentPlanResponseDTO getPatientTreatmentPlan(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody RequestDTO request);
+
+    /** 
+     * Updates patient treatment plan.
+     * 
+     * @param request
+     * @return EnrollmentResponseDTO
+     */
+    @PostMapping("/patient-treatment-plan/update")
+    public void updateTreatmentPlanData(@RequestHeader("Authorization") String token, @RequestHeader("client") String client, @RequestBody TreatmentPlanDTO treatmentPlanDT);
+
+    /**
+     * <p>
+     * This method is used to create the patient pregnancy details in fhir server
+     * <p/>
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param pregnancyDetailsDTO {@link PregnancyDetailsDTO} pregnancy details is given to save.
+     * @return {@link PregnancyDetailsDTO} Patient pregnancy details
+     * @throws FeignException Throws the error if something went wrong
+     */
+    @PostMapping("/patient/pregnancy/create")
+    PregnancyDetailsDTO createPregnancyDetails(@RequestHeader("Authorization") String authToken,
+                                               @RequestHeader("client") String client,
+                                               @RequestBody PregnancyDetailsDTO pregnancyDetailsDTO);
+
+
+    /**
+     * <p>
+     * Creates a summary for the given NCD medical review.
+     *</p>
+     *
+     * @param authToken The authorization token provided in the request header.
+     * @param client The client identifier provided in the request header.
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     * @throws FeignException in case of errors during communication with the backend service.
+     */
+    @PostMapping("/medical-review/ncd/summary-create")
+    void createSummary(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
+                                               @RequestBody NCDMedicalReviewDTO request) throws FeignException;
+
+	/**
+	 * Gets NCD medical review details.
+	 *
+	 * @param authToken
+	 * @param client
+	 * @param request
+	 * @return
+	 * @throws FeignException
+	 */
+	@PostMapping("/medical-review/ncd/details")
+	public NcdMedicalReviewResponse getNcdMedicalReviewDetails(@RequestHeader("Authorization") String authToken, @RequestHeader("client") String client,
+															@RequestBody MedicalReviewRequestDTO request) throws FeignException;
+
+    /**
+     * Gets Pregnancy details of a patient.
+     *
+     * @param authToken  {@link String} The "Authorization" header is typically used to send a token or credentials to
+     *                  authenticate the user making the request is given.
+     * @param client - client to authenticate.
+     * @param requestData Request data with patientTrackId
+     * @return PregnancyDetailsDTO object.
+     */
+    @PostMapping("/patient/pregnancy/details")
+    PregnancyDetailsDTO getPregnancyDetails(@RequestHeader("Authorization") String authToken,
+                                            @RequestHeader("client") String client,
+                                            @RequestBody RequestDTO requestData);
+
+    /**
+    * <p>
+    * This method is used to get a latest BpLog Assessment.
+    * </p>
+    *
+    * @param token  {@link String} The "Authorization" header is typically used to send a token or credentials to
+    *                  authenticate the user making the request is given.
+    * @param client - client to authenticate.
+    * @param assessmentDTO {@link AssessmentDTO} entity is given
+    * @return {@link BpLogDTO} Latest bp log details
+    */
+    @PostMapping("/assessment/bp-log/latest")
+    BpLogDTO getExistingBpLog(@RequestHeader("Authorization") String token,
+                            @RequestHeader("client") String client, AssessmentDTO assessmentDTO);
+
+    /**
+     * <p>
+     *     Method used to get the birth details of patient.
+     * </p>
+     *
+     * @param requestDTO - Request params to fetch data.
+     * @return           - Returns the neonate details.
+     */
+    @PostMapping("/medical-review/birth-details")
+    NeonateDTO getBirthDetails(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
+                               @RequestHeader(Constants.CLIENT) String client,
+                               @RequestBody RequestDTO requestDTO) throws FeignException;
 }
+

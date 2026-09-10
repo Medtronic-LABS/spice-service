@@ -28,7 +28,6 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.GroupDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationGroupDTO;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Category;
-import com.mdtlabs.coreplatform.adminservice.model.entity.Group;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Medication;
 import com.mdtlabs.coreplatform.adminservice.repository.ClassificationRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.DosageFormRepository;
@@ -205,23 +204,6 @@ public class MedicationServiceImpl implements MedicationService {
         }
 
         return response;
-    }
-
-    @Override
-    public ResponseListDTO<MedicationDTO> getMedicationsByGroup(SearchRequestDTO request) {
-        if (StringUtils.isEmpty(request.getGroupName())) {
-            throw new DataNotAcceptableException(12020);
-        }
-        List<Medication> medications = medicationRepository.findByGroupName(request.getGroupName());
-        List<MedicationDTO> medicationDTOList = convertMedicationToMedicationDTO(medications);
-        Group group = groupRepository.findByNameAndIsActiveTrueAndIsDeletedFalse(request.getGroupName());
-        String uniqueId = getUniqueId(request.getGroupName());
-        for (MedicationDTO medication : medicationDTOList) {
-            medication.setGroupId(group.getId());
-            medication.setGroupName(group.getName());
-            medication.setGroupUniqueId(uniqueId);
-        }
-        return new ResponseListDTO<>(medicationDTOList, Long.valueOf(medicationDTOList.size()));
     }
 
     /**

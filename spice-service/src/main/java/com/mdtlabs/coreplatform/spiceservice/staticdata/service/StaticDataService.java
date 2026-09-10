@@ -8,7 +8,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Culture;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
@@ -81,13 +80,6 @@ public interface StaticDataService {
      * @return list
      */
     List<DiseaseCategoryDTO> getAllDiagnosis();
-
-    /**
-     * Gets NCD releted meta datas like comobidity, complications ..etc.
-     * 
-     * @return MedicalReviewStaticDataDTO
-     */
-    MedicalReviewStaticDataDTO getNCDMedicalReviewStaticData();
 
     /**
      * Gets Non-NCD  meta data like presenting complaints, examinations and others

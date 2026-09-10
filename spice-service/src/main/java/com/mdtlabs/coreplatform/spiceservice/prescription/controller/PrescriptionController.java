@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.prescription.controller;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -10,14 +9,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
-import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionHistoryDTO;
@@ -25,7 +18,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
 import com.mdtlabs.coreplatform.spiceservice.prescription.service.PrescriptionService;
 
 /**
@@ -63,64 +55,6 @@ public class PrescriptionController {
     }
 
     /**
-     * Retrieves a list of prescriptions grouped by regimen line.
-     *
-     * This endpoint accepts a POST request with a {@link RequestDTO} body
-     * containing the criteria for filtering prescriptions. It returns a list
-     * of {@link PrescriptionDTO} objects grouped by their respective regimen lines.
-     *
-     * @param requestDTO The criteria for filtering and grouping prescriptions.
-     * @return A {@link SuccessResponse} containing the list of grouped {@link PrescriptionDTO} objects
-     *         and the HTTP status.
-     */
-    @PostMapping("/regimen-list")
-    public SuccessResponse<List<PrescriptionDTO>> getPrescriptionsGroupedByRegimenLine(@RequestBody RequestDTO requestDTO) {
-        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_LIST, prescriptionRequestService.getPrescriptionsGroupedByRegimenLine(requestDTO), HttpStatus.OK);
-    }
-
-    /**
-     * Creates a new prescription with an optional signature.
-     * <p>
-     * This endpoint accepts a POST request with prescription details and an optional signature file. It processes
-     * the request to create a new prescription entry and returns a map containing the status of the creation operation.
-     * </p>
-     *
-     * @param prescriptionRequest The prescription details as a JSON string.
-     * @param signatureFile       The optional signature file.
-     * @return A {@link SuccessResponse} containing the creation status and the HTTP status.
-     */
-    @PostMapping("/create")
-    public SuccessResponse<Map<String, String>> createPrescriptionRequest(@RequestParam(Constants.PRESCRIPTION_REQUEST) String prescriptionRequest,
-                                                                          @RequestParam(Constants.SIGNATURE) MultipartFile signatureFile) {
-        try {
-            ObjectMapper mapper = new ObjectMapper();
-            PrescriptionRequestDTO prescriptionRequestDto = mapper.readValue(prescriptionRequest, PrescriptionRequestDTO.class);
-            prescriptionRequestDto.setSignatureFile(signatureFile);
-            return new SuccessResponse<>(SuccessCode.PRESCRIPTION_CREATE_STATUS, prescriptionRequestService.createMedicationRequest(prescriptionRequestDto), HttpStatus.OK);
-        } catch (IOException iOException) {
-            Logger.logError(iOException);
-            throw new SpiceValidation(1514, iOException.getMessage());
-        }
-    }
-
-    /**
-     * Removes a prescription by its ID.
-     * <p>
-     * This endpoint accepts a POST request with a {@link PrescriptionRequestDTO} body containing the prescription ID.
-     * It invokes the service layer to remove the specified prescription from the system. A success response is returned
-     * indicating the operation's outcome.
-     * </p>
-     *
-     * @param prescriptionRequestList List of prescription request DTO containing the ID of the prescription to be removed.
-     * @return A {@link SuccessResponse} indicating the status of the removal operation.
-     */
-    @PostMapping("/remove")
-    public SuccessResponse<Object> removePrescription(@RequestBody List<PrescriptionRequestDTO> prescriptionRequestList) {
-        prescriptionRequestService.removePrescription(prescriptionRequestList);
-        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_REMOVE_STATUS, HttpStatus.OK);
-    }
-
-    /**
      * Retrieves prescribed details for a patient.
      * <p>
      * This endpoint accepts a POST request with a {@link RequestDTO} body containing criteria to filter prescriptions.
@@ -135,23 +69,6 @@ public class PrescriptionController {
     public SuccessResponse<PrescriptionHistoryDTO> getPrescribedDetails(@RequestBody RequestDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.PRESCRIPTION_HISTORY_DETAILS, prescriptionRequestService.getPrescribedDetails(requestDTO), HttpStatus.OK);
     }
-
-    /**
-     * Retrieves a list of prescription history for a patient.
-     * <p>
-     * This endpoint accepts a POST request with a {@link RequestDTO} body containing criteria to filter prescription history.
-     * It returns a list of prescriptions that match the criteria, providing a historical view of a patient's prescriptions.
-     * This can aid in tracking medication changes over time.
-     * </p>
-     *
-     * @param requestDTO The criteria for filtering prescription history.
-     * @return A {@link SuccessResponse} containing a list of prescription history records.
-     */
-    @PostMapping("/history-list")
-    public SuccessResponse<PrescriptionDTO> getPrescriptionHistoryList(@RequestBody RequestDTO requestDTO) {
-        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_HISTORY_LIST, prescriptionRequestService.getPrescriptionHistory(requestDTO), HttpStatus.OK);
-    }
-
 
     /**
      * <p>
@@ -208,17 +125,4 @@ public class PrescriptionController {
                 (long) Constants.ZERO, HttpStatus.OK);
     }
 
-    /**
-     * <p>
-     *  Get patient prescription prediction details using given request
-     * </p>
-     *
-     * @param request - prediction request dto
-     * @return PrescriptionPredictionDTO entity
-     */
-    @PostMapping("/prediction")
-    public SuccessResponse<PrescriptionPredictionDTO> getPrescriptionPrediction(@RequestBody RequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.PRESCRIPTION_PREDICTION,
-                prescriptionRequestService.getPrescriptionPrediction(request), HttpStatus.OK);
-    }
 }

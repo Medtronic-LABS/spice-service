@@ -8,7 +8,6 @@ import java.util.Map;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionPredictionDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,12 +17,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
-import org.springframework.mock.web.MockMultipartFile;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
@@ -71,16 +67,6 @@ class PrescriptionControllerTest {
     }
 
     @Test
-    void removePrescription() {
-        //given
-        PrescriptionRequestDTO requestDTO = new PrescriptionRequestDTO();
-
-        //then
-        SuccessResponse<Object> response = prescriptionController.removePrescription(List.of(requestDTO));
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
     void getPrescribedDetails() {
         //given
         RequestDTO requestDTO = new RequestDTO();
@@ -91,35 +77,6 @@ class PrescriptionControllerTest {
         //then
         SuccessResponse<PrescriptionHistoryDTO> response = prescriptionController.getPrescribedDetails(requestDTO);
         Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void getPrescriptionHistoryList() {
-        //given
-        RequestDTO requestDTO = new RequestDTO();
-
-        //when
-        when(prescriptionRequestService.getPrescriptionHistory(requestDTO)).thenReturn(List.of(new PrescriptionDTO()));
-
-        //then
-        SuccessResponse<PrescriptionDTO> response = prescriptionController.getPrescriptionHistoryList(requestDTO);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void testCreatePrescriptionRequest_Success() throws Exception {
-        String prescriptionRequestJson = "{ \"signature\": \"someValue\" }";
-        MockMultipartFile signatureFile = new MockMultipartFile("signature", "signature.pdf", "application/pdf", "signature content".getBytes());
-
-        Map<String, String> responseMap = new HashMap<>();
-        responseMap.put("status", "success");
-
-        when(mapper.readValue(prescriptionRequestJson, PrescriptionRequestDTO.class)).thenReturn(new PrescriptionRequestDTO());
-        prescriptionController.createPrescriptionRequest(prescriptionRequestJson, signatureFile);
-
-        when(prescriptionRequestService.createMedicationRequest(any(PrescriptionRequestDTO.class))).thenReturn(responseMap);
-
-        verify(prescriptionRequestService, times(1)).createMedicationRequest(any(PrescriptionRequestDTO.class));
     }
 
     @Test
@@ -175,19 +132,6 @@ class PrescriptionControllerTest {
         when(prescriptionRequestService.getRefillPrescriptionHistory(requestDTO)).thenReturn(Collections.emptyList());
 
         SuccessResponse<PrescriptionDTO> response = prescriptionController.getReFillPrescriptionHistory(requestDTO);
-        Assertions.assertNotNull(response);
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
-
-
-    @Test
-    void testGetPrescriptionPrediction_Success() {
-        RequestDTO requestDTO = new RequestDTO();
-        PrescriptionPredictionDTO predictionDTO = new PrescriptionPredictionDTO();
-
-        when(prescriptionRequestService.getPrescriptionPrediction(requestDTO)).thenReturn(predictionDTO);
-        SuccessResponse<PrescriptionPredictionDTO> response = prescriptionController.getPrescriptionPrediction(requestDTO);
-
         Assertions.assertNotNull(response);
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }

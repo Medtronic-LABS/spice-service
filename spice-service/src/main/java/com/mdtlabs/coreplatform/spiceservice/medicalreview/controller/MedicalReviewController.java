@@ -3,10 +3,8 @@ package com.mdtlabs.coreplatform.spiceservice.medicalreview.controller;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
-
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
-
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContraceptiveDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
@@ -42,6 +40,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
 
 /**
  * <p>
@@ -653,5 +653,57 @@ public class MedicalReviewController {
                 medicalReviewService.createEmtctVisitStatus(observationDTO), HttpStatus.OK);
     }
 
+    /**
+     * Get PNC History of Medical Review
+     *
+     * @param medicalReviewRequestDTO patient id and Details
+     * @return MedicalReview Details
+     */
+    @PostMapping("/pnc-history")
+    public SuccessResponse<MedicalReviewHistoryDTO> getPncMedicalReviewHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
+                medicalReviewService.getPncHistory(medicalReviewRequestDTO),
+                HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Endpoint for creating a summary for the given NCD medical review.
+     *</p>
+     *
+     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
+     * @return A SuccessResponse indicating the result of the summary creation operation.
+     */
+    @PostMapping("/ncd/summary-create")
+    public SuccessResponse<Boolean> createSummary(@RequestBody NCDMedicalReviewDTO request) {
+        medicalReviewService.createSummary(request);
+        return new SuccessResponse<>(SuccessCode.CREATE_SUMMARY, HttpStatus.CREATED);
+    }
+
+    /**
+     * Used to create or update the patient status
+     * <p/>
+     *
+     * @param
+     * patientStatus The {@link PatientStatusDTO} - Contains the patient status details.
+     */
+    @PostMapping("/ncd/details")
+    public SuccessResponse<NcdMedicalReviewResponse> getNcdMedicalReviewDetails(@RequestBody MedicalReviewRequestDTO request) {
+        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, medicalReviewService.ncdMedicalReviewSummary(request), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     *     Method used to get the birth details of patient.
+     * </p>
+     *
+     * @param requestDTO - Request params to fetch data.
+     * @return           - Returns the neonate details.
+     */
+    @PostMapping("/birth-details")
+    public SuccessResponse<NeonateDTO> getBirthDetails(@RequestBody RequestDTO requestDTO) {
+        return new SuccessResponse<>(SuccessCode.FETCH_BIRTH_DETAILS,
+                medicalReviewService.getBirthDetails(requestDTO), HttpStatus.OK);
+    }
 }
 

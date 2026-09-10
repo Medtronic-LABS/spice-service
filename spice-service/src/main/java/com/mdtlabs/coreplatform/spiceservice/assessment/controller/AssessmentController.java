@@ -52,6 +52,20 @@ public class AssessmentController {
 
     /**
      * <p>
+     * This method is used to add a new BpLog Assessment.
+     * </p>
+     *
+     * @param assessmentDTO {@link AssessmentDTO} entity is given
+     * @return {@link SuccessResponse<String>} Success Message is returned
+     */
+    @PostMapping("/bp-log-create")
+    public SuccessResponse<String> createBpLog(@RequestBody AssessmentDTO assessmentDTO) {
+        assessmentService.createBpAssessment(assessmentDTO);
+        return new SuccessResponse<>(SuccessCode.ASSESSMENT_BP_LOG_SAVE, HttpStatus.CREATED);
+    }
+
+    /**
+     * <p>
      * This method is used to add a new Glucose Log Assessment.
      * </p>
      *

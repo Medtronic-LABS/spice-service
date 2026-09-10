@@ -8,7 +8,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -36,13 +35,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.ResponseEntity;
-
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import org.springframework.test.util.ReflectionTestUtils;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -50,7 +47,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
-
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
@@ -449,6 +445,7 @@ class PatientServiceTest {
         Assertions.assertTrue(response.containsKey(indicator));
         Assertions.assertEquals(expectedResult, response.get(indicator));
     }
+
     @Test
     void testSearchPatients() {
         TestDataProvider.init();
@@ -2037,4 +2034,49 @@ class PatientServiceTest {
         TestDataProvider.cleanUp();
     }
 
+    @Test
+    void getReferralTickets() {
+        //given
+        TestDataProvider.init();
+        RequestDTO patientRequestDTO = new RequestDTO();
+        TestDataProvider.getStaticMock();
+
+        //then
+        List<ReferralTicketDTO> response = patientService.getReferralTickets(patientRequestDTO);
+        Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void testCreatePregnancyDetails() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        PregnancyDetailsDTO pregnancyDetailsDTO = new PregnancyDetailsDTO();
+        pregnancyDetailsDTO.setMemberReference("123");
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.createPregnancyDetails(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), pregnancyDetailsDTO)).thenReturn(pregnancyDetailsDTO);
+        PregnancyDetailsDTO pregnancyDetails = patientService.createPregnancyDetails(pregnancyDetailsDTO);
+        Assertions.assertEquals(pregnancyDetailsDTO.getMemberReference(), pregnancyDetails.getMemberReference());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void testGetPregnancyDetails() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("123");
+        requestDTO.setMemberReference("123");
+        requestDTO.setId("123");
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getPregnancyDetails(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO)).thenReturn(new PregnancyDetailsDTO());
+        PregnancyDetailsDTO pregnancyDetails = patientService.getPregnancyDetails(requestDTO);
+        Assertions.assertNotNull(pregnancyDetails);
+        TestDataProvider.cleanUp();
+    }
 }
+

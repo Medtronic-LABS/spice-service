@@ -74,7 +74,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
@@ -610,29 +609,6 @@ class HealthFacilityServiceTest {
     }
 
     @Test
-    @DisplayName("Should return all health facilities by district id when exist")
-    void shouldReturnAllHealthFacilitiesByDistrictIdWhenExist() {
-        SearchRequestDTO requestDTO = new SearchRequestDTO();
-        requestDTO.setDistrictId(1L);
-        List<HealthFacility> mockFacilities = List.of(new HealthFacility());
-
-        when(healthFacilityRepository.findAllByDistrictIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getDistrictId())).thenReturn(mockFacilities);
-
-        List<HealthFacilityDTO> response = healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO);
-
-        assertEquals(1, response.size());
-    }
-
-    @Test
-    @DisplayName("Should throw DataNotFoundException when district id is null")
-    void shouldThrowDataNotFoundExceptionWhenDistrictIdIsNull() {
-        SearchRequestDTO requestDTO = new SearchRequestDTO();
-        requestDTO.setDistrictId(null);
-
-        assertThrows(DataNotFoundException.class, () -> healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDTO));
-    }
-
-    @Test
     void validateHealthFacility() {
         TestDataProvider.init();
         try {
@@ -1061,36 +1037,6 @@ class HealthFacilityServiceTest {
         List<HealthFacilityDTO> result = healthFacilityService.getDistrictHealthFacilitiesByTenantId(tenantId);
         assertEquals(expectedDTOs, result);
         verify(healthFacilityRepository).findDistrictFacilitiesByTenantId(tenantId);
-    }
-
-    @Test
-    void testGetHealthFacilityByCountry() {
-        CommonRequestDTO requestDTO = new CommonRequestDTO();
-        requestDTO.setSearchTerm("test");
-        requestDTO.setTenantId(1L);
-        requestDTO.setCountryId(1L);
-
-        List<HealthFacility> expectedFacilities = List.of(TestDataProvider.getHealthFacility());
-
-        // Test with non-null result
-        when(healthFacilityRepository.getHealthFacilityByCountryAndTenant(
-            requestDTO.getSearchTerm(), 
-            requestDTO.getTenantId(),
-            requestDTO.getCountryId()
-        )).thenReturn(expectedFacilities);
-
-        List<HealthFacility> result = healthFacilityService.getHealthFacilityByCountry(requestDTO);
-        assertEquals(expectedFacilities, result);
-
-        // Test with null result
-        when(healthFacilityRepository.getHealthFacilityByCountryAndTenant(
-            requestDTO.getSearchTerm(), 
-            requestDTO.getTenantId(),
-            requestDTO.getCountryId()
-        )).thenReturn(null);
-
-        result = healthFacilityService.getHealthFacilityByCountry(requestDTO);
-        assertEquals(new ArrayList<>(), result);
     }
 
     @Test

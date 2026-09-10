@@ -69,30 +69,4 @@ public interface InvestigationService {
      */
     LabTestCustomizationDTO getLabTestCustomization(SearchRequestDTO requestDTO);
 
-    /**
-     * <p>
-     *     This method used to create the lab test result.
-     * <p/>
-     *
-     * @param labTestRequestDTO - Result create DTO with the lab test information.
-     */
-    void updateInvestigationResult(LabTestRequestDTO labTestRequestDTO);
-
-    /**
-     * <p>
-     *     Review the lab test result entered by the lab technician.
-     * <p/>
-     *
-     * @param request - Review comments and lab test id.
-     */
-    void reviewInvestigation(RequestDTO request);
-
-    /**
-     * <p>
-     * Get patient lab test intensification details.
-     * </p>
-     * @param request - Contains patient tracker id
-     * @return - Returns patient's lab test history details.
-     */
-    Map<String, List<LabTestDTO>> getIntensificationDetails(RequestDTO request);
 }

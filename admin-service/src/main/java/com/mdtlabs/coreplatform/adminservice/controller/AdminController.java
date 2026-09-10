@@ -41,7 +41,6 @@ import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.UserTenantValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.DistrictRequestDTO;
@@ -352,26 +351,6 @@ public class AdminController {
     public ResponseEntity<ResponseListDTO<HealthFacilityDTO>> getHealthFacilityListForCfr(@RequestBody SearchRequestDTO requestDto) {
         ResponseListDTO<HealthFacilityDTO> response = healthFacilityService.getHealthFacilities(requestDto);
         return new ResponseEntity<>(response, HttpStatus.OK);
-    }
-
-    /**
-     * Fetches all health facilities within a specific district.
-     * <p>
-     * This method handles a POST request to retrieve all health facilities located within a specified district. The district ID is provided
-     * within the {@link SearchRequestDTO}. The method returns a list of {@link HealthFacilityDTO} objects representing each health facility
-     * within the district. The total number of facilities is also included in the response.
-     * </p>
-     *
-     * @param requestDto The search criteria containing the district ID.
-     * @return A {@link SuccessResponse<HealthFacilityDTO>} containing the list of health facilities within the specified district and the total count.
-     */
-    @PostMapping("/healthfacilities-by-district-id")
-    public SuccessResponse<HealthFacilityDTO> getAllHealthFacilities(@RequestBody SearchRequestDTO requestDto) {
-        List<HealthFacilityDTO> healthFacilityDTOS = healthFacilityService.getAllHealthFacilitiesByDistrictId(requestDto);
-        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITIES_BY_DISTRICT_ID,
-                healthFacilityDTOS,
-                Long.valueOf(healthFacilityDTOS.size()),
-                HttpStatus.OK);
     }
 
     /**
@@ -1063,20 +1042,4 @@ public class AdminController {
         return healthFacilityService.getAllHealthFacilityIds();
     }
 
-    /**
-     * <p>
-     * Handles the HTTP POST request to retrieve a list of sites based on the specified country.
-     * </p>
-     *
-     * @param requestDto the request data transfer object containing the country criteria.
-     * @return a SuccessResponse containing the list of sites, a success code, the total count of sites, and the HTTP status.
-     */
-    @PostMapping("/country/healthfacility-list")
-    public SuccessResponse<HealthFacility> getSiteByCountry(@RequestBody CommonRequestDTO requestDto) {
-        List<HealthFacility> response = healthFacilityService.getHealthFacilityByCountry(requestDto);
-        ResponseListDTO<HealthFacility> responseListDto = new ResponseListDTO<>(response, (long) response.size());
-        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, responseListDto.getData(), responseListDto.getTotalCount(),
-                HttpStatus.OK);
-    }
-    
 }

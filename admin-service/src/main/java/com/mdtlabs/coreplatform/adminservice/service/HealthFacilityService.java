@@ -242,19 +242,6 @@ public interface HealthFacilityService {
     List<HealthFacilityDTO> getAllHealthFacilities();
 
     /**
-     * Fetches all health facilities by district ID from the database that are not deleted and are active.
-     * <p>
-     * This method retrieves all health facilities within a specified district that are currently active and have not been marked as deleted
-     * in the database. It uses the {@link SearchRequestDTO} to filter health facilities by district ID. The result is a list of {@link HealthFacilityDTO},
-     * providing a comprehensive overview of all available health facilities within the district.
-     * </p>
-     *
-     * @param requestDTO The {@link SearchRequestDTO} containing the district ID for filtering the health facilities.
-     * @return A list of {@link HealthFacilityDTO} representing all active and non-deleted health facilities within the specified district.
-     */
-    List<HealthFacilityDTO> getAllHealthFacilitiesByDistrictId(SearchRequestDTO requestDTO);
-    
-    /**
      * Deletes a health facility based on the criteria specified in the {@link SearchRequestDTO}.
      * <p>
      * This method removes a health facility from the system based on the criteria specified in the {@link SearchRequestDTO}.
@@ -395,16 +382,6 @@ public interface HealthFacilityService {
      * @return list of HealthFacilityDTO
      */
     List<HealthFacilityDTO> getDistrictHealthFacilitiesByTenantId(Long tenantId);
-
-    /**
-     * <p>
-     * Handles the HTTP POST request to retrieve a list of sites based on the specified country.
-     * </p>
-     *
-     * @param requestDto the request data transfer object containing the country criteria.
-     * @return a SuccessResponse containing the list of sites, a success code, the total count of sites, and the HTTP status.
-     */
-    List<HealthFacility> getHealthFacilityByCountry(CommonRequestDTO requestDto);
 
     /**
      * Retrieves a list of all health facility IDs.

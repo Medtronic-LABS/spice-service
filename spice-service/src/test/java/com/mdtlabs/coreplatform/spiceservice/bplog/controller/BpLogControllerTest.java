@@ -1,8 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.bplog.controller;
 
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
-import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,14 +19,6 @@ class BpLogControllerTest {
 
     @InjectMocks
     private BpLogController bpLogController;
-
-    @Test
-    void testAddBpLog() {
-        BpLogDTO bpLogDTO = new BpLogDTO();
-        bpLogDTO.setType(TestConstants.STRING_ONE);
-        bpLogController.addBpLog(bpLogDTO);
-        verify(bpLogService, atLeastOnce()).addBpLog(bpLogDTO);
-    }
 
     @Test
     void testGetBpLogsByPatientTrackId() {

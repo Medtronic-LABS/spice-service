@@ -63,7 +63,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
@@ -1459,20 +1458,6 @@ class StaticDataServiceTest {
 
         when(valueOperations.get(Constants.META)).thenReturn(valuesMap);
         response = staticDataService.getMetadata(metaNames);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void testGetNCDMedicalReviewStaticData() {
-        TestDataProvider.getStaticMock();
-        Map<String, List<MetaDataDTO>> valuesMap = TestDataProvider.getSaticDataCache();
-
-        ValueOperations valueOperations = mock(ValueOperations.class);
-
-        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
-        when(valueOperations.get(Constants.META)).thenReturn(valuesMap);
-
-        MedicalReviewStaticDataDTO response = staticDataService.getNCDMedicalReviewStaticData();
         Assertions.assertNotNull(response);
     }
 

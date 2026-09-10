@@ -105,42 +105,4 @@ public class InvestigationController {
                 investigationService.getHistoryInvestigatedDetails(requestDTO), HttpStatus.OK);
     }
 
-    /**
-     * <p>
-     *     This method used to create the lab test result.
-     * <p/>
-     *
-     * @param labTestRequestDTO - Result create DTO with the lab test information.
-     */
-    @PostMapping("/result/create")
-    public SuccessResponse<String> createOrUpdateInvestigationResult(@RequestBody LabTestRequestDTO labTestRequestDTO) {
-        investigationService.updateInvestigationResult(labTestRequestDTO);
-        return new SuccessResponse<>(SuccessCode.INVESTIGATION_CREATE_STATUS, null, HttpStatus.CREATED);
-    }
-
-    /**
-     * <p>
-     *     Review the lab test result entered by the lab technician.
-     * <p/>
-     *
-     * @param requestDTO - Review comments and lab test id.
-     */
-    @PostMapping("/review")
-    public SuccessResponse<String> reviewInvestigation(@RequestBody RequestDTO requestDTO) {
-        investigationService.reviewInvestigation(requestDTO);
-        return new SuccessResponse<>(SuccessCode.INVESTIGATION_CREATE_STATUS, null, HttpStatus.CREATED);
-    }
-
-    /**
-     * <p>
-     * Get patient lab test intensification details.
-     * </p>
-     * @param requestData - Contains patient tracker id
-     * @return - Returns patient's lab test history details.
-     */
-    @PostMapping("/prediction")
-    public SuccessResponse<Map<String, List<LabTestDTO>>> getIntensificationDetails(@RequestBody RequestDTO requestData) {
-        return new SuccessResponse<>(SuccessCode.INVESTIGATION_LIST,
-                investigationService.getIntensificationDetails(requestData), HttpStatus.OK);
-    }
 }

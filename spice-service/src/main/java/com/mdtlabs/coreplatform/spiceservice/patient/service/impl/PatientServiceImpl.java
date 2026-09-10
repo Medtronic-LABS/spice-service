@@ -13,11 +13,9 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.NON_COMMUNITY_ROLES;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
-
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
@@ -82,14 +80,13 @@ import com.mdtlabs.coreplatform.spiceservice.patient.repository.WgsDataRepositor
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
 import com.mdtlabs.coreplatform.spiceservice.rxbuddy.service.impl.RxBuddyServiceImpl;
-
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 
 /**
  * <p>
@@ -1134,7 +1131,6 @@ public class PatientServiceImpl implements PatientService {
         return fhirServiceApiInterface.getPatientDiagnosisDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
     }
 
-
     /**
      * {@inheritDoc}
      */
@@ -1996,4 +1992,42 @@ public class PatientServiceImpl implements PatientService {
         }
 
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<ReferralTicketDTO> getReferralTickets(RequestDTO requestDTO) {
+        return fhirServiceApiInterface.getReferralTickets(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public PregnancyDetailsDTO createPregnancyDetails(PregnancyDetailsDTO pregnancyDetailsDTO) {
+        Logger.logInfo(("To create pregnancy details for patient related person fhir id - ")
+                .concat(pregnancyDetailsDTO.getMemberReference()));
+        if (Objects.isNull(pregnancyDetailsDTO.getMemberReference())) {
+            throw new BadRequestException(3000);
+        }
+        pregnancyDetailsDTO.setType(Constants.PREGNANCY);
+        pregnancyDetailsDTO = fhirServiceApiInterface.createPregnancyDetails(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), pregnancyDetailsDTO);
+        return pregnancyDetailsDTO;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData) {
+        Logger.logInfo("To create pregnancy details for patient related person fhir id - "
+                .concat(requestData.getId()));
+        if (Objects.isNull(requestData.getId())) {
+            throw new BadRequestException(3000);
+        }
+        return fhirServiceApiInterface.getPregnancyDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                requestData);
+    }
 }
+

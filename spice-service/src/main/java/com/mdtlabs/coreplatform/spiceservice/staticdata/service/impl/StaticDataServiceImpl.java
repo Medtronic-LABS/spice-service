@@ -56,7 +56,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FrequencyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NearestHealthFacilityDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewStaticDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MetaFormDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
@@ -1949,25 +1948,6 @@ public class StaticDataServiceImpl implements StaticDataService {
         if (customization.getType().equalsIgnoreCase(Constants.ASSESSMENT)) {
             assessment.setForms(customization);
         }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public MedicalReviewStaticDataDTO getNCDMedicalReviewStaticData() {
-        Map<String, List<MetaDataDTO>> dataMap = setMetaDateCache();
-        MedicalReviewStaticDataDTO response = new MedicalReviewStaticDataDTO();
-        response.setComorbidity(dataMap.get(Constants.META_COMORBIDITIES));
-        response.setComplaints(dataMap.get(Constants.META_COMPLAINTS));
-        response.setCurrentMedication(dataMap.get(Constants.META_CURRENT_MEDICATION));
-        response.setComplications(dataMap.get(Constants.META_COMPLICATIONS));
-        response.setPhysicalExamination(dataMap.get(Constants.META_PHYSICAL_EXAMINATION));
-        List<MetaDataDTO> lifestyles = dataMap.get(Constants.META_LIFESTYLE);
-        response.setLifestyle(lifestyles);
-        response.setFrequencies(dataMap.get(Constants.META_FREQUENCY));
-        response.setFrequencyTypes(dataMap.get(Constants.META_FREQUENCY_TYPE));
-        response.setNutritionLifestyles(dataMap.get(Constants.META_NUTRITION_LIFESTYLE));
-        return response;
     }
 
     /**

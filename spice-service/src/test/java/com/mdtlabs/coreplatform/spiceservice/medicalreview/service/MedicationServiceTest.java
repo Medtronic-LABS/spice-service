@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service;
 
 import java.util.*;
-
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
@@ -17,7 +16,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -25,7 +23,6 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
@@ -580,4 +577,42 @@ class MedicationServiceTest {
         Assertions.assertNotNull(response);
     }
 
+    @Test
+    void getPncHistory() {
+        //given
+        MedicalReviewRequestDTO requestDTO = TestDataProvider.getMedicalReviewRequestDTO();
+        MedicalReviewHistoryDTO medicalReviewHistoryDTO = TestDataProvider.getMedicalReviewHistoryDTO();
+
+        //when
+        when(fhirServiceApiInterface.getPncMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(medicalReviewHistoryDTO);
+        //then
+        MedicalReviewHistoryDTO response = medicalReviewService.getPncHistory(requestDTO);
+        Assertions.assertNotNull(response);
+
+    }
+
+    @Test
+    void createSummary() {
+        NCDMedicalReviewDTO request = new NCDMedicalReviewDTO();
+        request.setNextMedicalReviewDate(new Date());
+        request.setPatientReference(TestConstants.STRING_ONE);
+        request.setProvenance(TestDataProvider.getProvenance());
+
+        //when
+        doNothing().when(fhirServiceApiInterface).createSummary(TestConstants.BEARER_TEST, TestConstants.CLIENT, request);
+        medicalReviewService.createSummary(request);
+        Mockito.verify(fhirServiceApiInterface).createSummary(TestConstants.BEARER_TEST, TestConstants.CLIENT, request);
+    }
+
+    @Test
+    void ncdMedicalReviewSummary() {
+        MedicalReviewRequestDTO request = TestDataProvider.getMedicalReviewRequestDTO();
+        NcdMedicalReviewResponse response = new NcdMedicalReviewResponse();
+
+        //when
+        when(fhirServiceApiInterface.getNcdMedicalReviewDetails(TestConstants.BEARER_TEST, TestConstants.CLIENT, request)).thenReturn(response);
+        NcdMedicalReviewResponse result = medicalReviewService.ncdMedicalReviewSummary(request);
+        Assertions.assertNotNull(result);
+    }
 }
+

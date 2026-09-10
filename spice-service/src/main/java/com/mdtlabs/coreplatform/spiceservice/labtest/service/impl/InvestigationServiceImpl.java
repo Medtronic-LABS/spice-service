@@ -86,30 +86,4 @@ public class InvestigationServiceImpl implements InvestigationService {
                 CommonUtil.getClient(), requestDTO);
     }
 
-    /**
-     *
-     * {@inheritDoc}
-     */
-    public void updateInvestigationResult(LabTestRequestDTO labTestRequestDTO) {
-        fhirServiceApiInterface.updateInvestigationResult(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), labTestRequestDTO);
-    }
-
-    /**
-     *
-     * {@inheritDoc}
-     */
-    public void reviewInvestigation(RequestDTO request) {
-        fhirServiceApiInterface.reviewInvestigation(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), request);
-    }
-
-    /**
-     *
-     * {@inheritDoc}
-     */
-    public Map<String, List<LabTestDTO>> getIntensificationDetails(RequestDTO request) {
-        return fhirServiceApiInterface.getIntensificationDetails(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), request);
-    }
 }
