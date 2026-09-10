@@ -240,20 +240,6 @@ class MedicationServiceTest {
 
     }
 
-    @Test
-    void getPncHistory() {
-        //given
-        MedicalReviewRequestDTO requestDTO = TestDataProvider.getMedicalReviewRequestDTO();
-        MedicalReviewHistoryDTO medicalReviewHistoryDTO = TestDataProvider.getMedicalReviewHistoryDTO();
-
-        //when
-        when(fhirServiceApiInterface.getPncMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(medicalReviewHistoryDTO);
-        //then
-        MedicalReviewHistoryDTO response = medicalReviewService.getPncHistory(requestDTO);
-        Assertions.assertNotNull(response);
-
-    }
-
     @BeforeEach
     void init() {
         TestDataProvider.init();
@@ -554,30 +540,6 @@ class MedicationServiceTest {
         when(fhirServiceApiInterface.createNcdMedicalReview(CommonUtil.getAuthToken(), CommonUtil.getClient(), request)).thenReturn(Map.of());
         Map<String, String> response = medicalReviewService.createNcdMedicalReview(request);
         Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void createSummary() {
-        NCDMedicalReviewDTO request = new NCDMedicalReviewDTO();
-        request.setNextMedicalReviewDate(new Date());
-        request.setPatientReference(TestConstants.STRING_ONE);
-        request.setProvenance(TestDataProvider.getProvenance());
-
-        //when
-        doNothing().when(fhirServiceApiInterface).createSummary(TestConstants.BEARER_TEST, TestConstants.CLIENT, request);
-        medicalReviewService.createSummary(request);
-        Mockito.verify(fhirServiceApiInterface).createSummary(TestConstants.BEARER_TEST, TestConstants.CLIENT, request);
-    }
-
-    @Test
-    void ncdMedicalReviewSummary() {
-        MedicalReviewRequestDTO request = TestDataProvider.getMedicalReviewRequestDTO();
-        NcdMedicalReviewResponse response = new NcdMedicalReviewResponse();
-
-        //when
-        when(fhirServiceApiInterface.getNcdMedicalReviewDetails(TestConstants.BEARER_TEST, TestConstants.CLIENT, request)).thenReturn(response);
-        NcdMedicalReviewResponse result = medicalReviewService.ncdMedicalReviewSummary(request);
-        Assertions.assertNotNull(result);
     }
 
     @Test

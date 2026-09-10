@@ -61,7 +61,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
@@ -1072,14 +1071,6 @@ public class PatientServiceImpl implements PatientService {
      * {@inheritDoc}
      */
     @Override
-    public List<ReferralTicketDTO> getReferralTickets(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getReferralTickets(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public ReferralDetailsDTO createReferralTicket(ReferralDetailsDTO referralTicketDTO) {
         PatientDTO patientDTO = getPatientById(new RequestDTO(referralTicketDTO.getPatientReference()));
         referralTicketDTO.setPreviousTbStatus(patientDTO.getTbConfirmationStatus());
@@ -1678,35 +1669,6 @@ public class PatientServiceImpl implements PatientService {
         String cultureValue = cultureByName.get(name);
         unselectedDiagnosis.setCultureValue(Objects.nonNull(cultureValue) ? cultureValue : name);
         return unselectedDiagnosis;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public PregnancyDetailsDTO createPregnancyDetails(PregnancyDetailsDTO pregnancyDetailsDTO) {
-        Logger.logInfo(("To create pregnancy details for patient related person fhir id - ")
-                .concat(pregnancyDetailsDTO.getMemberReference()));
-        if (Objects.isNull(pregnancyDetailsDTO.getMemberReference())) {
-            throw new BadRequestException(3000);
-        }
-        pregnancyDetailsDTO.setType(Constants.PREGNANCY);
-        pregnancyDetailsDTO = fhirServiceApiInterface.createPregnancyDetails(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), pregnancyDetailsDTO);
-        return pregnancyDetailsDTO;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData) {
-        Logger.logInfo("To create pregnancy details for patient related person fhir id - "
-                .concat(requestData.getId()));
-        if (Objects.isNull(requestData.getId())) {
-            throw new BadRequestException(3000);
-        }
-        return fhirServiceApiInterface.getPregnancyDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                requestData);
     }
 
     /**

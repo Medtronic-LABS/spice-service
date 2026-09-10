@@ -14,7 +14,6 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.OfflineApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.MetaUtils;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EncounterDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
@@ -256,71 +255,6 @@ class AssessmentServiceImplTest {
         TestDataProvider.cleanUp();
     }
 
-
-    @Test
-    void testCreateBpAssessment() {
-        //given
-        TestDataProvider.init();
-        TestDataProvider.getStaticMock();
-        MockedStatic<com.mdtlabs.coreplatform.spiceservice.common.CommonUtil> commonUtilMockedStatic = mockStatic(com.mdtlabs.coreplatform.spiceservice.common.CommonUtil.class);
-        CommonLists commonListInstance = mock(CommonLists.class);
-        commonUtilMockedStatic.when(com.mdtlabs.coreplatform.spiceservice.common.CommonUtil::getCommonListsInstance).thenReturn(commonListInstance);
-
-        EncounterDetailsDTO encounter = new EncounterDetailsDTO();
-        encounter.setId(String.valueOf(1L));
-
-        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentDTO();
-
-        assessmentDTO.setEncounter(encounter);
-        assessmentDTO.setAssessmentTakenOn(new Date());
-
-        ScreeningLog screeningLog = new ScreeningLog();
-        screeningLog.setPatientStatus(com.mdtlabs.coreplatform.spiceservice.common.Constants.ENROLLED);
-        screeningLog.setRiskLevel(com.mdtlabs.coreplatform.spiceservice.common.Constants.HIGH);
-        screeningLog.setInitialReview(Boolean.TRUE);
-        screeningLog.setRedRisk(Boolean.TRUE);
-        screeningLog.setIsPregnant(Boolean.TRUE);
-
-        Culture culture = new Culture();
-        culture.setId(1L);
-
-        List<MetaDataDTO> messageMetaData = new ArrayList<>();
-        MetaDataDTO metaData = new MetaDataDTO();
-        metaData.setId(1l);
-        metaData.setCategory("Moderate");
-
-        MetaDataDTO metaData2 = new MetaDataDTO();
-        metaData2.setId(2l);
-        metaData2.setCategory("Red");
-
-        messageMetaData.add(metaData);
-        messageMetaData.add(metaData2);
-
-        BpLogDTO existingBpLog = new BpLogDTO();
-        existingBpLog.setBpTakenOn(new Date());
-
-        //when
-        when(fhirServiceApiInterface.getScreeningLog(any(), any(), any(ScreeningLogRequestDTO.class))).thenReturn(screeningLog);
-        when(fhirServiceApiInterface.getExistingBpLog(any(), any(), any())).thenReturn(existingBpLog);
-        when(staticDataService.findCulture(com.mdtlabs.coreplatform.spiceservice.common.Constants.DEFAULT_CULTURE_VALUE)).thenReturn(culture);
-        when(staticDataService.getMessageMetaData()).thenReturn(messageMetaData);
-        when(riskAlgorithm.getRiskLevelInAssessmentDbm(any(RiskAlgorithmDTO.class))).thenReturn("Moderate");
-        when(fhirServiceApiInterface.assessmentCreate(any(), any(), any())).thenReturn(assessmentDTO);
-
-        assessmentService.createBpAssessment(assessmentDTO);
-        verify(fhirServiceApiInterface).getScreeningLog(any(), any(), any(ScreeningLogRequestDTO.class));
-        verify(fhirServiceApiInterface).getExistingBpLog(any(), any(), any());
-        verify(fhirServiceApiInterface).assessmentCreate(any(), any(), any());
-
-        when(fhirServiceApiInterface.getExistingBpLog(any(), any(), any())).thenReturn(null);
-        when(riskAlgorithm.getRiskLevelInAssessmentDbm(any(RiskAlgorithmDTO.class))).thenReturn("High");
-        when(fhirServiceApiInterface.assessmentCreate(any(), any(), any())).thenReturn(assessmentDTO);
-        assessmentService.createBpAssessment(assessmentDTO);
-        verify(fhirServiceApiInterface, times(2)).assessmentCreate(any(), any(), any());
-
-        TestDataProvider.cleanUp();
-        commonUtilMockedStatic.close();
-    }
 
     @Test
     void testCreateGlucoseLog() {

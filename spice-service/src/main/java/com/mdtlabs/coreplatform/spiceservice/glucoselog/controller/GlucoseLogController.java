@@ -1,7 +1,5 @@
 package com.mdtlabs.coreplatform.spiceservice.glucoselog.controller;
 
-import java.util.Objects;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -11,8 +9,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;
-import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientGlucoseLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.glucoselog.service.GlucoseLogService;
@@ -35,22 +31,6 @@ public class GlucoseLogController {
     @Autowired
     public GlucoseLogController(GlucoseLogService glucoseLogService) {
         this.glucoseLogService = glucoseLogService;
-    }
-
-    /**
-     * This method is used to add a new Glucose log.
-     *
-     * @param glucoseLogDto  - entity
-     * @return GlucoseLogDTO - entity.
-     */
-    @PostMapping("/create")
-    @TenantValidation
-    public SuccessResponse<GlucoseLogDTO> addGlucoseLog (@RequestBody GlucoseLogDTO glucoseLogDto) {
-        if (Objects.isNull(glucoseLogDto.getType())) {
-            glucoseLogDto.setType(Constants.MEDICAL_REVIEW);
-        }
-        return new SuccessResponse<>(SuccessCode.GLUCOSE_LOG_SAVE, glucoseLogService.addGlucoseLog(glucoseLogDto),
-                HttpStatus.CREATED);
     }
 
     /**

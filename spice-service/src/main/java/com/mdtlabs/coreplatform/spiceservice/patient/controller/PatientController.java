@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;
-import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
@@ -30,7 +29,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MemberDetailsResponseDTO
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
@@ -236,23 +234,6 @@ public class PatientController {
     }
 
     /**
-     * Retrieves referral tickets for a patient by their ID.
-     * <p>
-     * This endpoint accepts a {@link RequestDTO} containing the patient ID and returns a list of referral
-     * tickets associated with the patient.
-     * </p>
-     *
-     * @param requestDTO The {@link RequestDTO} containing the patient ID.
-     * @return A {@link SuccessResponse} containing a list of referral tickets.
-     */
-    @PostMapping("/referral-tickets")
-    public SuccessResponse<ReferralTicketDTO> getReferralTicket(@RequestBody RequestDTO requestDTO) {
-        List<ReferralTicketDTO> referralTicketDTOS = patientService.getReferralTickets(requestDTO);
-        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_TICKETS, !referralTicketDTOS.isEmpty() ?
-                referralTicketDTOS.getFirst() : null, HttpStatus.OK);
-    }
-
-    /**
      * Creates a new referral ticket for a patient by their ID.
      * <p>
      * This endpoint accepts a {@link ReferralDetailsDTO} containing the patient ID and referral details,
@@ -377,33 +358,6 @@ public class PatientController {
     public SuccessResponse<PregnancyDetailsDTO> getLatestPregnancyDetails(@RequestBody RequestDTO request) {
         return new SuccessResponse<>(SuccessCode.GET_PATIENT_PREGNANCY,
                 patientService.getLatestPregnancyDetails(request), HttpStatus.OK);
-    }
-
-    /**
-     * Create pregnancy details to the patient.
-     *
-     * @param pregnancyDetailsDTO {@link PregnancyDetailsDTO} containing pregnancy details.
-     * @return PatientPregnancyDetails Entity.
-     */
-    @PostMapping("/pregnancy/create")
-    public SuccessResponse<PregnancyDetailsDTO> createPregnancyDetails(
-            @RequestBody PregnancyDetailsDTO pregnancyDetailsDTO) {
-        Logger.logInfo("In Patient controller, creating a patient's pregnancy details");
-        return new SuccessResponse<>(SuccessCode.PATIENT_PREGNANCY_SAVE,
-                patientService.createPregnancyDetails(pregnancyDetailsDTO), HttpStatus.CREATED);
-    }
-
-    /**
-     * Gets Pregnancy details of a patient.
-     *
-     * @param requestData Request data with patientTrackId
-     * @return PregnancyDetailsDTO object.
-     */
-    @PostMapping("/pregnancy/details")
-    public SuccessResponse<PregnancyDetailsDTO> getPregnancyDetails(@RequestBody RequestDTO requestData) {
-        Logger.logInfo("In Patient controller, getting a patient's pregnancy details");
-        return new SuccessResponse<>(SuccessCode.GET_PATIENT_PREGNANCY, patientService.getPregnancyDetails(requestData),
-                HttpStatus.CREATED);
     }
 
     /**

@@ -17,7 +17,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MemberDetailsResponseDTO
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
@@ -79,14 +78,6 @@ public interface PatientService {
      * @return FHIR response object
      */
     Boolean updateStatusOfServiceRequest(RequestDTO requestDTO);
-
-    /**
-     * Get Patient Referral Ticket by PatientId
-     *
-     * @param requestDTO patient Id
-     * @return List of Tickets
-     */
-    List<ReferralTicketDTO> getReferralTickets(RequestDTO requestDTO);
 
 
     /**
@@ -197,22 +188,6 @@ public interface PatientService {
      * @return PatientDetailsDTO entity contains searched patient details
      */
     PatientDetailsDTO searchPatientDetails(PatientDTO patientDTO);
-
-    /**
-     * Create pregnancy details to the patient.
-     *
-     * @param pregnancyDetailsDTO {@link PregnancyDetailsDTO} containing pregnancy details.
-     * @return PatientPregnancyDetails Entity.
-     */
-    PregnancyDetailsDTO createPregnancyDetails(PregnancyDetailsDTO pregnancyDetailsDTO);
-
-    /**
-     * Gets Pregnancy details of a patient.
-     *
-     * @param requestData Request data with patientTrackId
-     * @return PregnancyDetailsDTO object.
-     */
-    PregnancyDetailsDTO getPregnancyDetails(RequestDTO requestData);
 
     /**
      * Delete the patient based on patient fhir id.

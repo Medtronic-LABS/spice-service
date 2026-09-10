@@ -1,8 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.controller;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -10,11 +8,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
-import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -77,22 +71,6 @@ public class FollowUpController {
     }
 
     /**
-     * Updates an existing follow-up record for a household member.
-     * <p>
-     * This endpoint accepts a {@link FollowUpDTO} object as input, sets the last interaction mode to FOLLOW_UP,
-     * and calls the follow-up service to update the follow-up record.
-     * </p>
-     *
-     * @param followUp The follow-up details to be updated as a {@link FollowUpDTO} object.
-     * @return The updated {@link FollowUpDTO} object.
-     */
-    @PostMapping("/ncd/update")
-    public SuccessResponse<FollowUpDTO> updateNcdFollowUp(@RequestBody FollowUpDTO followUp) {
-        return new SuccessResponse<>(SuccessCode.CALL_REGISTER_UPDATE_MSG, followUpService.updateNcdFollowUp(followUp),
-                HttpStatus.OK);
-    }
-
-    /**
      * Retrieves a list of follow-up records based on the provided criteria.
      * <p>
      * This endpoint accepts a {@link RequestDTO} object containing the criteria for retrieving follow-up records,
@@ -133,30 +111,6 @@ public class FollowUpController {
     @PostMapping("/criteria")
     public FollowUpCriteria getFollowUpCriteria(@RequestBody RequestDTO request) {
         return followUpService.getFollowUpCriteria(request);
-    }
-
-    /**
-     * This method is used to get patient list for followup.
-     *
-     * @param patientRequestDTO - patient request dto
-     * @return List - list of FollowUpListDTO
-     */
-    @PostMapping("/ncd/list")
-    public SuccessResponse<FollowUpDTO> getFollowUpPatients(@RequestBody PatientRequestDTO patientRequestDTO) {
-        ResponseListDTO<FollowUpDTO> response = followUpService.getFollowUpPatients(patientRequestDTO);
-        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, response.getData(), response.getTotalCount(),
-                HttpStatus.OK);
-    }
-
-    /**
-     * <p> This method is responsible for retrieving pending call register based on logged in user </p>
-     *
-     * @return call register details.
-     */
-    @GetMapping
-    public SuccessResponse<CallRegisterDto> getPendingCallRegister() {
-        return new SuccessResponse<>(SuccessCode.GET_PATIENT_LIST, followUpService.getPendingCallRegister(),
-                HttpStatus.OK);
     }
 
     /**

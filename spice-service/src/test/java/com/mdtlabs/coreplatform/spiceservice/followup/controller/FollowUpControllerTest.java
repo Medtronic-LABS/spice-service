@@ -5,10 +5,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDto;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
-import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,7 +23,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpCriteria;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
-import org.springframework.http.HttpStatus;
 
 /**
  * <p>
@@ -115,37 +111,6 @@ class FollowUpControllerTest {
 
 
     @Test
-    void testGetFollowUpPatients() {
-        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
-        List<FollowUpDTO> followUpList = new ArrayList<>();
-        FollowUpDTO followUpDTO = TestDataProvider.getFollowUpDTO();
-        followUpList.add(followUpDTO);
-
-        ResponseListDTO<FollowUpDTO> mockResponse = new ResponseListDTO<>();
-        mockResponse.setData(followUpList);
-        mockResponse.setTotalCount((long) followUpList.size());
-
-        when(followUpService.getFollowUpPatients(any())).thenReturn(mockResponse);
-
-        SuccessResponse<FollowUpDTO> response = followUpController.getFollowUpPatients(patientRequestDTO);
-
-        Assertions.assertNotNull(response);
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
-
-    @Test
-    void testGetPendingCallRegister() {
-        CallRegisterDto mockCallRegisterDto = new CallRegisterDto();
-        when(followUpService.getPendingCallRegister()).thenReturn(mockCallRegisterDto);
-
-        SuccessResponse<CallRegisterDto> response = followUpController.getPendingCallRegister();
-
-        Assertions.assertNotNull(response);
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
-
-
-    @Test
     void testGetOfflineScreeningFollowUps() {
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
         patientRequestDTO.setLastSyncTime(Date.from(Instant.parse("2023-01-01T00:00:00Z")));
@@ -199,14 +164,6 @@ class FollowUpControllerTest {
         Assertions.assertNotNull(result);
         Assertions.assertEquals(2, result.size());
         Assertions.assertEquals(firstBatch.get(0).getName(), result.get(0).getName());
-    }
-
-    @Test
-    void updateNcdFollowUp() {
-        FollowUpDTO followUpDTO = TestDataProvider.getFollowUpDTO();
-        when(followUpService.updateNcdFollowUp(any())).thenReturn(followUpDTO);
-        SuccessResponse<FollowUpDTO> response = followUpController.updateNcdFollowUp(followUpDTO);
-        Assertions.assertNotNull(response);
     }
 
     @Test

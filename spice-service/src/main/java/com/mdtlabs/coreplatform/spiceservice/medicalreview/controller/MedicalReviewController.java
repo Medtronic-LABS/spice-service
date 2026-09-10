@@ -9,9 +9,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContraceptiveDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.PsychologyDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +35,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PncMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
@@ -163,19 +160,6 @@ public class MedicalReviewController {
     public SuccessResponse<MedicalReviewHistoryDTO> getMedicalReviewHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
         return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
                 medicalReviewService.getHistory(medicalReviewRequestDTO),
-                HttpStatus.OK);
-    }
-
-    /**
-     * Get PNC History of Medical Review
-     *
-     * @param medicalReviewRequestDTO patient id and Details
-     * @return MedicalReview Details
-     */
-    @PostMapping("/pnc-history")
-    public SuccessResponse<MedicalReviewHistoryDTO> getPncMedicalReviewHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
-        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS,
-                medicalReviewService.getPncHistory(medicalReviewRequestDTO),
                 HttpStatus.OK);
     }
 
@@ -490,32 +474,6 @@ public class MedicalReviewController {
 
     /**
      * <p>
-     * Endpoint for creating a summary for the given NCD medical review.
-     *</p>
-     *
-     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
-     * @return A SuccessResponse indicating the result of the summary creation operation.
-     */
-    @PostMapping("/ncd/summary-create")
-    public SuccessResponse<Boolean> createSummary(@RequestBody NCDMedicalReviewDTO request) {
-        medicalReviewService.createSummary(request);
-        return new SuccessResponse<>(SuccessCode.CREATE_SUMMARY, HttpStatus.CREATED);
-    }
-
-    /**
-     * Used to create or update the patient status
-     * <p/>
-     *
-     * @param
-     * patientStatus The {@link PatientStatusDTO} - Contains the patient status details.
-     */
-    @PostMapping("/ncd/details")
-    public SuccessResponse<NcdMedicalReviewResponse> getNcdMedicalReviewDetails(@RequestBody MedicalReviewRequestDTO request) {
-        return new SuccessResponse<>(SuccessCode.MEDICAL_REVIEW_CREATED, medicalReviewService.ncdMedicalReviewSummary(request), HttpStatus.OK);
-    }
-
-    /**
-     * <p>
      * This function updates a confirm diagnosis for the given patient.
      * </p>
      *
@@ -599,7 +557,7 @@ public class MedicalReviewController {
     /**
      * Gets patient lifestyle details
      *
-     * @param request The {@link PsychologyDTO} - Contains the patient details.
+     * @param request The {@link RequestDTO} - Contains the patient details.
      */
     @PostMapping("/patient-lifestyle-details")
     public SuccessResponse<LifestyleResponseDTO> getPatientLifestyleDetails(@RequestBody RequestDTO request) {
@@ -657,20 +615,6 @@ public class MedicalReviewController {
     public SuccessResponse<ObservationDTO> createClinicalStage(@RequestBody ObservationDTO requestDTO) {
         return new SuccessResponse<>(SuccessCode.WHO_CLINICAL_STAGE_CREATED,
                 medicalReviewService.createClinicalStage(requestDTO), HttpStatus.OK);
-    }
-
-    /**
-     * <p>
-     *     Method used to get the birth details of patient.
-     * </p>
-     *
-     * @param requestDTO - Request params to fetch data.
-     * @return           - Returns the neonate details.
-     */
-    @PostMapping("/birth-details")
-    public SuccessResponse<NeonateDTO> getBirthDetails(@RequestBody RequestDTO requestDTO) {
-        return new SuccessResponse<>(SuccessCode.FETCH_BIRTH_DETAILS,
-                medicalReviewService.getBirthDetails(requestDTO), HttpStatus.OK);
     }
 
     /**

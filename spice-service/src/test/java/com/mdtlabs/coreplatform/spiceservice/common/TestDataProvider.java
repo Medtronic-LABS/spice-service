@@ -1234,12 +1234,6 @@ public class TestDataProvider {
         return nutritionLifestyle;
     }
 
-    public static PatientNutritionLifestyle getPatientNutritionLifestyle() {
-        PatientNutritionLifestyle patientNutritionLifestyle = new PatientNutritionLifestyle();
-        patientNutritionLifestyle.setId(TestConstants.STRING_ONE);
-        return patientNutritionLifestyle;
-    }
-
     public static DosageFrequency getDosageFrequency() {
         DosageFrequency dosageFrequency = new DosageFrequency();
         dosageFrequency.setId(1l);

@@ -24,7 +24,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.FamilyPlanningContracept
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicationDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
@@ -42,7 +41,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewPregnancySu
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ObservationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PregnancyInfo;
@@ -301,15 +299,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Override
     public MedicalReviewHistoryDTO getHistory(MedicalReviewRequestDTO requestDTO) {
         return fhirServiceApiInterface.getMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                requestDTO);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public MedicalReviewHistoryDTO getPncHistory(MedicalReviewRequestDTO requestDTO) {
-        return fhirServiceApiInterface.getPncMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
     }
 
@@ -1198,20 +1187,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * {@inheritDoc}
      */
-    public void createSummary(NCDMedicalReviewDTO request) {
-        fhirServiceApiInterface.createSummary(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public NcdMedicalReviewResponse ncdMedicalReviewSummary(MedicalReviewRequestDTO request) {
-        return fhirServiceApiInterface.getNcdMedicalReviewDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     public void updateConfirmDiagnosis(ConfirmDiagnosisDTO confirmDiagnosisDTO) {
         fhirServiceApiInterface.updateConfirmDiagnosis(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 confirmDiagnosisDTO);
@@ -1320,15 +1295,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     @Override
     public Map<String, Object> getVitalObservation(RequestDTO requestDTO) {
         return fhirServiceApiInterface.getVitalObservation(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                requestDTO);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public NeonateDTO getBirthDetails(RequestDTO requestDTO) {
-        return fhirServiceApiInterface.getBirthDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 requestDTO);
     }
 

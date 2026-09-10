@@ -45,7 +45,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.RiskAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.RiskLevelAlgorithm;
 import com.mdtlabs.coreplatform.spiceservice.common.Repository.RedRiskNotificationRepository;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.BpLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CBSDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GlucoseLogDTO;
@@ -1126,55 +1125,6 @@ public class AssessmentServiceImpl implements AssessmentService {
         return !Objects.isNull(glucoseLog)
                 && (!Objects.isNull(glucoseLog.getGlucoseValue())
                 || !Objects.isNull(glucoseLog.getHba1c()));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void createBpAssessment(AssessmentDTO assessment) {
-        Logger.logInfo("In AssessmentServiceImpl, creating assessment bp log information");
-        Long cultureId = UserContextHolder.getUserDto().getCultureId();
-        if (null == cultureId) {
-            cultureId = staticDataService.findCulture(Constants.DEFAULT_CULTURE_VALUE).getId();
-        }
-        boolean isRedRisk = false;
-        ScreeningLogRequestDTO screeningLogRequestDTODTO = new ScreeningLogRequestDTO();
-        screeningLogRequestDTODTO.setFhirId(assessment.getMemberReference());
-        ScreeningLog screeningLog = fhirServiceApiInterface.getScreeningLog(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), screeningLogRequestDTODTO);
-        boolean existingRiskLevel = Constants.HIGH.equals(screeningLog.getRiskLevel());
-
-        BpLogDTO existingBpLog = fhirServiceApiInterface.getExistingBpLog(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), assessment);
-        if (!Objects.isNull(existingBpLog) && !Objects.isNull(existingBpLog.getBpTakenOn())
-                && !Objects.isNull(assessment.getAssessmentTakenOn())
-                && (Constants.ZERO > assessment.getAssessmentTakenOn().compareTo(existingBpLog.getBpTakenOn()))) {
-            assessment.setOldRecord(true);
-        } else {
-            assessment.setOldRecord(false);
-            String riskLevel = calculateRiskLevel(assessment, screeningLog);
-            isRedRisk = Constants.HIGH.equals(riskLevel);
-            String riskMessage = setRiskMessage(riskLevel);
-            assessment.setRiskLevel(riskLevel);
-            assessment.setRiskMessage(riskMessage);
-        }
-        assessment.setAssessmentType(Constants.NON_COMMUNITY);
-        AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), assessment);
-        String patientId = Objects.isNull(patientAssessmentDTO.getPatientReference()) ?
-                patientAssessmentDTO.getPatientId() : patientAssessmentDTO.getPatientReference();
-
-        if (isRedRisk) {
-            updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
-            addRedRiskNotification(patientId, patientAssessmentDTO.getEncounter().getId(),
-                    patientAssessmentDTO.getMemberReference());
-        } else if (existingRiskLevel) {
-            updateRedRiskNotification(patientId, Constants.ASSESSMENT_COMPLETED);
-        }
-
-        if (Objects.nonNull(patientAssessmentDTO.getNextBpAssessmentDate())) {
-            createCallRegister(patientAssessmentDTO, AppointmentType.ASSESSMENT);
-        }
     }
 
     /**

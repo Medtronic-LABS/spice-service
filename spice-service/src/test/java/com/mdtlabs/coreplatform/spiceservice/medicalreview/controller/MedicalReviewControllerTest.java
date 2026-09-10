@@ -23,7 +23,6 @@ import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.medicalreview.service.MedicalReviewService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 
@@ -275,16 +274,6 @@ class MedicalReviewControllerTest {
     }
 
     @Test
-    void getPncMedicalReviewHistory() {
-        //given
-        MedicalReviewRequestDTO medicalReviewRequestDTO = new MedicalReviewRequestDTO();
-
-        //then
-        SuccessResponse<MedicalReviewHistoryDTO> response = medicalReviewController.getPncMedicalReviewHistory(medicalReviewRequestDTO);
-        assertNotNull(response);
-    }
-
-    @Test
     void updateConfirmDiagnosis() {
         //given
         ConfirmDiagnosisDTO confirmDiagnosisDTO = TestDataProvider.getConfirmDiagnosisDTO();
@@ -376,13 +365,6 @@ class MedicalReviewControllerTest {
     }
 
     @Test
-    void testNcdMedicalReviewSummary() {
-        MedicalReviewRequestDTO medicalReviewRequestDTO = new MedicalReviewRequestDTO();
-        SuccessResponse<NcdMedicalReviewResponse> patientStatusResponse = medicalReviewController.getNcdMedicalReviewDetails(medicalReviewRequestDTO);
-        Assertions.assertEquals(HttpStatus.OK, patientStatusResponse.getStatusCode());
-    }
-
-    @Test
     void testUpdateViewStatus() {
         //given
         RequestDTO request = TestDataProvider.getRequestDTO();
@@ -447,14 +429,6 @@ class MedicalReviewControllerTest {
         PatientStatusDTO patientStatusDTO = new PatientStatusDTO();
         when(medicalReviewService.createPatientStatus(patientStatusDTO)).thenReturn(patientStatusDTO);
         SuccessResponse<PatientStatusDTO> response = medicalReviewController.getPatientStatusDetails(patientStatusDTO);
-        assertNotNull(response);
-    }
-
-    @Test
-    void createSummary() {
-        NCDMedicalReviewDTO request = new NCDMedicalReviewDTO();
-        doNothing().when(medicalReviewService).createSummary(request);
-        SuccessResponse response = medicalReviewController.createSummary(request);
         assertNotNull(response);
     }
 

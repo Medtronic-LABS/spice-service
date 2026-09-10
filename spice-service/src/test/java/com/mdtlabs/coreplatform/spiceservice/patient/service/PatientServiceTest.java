@@ -275,19 +275,6 @@ class PatientServiceTest {
     }
 
     @Test
-    void getReferralTickets() {
-        //given
-        TestDataProvider.init();
-        RequestDTO patientRequestDTO = new RequestDTO();
-        TestDataProvider.getStaticMock();
-
-        //then
-        List<ReferralTicketDTO> response = patientService.getReferralTickets(patientRequestDTO);
-        Assertions.assertNotNull(response);
-        TestDataProvider.cleanUp();
-    }
-
-    @Test
     void createReferralTicket() {
         //given
         TestDataProvider.init();
@@ -559,38 +546,6 @@ class PatientServiceTest {
         Assertions.assertEquals(1, unselected.size());
         Assertions.assertEquals(Constants.NONE, unselected.get(0).getName());
         Assertions.assertEquals(Constants.NONE, unselected.get(0).getCultureValue());
-    }
-
-    @Test
-    void testCreatePregnancyDetails() {
-        TestDataProvider.init();
-        TestDataProvider.getStaticMock();
-        PregnancyDetailsDTO pregnancyDetailsDTO = new PregnancyDetailsDTO();
-        pregnancyDetailsDTO.setMemberReference("123");
-        //when
-        TestDataProvider.getStaticMock();
-        when(fhirServiceApiInterface.createPregnancyDetails(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), pregnancyDetailsDTO)).thenReturn(pregnancyDetailsDTO);
-        PregnancyDetailsDTO pregnancyDetails = patientService.createPregnancyDetails(pregnancyDetailsDTO);
-        Assertions.assertEquals(pregnancyDetailsDTO.getMemberReference(), pregnancyDetails.getMemberReference());
-        TestDataProvider.cleanUp();
-    }
-
-    @Test
-    void testGetPregnancyDetails() {
-        TestDataProvider.init();
-        TestDataProvider.getStaticMock();
-        RequestDTO requestDTO = new RequestDTO();
-        requestDTO.setMemberId("123");
-        requestDTO.setMemberReference("123");
-        requestDTO.setId("123");
-        //when
-        TestDataProvider.getStaticMock();
-        when(fhirServiceApiInterface.getPregnancyDetails(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), requestDTO)).thenReturn(new PregnancyDetailsDTO());
-        PregnancyDetailsDTO pregnancyDetails = patientService.getPregnancyDetails(requestDTO);
-        Assertions.assertNotNull(pregnancyDetails);
-        TestDataProvider.cleanUp();
     }
 
     @Test

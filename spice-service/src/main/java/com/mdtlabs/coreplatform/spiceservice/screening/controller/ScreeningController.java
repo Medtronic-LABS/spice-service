@@ -1,26 +1,19 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
-import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
-import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
-import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
 /**
  * <p>
@@ -43,31 +36,6 @@ public class ScreeningController {
 
     /**
      * <p>
-     *     Endpoint for processing the screening log details and saved in FHIR Server
-     * </p>
-     *
-     * @param screeningRequest The request of the patient to be saved is given.
-     * @param signatureFile The file to be saved is given
-     *
-     * @return A String containing the created screening log fhir details.
-     */
-    @PostMapping("/create")
-    public SuccessResponse<Boolean> processScreeningLog(@RequestParam(Constants.SCREENING_REQUEST) String screeningRequest,
-                                                        @RequestParam(required = false, name = Constants.SIGNATURE_FILE) MultipartFile signatureFile) throws Exception {
-        try {
-            ObjectMapper mapper = new ObjectMapper();
-            ScreeningLogRequestDTO request = mapper.readValue(screeningRequest,
-                    ScreeningLogRequestDTO.class);
-            Logger.logInfo("In ScreeningLogController, adding screening information");
-            return new SuccessResponse<>(SuccessCode.SCREENING_LOG_CREATED, screeningService.processScreeningLog(request, signatureFile), HttpStatus.OK);
-        } catch (JsonProcessingException processingException) {
-            Logger.logError(processingException);
-            throw new SpiceValidation(1511, processingException.getMessage());
-        }
-    }
-
-    /**
-     * <p>
      * Method used to get the user's patient count details for given fhir id.
      * <p/>
      *
@@ -75,7 +43,7 @@ public class ScreeningController {
      * @return Patient dashboard count information.
      */
     @PostMapping("/dashboard-count")
-    public SuccessResponse<DashboardDetails> getCountOfUser(@RequestBody DashboardDetailsRequestDTO request) {
+    public SuccessResponse<DashboardDetails> getCountOfUser(@RequestBody DashboardDetailsRequestDTO request) throws SpiceValidation {
         return new SuccessResponse<>(SuccessCode.PATIENTS_COUNT_FETCHED, screeningService.getPatientCountOfUsers(request), HttpStatus.OK);
     }
 
@@ -89,7 +57,7 @@ public class ScreeningController {
      * @return RMNCH services count information.
      */
     @PostMapping("/rmnch-service-count")
-    public SuccessResponse<RmnchServiceCountDTO> getRmnchServiceCount(@RequestBody DashboardDetailsRequestDTO request) {
+    public SuccessResponse<RmnchServiceCountDTO> getRmnchServiceCount(@RequestBody DashboardDetailsRequestDTO request) throws SpiceValidation {
         return new SuccessResponse<>(SuccessCode.RMNCH_SERVICE_COUNT_FETCHED, screeningService.getRmnchServiceCount(request), HttpStatus.OK);
     }
 }

@@ -51,19 +51,6 @@ class AssessmentControllerTest {
     }
 
     @Test
-    void createBpLog() {
-        //given
-        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
-
-        //when
-        doNothing().when(assessmentService).createBpAssessment(assessmentDTO);
-
-        //then
-        SuccessResponse<String> response = assessmentController.createBpLog(assessmentDTO);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
     void createGlucoseLog() {
 
         //given

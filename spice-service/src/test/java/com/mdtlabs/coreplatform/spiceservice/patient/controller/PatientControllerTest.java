@@ -119,19 +119,6 @@ class PatientControllerTest {
     }
 
     @Test
-    void getReferralTicket() {
-        //given
-        RequestDTO requestDTO = new RequestDTO();
-
-        //when
-        when(patientService.getReferralTickets(requestDTO)).thenReturn(List.of(new ReferralTicketDTO()));
-
-        //then
-        SuccessResponse<ReferralTicketDTO> response = patientController.getReferralTicket(requestDTO);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
     void createReferralTicket() {
         //given
         ReferralDetailsDTO requestDTO = new ReferralDetailsDTO();
@@ -229,28 +216,6 @@ class PatientControllerTest {
         EnrollmentRequestDTO requestDTO = new EnrollmentRequestDTO();
         //then
         SuccessResponse<EnrollmentResponseDTO> response = patientController.updatePatient(requestDTO);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void createPregnancyDetails() {
-        //given
-        PregnancyDetailsDTO pregnancyDetailsDTO = new PregnancyDetailsDTO();
-        //when
-        when(patientService.createPregnancyDetails(pregnancyDetailsDTO)).thenReturn(pregnancyDetailsDTO);
-        //then
-        SuccessResponse<PregnancyDetailsDTO> response = patientController.createPregnancyDetails(pregnancyDetailsDTO);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
-    void getPregnancyDetails() {
-        //given
-        RequestDTO requestData = new RequestDTO();
-        //when
-        when(patientService.getPregnancyDetails(requestData)).thenReturn(new PregnancyDetailsDTO());
-        //then
-        SuccessResponse<PregnancyDetailsDTO> response = patientController.getPregnancyDetails(requestData);
         Assertions.assertNotNull(response);
     }
 

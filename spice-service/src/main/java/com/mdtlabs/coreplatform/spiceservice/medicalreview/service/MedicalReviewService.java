@@ -10,7 +10,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
@@ -21,7 +20,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MotherNeonateDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NCDMedicalReviewHistoryDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.NcdMedicalReviewResponse;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientStatusDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
@@ -277,15 +275,6 @@ public interface MedicalReviewService {
     MedicalReviewHistoryDTO getHistory(MedicalReviewRequestDTO requestDTO);
 
     /**
-     * Retrieves the PNC medical review history for a given patient or encounter.
-     * Implementing classes should provide the logic to retrieve the PNC medical review history based on the provided request.
-     *
-     * @param requestDTO The request data transfer object containing the patientId and/or encounterId.
-     * @return A MedicalReviewHistoryDTO object containing the PNC medical review history of the patient or encounter.
-     */
-    MedicalReviewHistoryDTO getPncHistory(MedicalReviewRequestDTO requestDTO);
-
-    /**
      * Get Birth-History Details
      *
      * @param requestDTO RequestDTO
@@ -343,23 +332,6 @@ public interface MedicalReviewService {
      */
     Map<String, String> createNcdMedicalReview(NCDMedicalReviewDTO request);
 
-
-    /**
-     * <p>
-     * Creates a summary for the given NCD medical review.
-     *</p>
-     *
-     * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
-     */
-    void createSummary(NCDMedicalReviewDTO request);
-
-    /**
-     * Get medical review details.
-     * 
-     * @param request
-     * @return
-     */
-    NcdMedicalReviewResponse ncdMedicalReviewSummary(MedicalReviewRequestDTO request);
 
     /**
      * <p>
@@ -462,16 +434,6 @@ public interface MedicalReviewService {
      * @return {@link ObservationDTO} - Clinical stage details
      */
     ObservationDTO createClinicalStage(ObservationDTO observationDTO);
-
-    /**
-     * <p>
-     *     Method used to get the birth details of patient.
-     * </p>
-     *
-     * @param requestDTO - Request params to fetch data.
-     * @return           - Returns the neonate details.
-     */
-    NeonateDTO getBirthDetails(RequestDTO requestDTO);
 
     /**
      * Creates family planning medical Review
