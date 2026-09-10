@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -34,6 +35,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.InternalAssertionContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.AdminServiceApiResponse;
@@ -441,6 +443,97 @@ class StaticDataServiceTest {
         when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
         Assertions.assertNotNull(actualResponse);
+    }
+
+    /**
+     * getUserStaticData()'s admin-service/user-service calls run on
+     * CompletableFuture.supplyAsync's fixed/common pool, not the calling thread, so
+     * InternalAssertionContextHolder - set here on the test/"request" thread - must be captured and
+     * re-set on each worker thread for FeignConfig's internalAssertionHeaderInterceptor to see it and
+     * skip the legacy full-auth round trip to auth-service.
+     */
+    @Test
+    void getUserStaticData_forwardsInternalAssertionOntoAsyncAdminAndUserServiceCalls() {
+        String internalAssertion = "test-internal-assertion";
+        InternalAssertionContextHolder.set(internalAssertion);
+        try {
+            TestDataProvider.getStaticMock();
+            StaticUserDataResponseDTO mockResponse = TestDataProvider.getStaticUserDataResponseDTO();
+            HealthFacilityDTO healthFacilityDTO = TestDataProvider.getHealthFacilityDTO();
+            healthFacilityDTO.setLinkedVillages(List.of(TestDataProvider.getVillage()));
+            healthFacilityDTO.setCustomizedWorkflows(TestDataProvider.getCustomizedWorkflows());
+            healthFacilityDTO.setClinicalWorkflows(List.of(TestDataProvider.getClinicalWorkflow()));
+            healthFacilityDTO.setTenantId(TestConstants.ONE);
+            List<HealthFacilityDTO> healthFacilityDTOs = List.of(healthFacilityDTO);
+            UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+            userResponseDTO.setVillages(List.of(TestDataProvider.getVillage()));
+            ResponseEntity<UserResponseDTO> userResponse = new ResponseEntity<>(userResponseDTO, HttpStatus.OK);
+            Culture culture = new Culture();
+            culture.setAppTypes(List.of(""));
+            List<Culture> cultures = List.of(culture);
+            List<Program> programs = List.of(new Program());
+            mockResponse.setCultures(cultures);
+            mockResponse.setDefaultHealthFacility(healthFacilityDTO);
+            Menu menu1 = new Menu();
+            menu1.setMenus(new ArrayList<>(Arrays.asList(new HashMap<>(), new HashMap<>())));
+            when(menuRepository.findByRoleNameInAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(List.of(menu1));
+
+            java.util.concurrent.atomic.AtomicReference<String> assertionOnTenantHfCallThread = new java.util.concurrent.atomic.AtomicReference<>();
+            java.util.concurrent.atomic.AtomicReference<String> assertionOnUserVillagesCallThread = new java.util.concurrent.atomic.AtomicReference<>();
+            java.util.concurrent.atomic.AtomicReference<String> assertionOnProgramsCallThread = new java.util.concurrent.atomic.AtomicReference<>();
+
+            when(adminServiceApiInterface.getHealthFacilitiesByTenants(any(), any(), anyList())).thenAnswer(invocation -> {
+                assertionOnTenantHfCallThread.set(InternalAssertionContextHolder.get());
+                return healthFacilityDTOs;
+            });
+            when(userServiceApiInterface.getUserVillages(any(), any(), any())).thenAnswer(invocation -> {
+                assertionOnUserVillagesCallThread.set(InternalAssertionContextHolder.get());
+                return userResponse;
+            });
+            when(adminServiceApiInterface.getVillageByIds(any(), any(), anyList()))
+                    .thenReturn(List.of(TestDataProvider.getVillage()));
+            when(adminServiceApiInterface.getDistrictsByIds(any(), any(), any(), anyList()))
+                    .thenReturn(new ArrayList<>());
+            when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), any(), anyList()))
+                    .thenReturn(new ArrayList<>());
+            when(adminServiceApiInterface.getVillagesByCountryId(any(), any(), any()))
+                    .thenReturn(List.of(TestDataProvider.getVillage()));
+            when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(any(), any(), anyList()))
+                    .thenReturn(healthFacilityDTOs);
+            when(cultureRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(cultures);
+            when(adminServiceApiInterface.getPrograms(any(), any(), anyList())).thenAnswer(invocation -> {
+                assertionOnProgramsCallThread.set(InternalAssertionContextHolder.get());
+                return programs;
+            });
+            when(adminServiceApiInterface.getRegionCustomizationsByCategory(any(), any(), any()))
+                    .thenReturn(new ArrayList<>());
+            when(adminServiceApiInterface.getHealthFacilitiesByCountry(any(), any(), any()))
+                    .thenReturn(healthFacilityDTOs);
+            Country staticCountry = TestDataProvider.getCountry();
+            Division staticDivision = new Division();
+            DistrictDTO staticDistrict = new DistrictDTO();
+            when(adminServiceApiInterface.getCountryById(any(), any(), anyLong()))
+                    .thenReturn(staticCountry);
+            when(adminServiceApiInterface.getDivisionByCountryId(any(), any(), anyLong()))
+                    .thenReturn(List.of(staticDivision));
+            when(adminServiceApiInterface.getDistrictsByCountryId(any(), any(), any()))
+                    .thenReturn(List.of(staticDistrict));
+            when(adminServiceApiInterface.getSubVillagesByVillageIds(any(), any(), anyList()))
+                    .thenReturn(Collections.emptyMap());
+            when(userServiceApiInterface.getPeerSupervisorsByUserId(any(), any(), any()))
+                    .thenReturn(new UserResponseDTO());
+            Menu menu = TestDataProvider.getMenu();
+            when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(menu);
+
+            StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
+
+            Assertions.assertNotNull(actualResponse);
+            assertEquals(internalAssertion, assertionOnTenantHfCallThread.get());
+            assertEquals(internalAssertion, assertionOnUserVillagesCallThread.get());
+            assertEquals(internalAssertion, assertionOnProgramsCallThread.get());
+        } finally {
+            InternalAssertionContextHolder.clear();
+        }
     }
 
     private StaticUserDataResponseDTO invokeGetUserStaticDataWithHealthFacilityWorkflows(

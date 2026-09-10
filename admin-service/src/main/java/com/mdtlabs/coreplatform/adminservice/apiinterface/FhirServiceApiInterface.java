@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
+import com.mdtlabs.coreplatform.adminservice.FeignConfig;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 
@@ -21,7 +22,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityReq
  * @author Ragul Venkatesan
  * @since May 13, 2024
  */
-@FeignClient(name = "fhir-service", url = "${app.fhir-service}")
+@FeignClient(name = "fhir-service", url = "${app.fhir-service}", configuration = FeignConfig.class)
 public interface FhirServiceApiInterface {
 
     /**

@@ -32,6 +32,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.WorkflowCustom
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.DistrictDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.ChiefdomDTO;
+import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 
 /**
  * Feign client interface for making API calls to the admin-service.
@@ -41,7 +42,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.Chiefd
  * retrieving clinical workflows.
  * </p>
  */
-@FeignClient(name = "admin-service", url = "${app.admin-service}")
+@FeignClient(name = "admin-service", url = "${app.admin-service}", configuration = FeignConfig.class)
 public interface AdminServiceApiInterface {
 
     /**

@@ -1773,7 +1773,7 @@ public class PatientServiceImpl implements PatientService {
      * @param wgsDataDTO - Contains the input params to get WGS data.
      * @return - Returns true if any of the input fields are invalid.
      */
-    private Boolean validateInput(WgsDataDTO wgsDataDTO) {
+    private boolean validateInput(WgsDataDTO wgsDataDTO) {
         return Objects.isNull(wgsDataDTO.getGender()) || Objects.isNull(wgsDataDTO.getWeight())
                 || (Objects.isNull(wgsDataDTO.getHeight()) && Objects.isNull(wgsDataDTO.getAgeInMonths()))
                 || isInValidAge(wgsDataDTO.getAgeInMonths()) || isInValidHeight(wgsDataDTO.getHeight());
@@ -1813,21 +1813,21 @@ public class PatientServiceImpl implements PatientService {
 
         double z = (Math.pow((weight / m), l) - Constants.ONE) / (l * s);
 
-        double SD3pos = m * Math.pow((Constants.ONE + l * s * Constants.THREE), (Constants.ONE / l));
-        double SD2pos = m * Math.pow((Constants.ONE + l * s * Constants.TWO), (Constants.ONE / l));
-        double SD23pos = SD3pos - SD2pos;
+        double sd3pos = m * Math.pow((Constants.ONE + l * s * Constants.THREE), (Constants.ONE / l));
+        double sd2pos = m * Math.pow((Constants.ONE + l * s * Constants.TWO), (Constants.ONE / l));
+        double sd23pos = sd3pos - sd2pos;
 
-        double SD3neg = m * Math.pow((Constants.ONE + l * s * Constants.NEGATIVE_THREE), (Constants.ONE / l));
-        double SD2neg = m * Math.pow((Constants.ONE + l * s * Constants.NEGATIVE_TWO), (Constants.ONE / l));
-        double SD23neg = SD2neg - SD3neg;
+        double sd3neg = m * Math.pow((Constants.ONE + l * s * Constants.NEGATIVE_THREE), (Constants.ONE / l));
+        double sd2neg = m * Math.pow((Constants.ONE + l * s * Constants.NEGATIVE_TWO), (Constants.ONE / l));
+        double sd23neg = sd2neg - sd3neg;
 
         double zAdjusted = z;
 
         // Adjust z-score if it exceeds bounds
         if (z > 3) {
-            zAdjusted = Constants.THREE + ((weight - SD3pos) / SD23pos);
+            zAdjusted = Constants.THREE + ((weight - sd3pos) / sd23pos);
         } else if (z < Constants.NEGATIVE_THREE) {
-            zAdjusted = Constants.NEGATIVE_THREE + ((weight - SD3neg) / SD23neg);
+            zAdjusted = Constants.NEGATIVE_THREE + ((weight - sd3neg) / sd23neg);
         }
         responseMap.put(wgsData.getIndicator(), Math.round(zAdjusted * Constants.ONE_HUNDRED) / Constants.ONE_HUNDRED_IN_DOUBLE);
     }

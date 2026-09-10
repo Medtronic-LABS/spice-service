@@ -49,6 +49,8 @@ app:
   cql-path: ${CQL_PATH}
   valueset-path: ${VALUESET_PATH}
   auth-token-time-limit-in-minutes: ${AUTH_TOKEN_TIME_LIMIT_IN_MINUTES:240}
+  # ES256 public key (base64-encoded X.509 DER) used to verify an inbound X-Internal-Assertion.
+  internal-assertion-public-key: ${INTERNAL_ASSERTION_PUBLIC_KEY:}
 
 spicelog:
   fileName: './log/SpiceApplicationLog.log'

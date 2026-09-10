@@ -15,6 +15,7 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 
 
 /**
@@ -25,7 +26,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
  * and the base URL for the service calls. Methods within this interface are mapped to specific service endpoints.
  * </p>
  */
-@FeignClient(name = "user-service", url = "${app.user-service}")
+@FeignClient(name = "user-service", url = "${app.user-service}", configuration = FeignConfig.class)
 public interface UserServiceApiInterface {
 
     /**

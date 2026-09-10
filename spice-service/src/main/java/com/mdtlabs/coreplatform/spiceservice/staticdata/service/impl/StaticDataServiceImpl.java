@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
@@ -15,6 +16,7 @@ import static com.mdtlabs.coreplatform.commonservice.common.Constants.CHIEFDOM_S
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.TELECOUNSELOR_ROLES;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.InternalAssertionContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.*;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
@@ -290,14 +292,14 @@ public class StaticDataServiceImpl implements StaticDataService {
         // Wave 1: fire all independent Feign calls in parallel.
         // ① tenant health facilities, ③ user villages, ⑦ peer supervisor — no dependencies on each other.
         CompletableFuture<List<HealthFacilityDTO>> tenantHfFuture = CompletableFuture.supplyAsync(
-                () -> adminServiceApiInterface.getHealthFacilitiesByTenants(authToken, client, orgIds));
+                withInternalAssertion(() -> adminServiceApiInterface.getHealthFacilitiesByTenants(authToken, client, orgIds)));
         CompletableFuture<UserResponseDTO> userVillagesFuture = CompletableFuture.supplyAsync(
-                () -> {
+                withInternalAssertion(() -> {
                     ResponseEntity<UserResponseDTO> resp = userServiceApiInterface.getUserVillages(authToken, client, userId);
                     return resp == null ? null : resp.getBody();
-                });
+                }));
         CompletableFuture<UserResponseDTO> supervisorFuture = CompletableFuture.supplyAsync(
-                () -> userServiceApiInterface.getPeerSupervisorsByUserId(authToken, client, userId));
+                withInternalAssertion(() -> userServiceApiInterface.getPeerSupervisorsByUserId(authToken, client, userId)));
 
         // Local DB work while Wave 1 Feign calls are in flight.
         List<Culture> cultures = cultureRepository.findByIsDeletedFalseAndIsActiveTrue();
@@ -376,6 +378,27 @@ public class StaticDataServiceImpl implements StaticDataService {
         return response;
     }
 
+    /**
+     * Wraps {@code supplier} so the calling thread's {@link InternalAssertionContextHolder} value -
+     * captured here, before handing off to the executor - is set on the pool thread that actually runs
+     * it. Plain {@code ThreadLocal}s (this one included) do not propagate across the executor boundary
+     * on their own, so without this every admin-service/user-service Feign call issued from inside a
+     * {@code CompletableFuture.supplyAsync(...)} would silently drop {@code X-Internal-Assertion} and
+     * fall back to the legacy full-token-validate path, same as {@code authToken}/{@code client} are
+     * already captured into locals for the same reason.
+     */
+    private static <T> Supplier<T> withInternalAssertion(Supplier<T> supplier) {
+        String internalAssertion = InternalAssertionContextHolder.get();
+        return () -> {
+            InternalAssertionContextHolder.set(internalAssertion);
+            try {
+                return supplier.get();
+            } finally {
+                InternalAssertionContextHolder.clear();
+            }
+        };
+    }
+
     private void populateLocalStaticMetadata(StaticUserDataResponseDTO response, UserContextDTO userDTO) {
         response.setIdentityTypes(Constants.CLIENT_IDENTITY_TYPES);
         response.setConsentForm(getConsentForm());
@@ -400,11 +423,11 @@ public class StaticDataServiceImpl implements StaticDataService {
         CompletableFuture<List<VillageDTO>> geoVillagesFuture = context.villageIds().isEmpty()
                 ? CompletableFuture.completedFuture(List.of())
                 : CompletableFuture.supplyAsync(
-                        () -> adminServiceApiInterface.getVillageByIds(
-                                context.authToken(), context.client(), context.villageIds()));
+                        withInternalAssertion(() -> adminServiceApiInterface.getVillageByIds(
+                                context.authToken(), context.client(), context.villageIds())));
         var programsFuture = CompletableFuture.supplyAsync(
-                () -> adminServiceApiInterface.getPrograms(
-                        context.authToken(), context.commonClient(), context.facilityIds()));
+                withInternalAssertion(() -> adminServiceApiInterface.getPrograms(
+                        context.authToken(), context.commonClient(), context.facilityIds())));
 
         List<VillageDTO> geoVillages = geoVillagesFuture.join();
         if (geoVillages == null || geoVillages.isEmpty()) {

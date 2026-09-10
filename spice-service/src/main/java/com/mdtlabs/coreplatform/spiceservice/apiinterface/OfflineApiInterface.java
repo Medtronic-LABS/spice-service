@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.OfflineSyncLogDTO;
+import com.mdtlabs.coreplatform.spiceservice.FeignConfig;
 
 
 /**
@@ -17,7 +18,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.OfflineSyncLogDTO
  * and the base URL for the service calls. Methods within this interface are mapped to specific service endpoints.
  * </p>
  */
-@FeignClient(name = "offline-service", url = "${app.offline-service}")
+@FeignClient(name = "offline-service", url = "${app.offline-service}", configuration = FeignConfig.class)
 public interface OfflineApiInterface {
 
     /**

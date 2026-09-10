@@ -65,6 +65,8 @@ app:
    isCloud: ${IS_CLOUD:false}
    mapApiKey: ${HERE_MAP_API_KEY:""}
    apiKeyPath: ${API_KEY_PATH}
+   # ES256 public key (base64-encoded X.509 DER) used to verify an inbound X-Internal-Assertion.
+   internal-assertion-public-key: ${INTERNAL_ASSERTION_PUBLIC_KEY:}
 
 cloud:
    aws:

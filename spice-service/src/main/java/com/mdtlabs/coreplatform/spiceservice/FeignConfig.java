@@ -10,6 +10,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.InternalAssertionContextHolder;
 
 /**
  * Configuration class for Feign client settings.
@@ -52,6 +53,22 @@ public class FeignConfig {
                 if (StringUtils.isNotBlank(spiceUserId)) {
                     requestTemplate.header(Constants.HEADER_SPICE_USER_ID, spiceUserId);
                 }
+            }
+        };
+    }
+
+    /**
+     * Attaches {@link Constants#HEADER_INTERNAL_ASSERTION} - when {@link InternalAssertionContextHolder}
+     * has been set for the current thread - onto this outbound Feign call, so fhir-mapper can
+     * authenticate the request via {@code AuthenticationFilter}'s internal-assertion fast path instead
+     * of round-tripping to auth-service for a full token validation on every parallel call.
+     */
+    @Bean
+    public RequestInterceptor internalAssertionHeaderInterceptor() {
+        return requestTemplate -> {
+            String internalAssertion = InternalAssertionContextHolder.get();
+            if (StringUtils.isNotBlank(internalAssertion)) {
+                requestTemplate.header(Constants.HEADER_INTERNAL_ASSERTION, internalAssertion);
             }
         };
     }

@@ -138,7 +138,7 @@ public class MedicalReviewController {
      */
     @PostMapping("/iccm-under-2months/details")
     public SuccessResponse<IccmResponseDTO> getIccmUnder2MSummary(@RequestBody MedicalReviewRequestDTO request) {
-        return new SuccessResponse<IccmResponseDTO>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder2MSummary(request), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder2MSummary(request), HttpStatus.OK);
     }
 
     /**
@@ -199,7 +199,7 @@ public class MedicalReviewController {
      */
     @PostMapping("/iccm-under-5years/details")
     public SuccessResponse<IccmResponseDTO> getIccmUnder2YSummary(@RequestBody MedicalReviewRequestDTO request) {
-        return new SuccessResponse<IccmResponseDTO>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder5YSummary(request), HttpStatus.OK);
+        return new SuccessResponse<>(SuccessCode.GOT_MEDICAL_REVIEW_DETAILS, medicalReviewService.getIccmUnder5YSummary(request), HttpStatus.OK);
     }
 
     /**
@@ -473,7 +473,7 @@ public class MedicalReviewController {
      */
     @PostMapping("/patient-status/details")
     public SuccessResponse<PatientStatusDTO> getPatientStatusDetails(@RequestBody PatientStatusDTO patientStatus) {
-        return new SuccessResponse<PatientStatusDTO>(SuccessCode.GOT_PATIENT_STATUS_DETAILS,
+        return new SuccessResponse<>(SuccessCode.GOT_PATIENT_STATUS_DETAILS,
                 medicalReviewService.getPatientStatusDetails(patientStatus), HttpStatus.OK);
     }
 
@@ -497,7 +497,7 @@ public class MedicalReviewController {
      * @return A SuccessResponse indicating the result of the summary creation operation.
      */
     @PostMapping("/ncd/summary-create")
-    public SuccessResponse createSummary(@RequestBody NCDMedicalReviewDTO request) {
+    public SuccessResponse<Boolean> createSummary(@RequestBody NCDMedicalReviewDTO request) {
         medicalReviewService.createSummary(request);
         return new SuccessResponse<>(SuccessCode.CREATE_SUMMARY, HttpStatus.CREATED);
     }
@@ -626,7 +626,7 @@ public class MedicalReviewController {
      * @param request The NCDMedicalReviewDTO object containing the details of the medical review to be summarized.
      */
     @PostMapping("/ncd/date/update")
-    public SuccessResponse updateAppointmentDate(@RequestBody NCDMedicalReviewDTO request) {
+    public SuccessResponse<Boolean> updateAppointmentDate(@RequestBody NCDMedicalReviewDTO request) {
         medicalReviewService.updateNCDAppointment(request);
         return new SuccessResponse<>(SuccessCode.APPOINTMENT_UPDATED, HttpStatus.CREATED);
     }

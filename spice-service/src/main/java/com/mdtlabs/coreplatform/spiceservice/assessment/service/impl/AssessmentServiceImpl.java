@@ -1182,10 +1182,6 @@ public class AssessmentServiceImpl implements AssessmentService {
      */
     public void createGlucoseLog(AssessmentDTO assessment) {
         Logger.logInfo("In AssessmentServiceImpl, creating assessment bg log information");
-        Long cultureId = UserContextHolder.getUserDto().getCultureId();
-        if (null == cultureId) {
-            cultureId = staticDataService.findCulture(Constants.DEFAULT_CULTURE_VALUE).getId();
-        }
         boolean isRedRisk = false;
         ScreeningLogRequestDTO screeningLogRequestDTODTO = new ScreeningLogRequestDTO();
         screeningLogRequestDTODTO.setFhirId(assessment.getMemberReference());
