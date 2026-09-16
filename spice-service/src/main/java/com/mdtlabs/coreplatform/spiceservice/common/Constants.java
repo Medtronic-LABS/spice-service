@@ -94,14 +94,21 @@ public class Constants {
     public static final int OFFLINE_RESOURCE_LIST_SKIP = 0;
     public static final int OFFLINE_RESOURCE_LIST_LIMIT = 1000;
     /**
-     * Page size for getMemberAssessmentHistory's Encounter query, kept well below
-     * OFFLINE_RESOURCE_LIST_LIMIT because that query revincludes every Observation tied to
-     * each Encounter in the same page. At _count=1000, a member with a long history can push
-     * a single page's combined Encounter+Observation count past HAPI's default _revinclude
-     * result cap, which silently drops the excess Observations from the response instead of
-     * erroring - manifesting as "observations": null for real, existing FHIR data.
+     * Page size for getMemberAssessmentHistory's Encounter query. Previously kept at 500 because
+     * the query revincluded every Observation tied to each Encounter in the same page, and a
+     * larger page could push the combined Encounter+Observation count past HAPI's default
+     * _revinclude result cap, silently dropping Observations instead of erroring. fhir-mapper no
+     * longer revincludes Observations there (Observations are always fetched via a dedicated,
+     * non-revinclude batched call instead - see ASSESSMENT_HISTORY_ENCOUNTER_INCLUDES in
+     * fhir-mapper's Constants.java), so that specific cap no longer applies and the page size can
+     * be raised to cut the number of spice-service<->fhir-mapper round trips (each of which pays
+     * full auth + enrichment overhead) for a large village-scoped sync. The remaining
+     * _revinclude=ServiceRequest:encounter / _include=Encounter:* are much lower-cardinality
+     * (0-1 per encounter vs. potentially many Observations), so they are far less likely to hit
+     * the same cap even at this larger size - re-verify with the repeated-request diff test
+     * (see project investigation) before raising further.
      */
-    public static final int MEMBER_ASSESSMENT_HISTORY_PAGE_LIMIT = 500;
+    public static final int MEMBER_ASSESSMENT_HISTORY_PAGE_LIMIT = 2000;
     public static final String COMMA = ",";
     public static final String EMPTY_STRING = "";
     public static final String HYPHEN = "-";

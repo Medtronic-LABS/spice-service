@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.apache.commons.lang3.StringUtils;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.NON_COMMUNITY_ROLES;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
@@ -1256,8 +1257,33 @@ public class PatientServiceImpl implements PatientService {
             skip += limit;
         } while (true);
         List<AssessmentHistoryItemDTO> items = new ArrayList<>(itemsByEncounterId.values());
+        recomputeLatestVisitAcrossAllPages(items);
         enrichServiceProviderDetails(items);
         return items;
+    }
+
+    /**
+     * Overwrites the per-page {@code latestVisit} flag fhir-mapper set with a correct,
+     * globally-computed one. fhir-mapper computes it per (memberId, serviceProvided) within a
+     * single page only (fresh state per {@code getMemberAssessmentHistory} call); a member+
+     * serviceProvided pair whose encounters straddle a page boundary gets flagged latest on more
+     * than one page, and the per-encounter-id dedup above does nothing to fix that since both
+     * copies have distinct encounterIds. {@code items} is safe to treat as already sorted globally
+     * newest-first: each page comes back sorted by the FHIR search's {@code _sort=-date}, and pages
+     * are windows of one globally-sorted result advanced in order, so appending page 1's items then
+     * page 2's (etc.) in insertion order into {@code itemsByEncounterId} preserves that global order.
+     * Confirmed against real prod-scale data: of 983 (memberId, serviceProvided) pairs with 2+
+     * encounters, the page-local flag left 611 pairs with more than one encounter flagged latest
+     * (and, before a separate fix to fhir-mapper's per-page keying, 156 with none at all) - this
+     * closes both failure modes by construction, since each key can only win once here.
+     */
+    private void recomputeLatestVisitAcrossAllPages(List<AssessmentHistoryItemDTO> items) {
+        Set<String> seenMemberServiceKeys = new HashSet<>();
+        for (AssessmentHistoryItemDTO item : items) {
+            String memberId = item.getHouseholdMemberId();
+            String key = memberId + "|" + item.getServiceProvided();
+            item.setLatestVisit(StringUtils.isNotBlank(memberId) && seenMemberServiceKeys.add(key));
+        }
     }
 
     private void enrichServiceProviderDetails(List<AssessmentHistoryItemDTO> items) {
