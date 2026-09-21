@@ -6,13 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
@@ -22,35 +18,29 @@ import ca.uhn.fhir.parser.IParser;
 import ca.uhn.fhir.rest.client.api.IGenericClient;
 import ca.uhn.fhir.rest.gclient.IQuery;
 import ca.uhn.fhir.rest.gclient.IUntypedQuery;
-import org.cqframework.cql.elm.execution.VersionedIdentifier;
 import org.hl7.fhir.r4.model.Bundle;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.opencds.cqf.cql.engine.execution.EvaluationResult;
 import org.opencds.cqf.cql.engine.execution.InMemoryLibraryLoader;
-import org.opencds.cqf.cql.evaluator.CqlEvaluator;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
-import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.cqlservice.constants.CqlConstants;
 import com.mdtlabs.coreplatform.cqlservice.cql.repository.CqlResultRepository;
 import com.mdtlabs.coreplatform.cqlservice.cql.service.impl.CqlServiceImpl;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.AncResultDTO;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.CqlRequestDTO;
-import com.mdtlabs.coreplatform.cqlservice.model.entity.CqlResult;
 import com.mdtlabs.coreplatform.cqlservice.util.CqlUtils;
 import com.mdtlabs.coreplatform.cqlservice.util.TestConstants;
 import com.mdtlabs.coreplatform.cqlservice.util.TestDataProvider;
@@ -66,21 +56,14 @@ class CqlServiceTest {
     @InjectMocks
     CqlServiceImpl cqlService;
 
-    MockedConstruction<CqlEvaluator> cqlEvaluatorMockedConstruction;
-
-    EvaluationResult evaluationResult;
-
     MockedStatic<CqlUtils> cqlUtilsMockedStatic;
 
     void setup() {
         //given
-        Map<String, Object> results = new HashMap<>(Map.of(CqlConstants.PATIENT, Constants.EMPTY));
         ReflectionTestUtils.setField(cqlService, "cqlPath", TestConstants.FILE_PATH);
         ReflectionTestUtils.setField(cqlService, "valuesetPath", TestConstants.FILE_PATH);
         cqlUtilsMockedStatic = Mockito.mockStatic(CqlUtils.class);
-        evaluationResult = Mockito.mock(EvaluationResult.class);
         InMemoryLibraryLoader inMemoryLibraryLoader = Mockito.mock(InMemoryLibraryLoader.class);
-        ReflectionTestUtils.setField(evaluationResult, "expressionResults", results);
 
         //when
         cqlUtilsMockedStatic.when(CqlUtils::getFhirContext).thenReturn(FhirContext.forCached(FhirVersionEnum.R4));
@@ -109,67 +92,6 @@ class CqlServiceTest {
         cqlRequestDTO.setResourceBundle(TestConstants.TEST_BUNDLE_PATIENTS);
         // then
         assertThrows(BadRequestException.class, () -> cqlService.evaluatePatientByLibrary(cqlRequestDTO));
-    }
-
-    @Test
-    void evaluatePatientByLibraryAndExpressions() {
-        // given
-        CqlRequestDTO cqlRequestDTO = TestDataProvider.getCqlRequestDTO();
-        cqlRequestDTO.setResourceBundle(TestConstants.TEST_BUNDLE);
-        setup();
-
-        //when
-        cqlEvaluatorMockedConstruction = Mockito.mockConstruction(CqlEvaluator.class, (mock, context) -> {
-            when(mock.evaluate(any(VersionedIdentifier.class), anySet(), anyMap())).thenReturn(evaluationResult);
-        });
-        when(cqlResultRepository.findByResourceIdAndIsLatestTrue(any(String.class))).thenReturn(null);
-        when(cqlResultRepository.save(any(CqlResult.class))).thenReturn(new CqlResult());
-
-        //then
-        Map<String, Object> actual = cqlService.evaluatePatientByLibraryAndExpressions(cqlRequestDTO);
-        assertNotNull(actual);
-        assertFalse(actual.isEmpty());
-        cleanUp();
-        cqlEvaluatorMockedConstruction.close();
-    }
-
-    @Test
-    void evaluatePatient() {
-        // given
-        CqlRequestDTO cqlRequestDTO = TestDataProvider.getCqlRequestDTO();
-        cqlRequestDTO.setResourceBundle(TestConstants.TEST_BUNDLE);
-        setup();
-
-        //when
-        cqlEvaluatorMockedConstruction = Mockito.mockConstruction(CqlEvaluator.class, (mock, context) -> {
-            when(mock.evaluate(any(VersionedIdentifier.class), anyMap())).thenReturn(evaluationResult);
-        });
-        when(cqlResultRepository.findByResourceIdAndIsLatestTrue(any(String.class))).thenReturn(new CqlResult());
-        when(cqlResultRepository.save(any(CqlResult.class))).thenReturn(new CqlResult());
-
-        //then
-        Map<String, Object> actual = cqlService.evaluatePatient(cqlRequestDTO);
-        assertNotNull(actual);
-        assertFalse(actual.isEmpty());
-        cleanUp();
-        cqlEvaluatorMockedConstruction.close();
-    }
-
-    @Test
-    void getResultByPatientId() {
-        // given
-        String patientId = TestConstants.ONE;
-        Map<String, Object> expectedResponse = new HashMap<>();
-        // when
-        when(cqlResultRepository.findByPatientIdAndIsLatestTrue(patientId)).thenReturn(TestDataProvider.getCqlResult());
-        // then
-        Map<String, Object> actualResponse = cqlService.getResultByPatientId(patientId);
-        assertEquals(expectedResponse, actualResponse);
-
-        // when
-        when(cqlResultRepository.findByPatientIdAndIsLatestTrue(patientId)).thenReturn(null);
-        // then
-        assertThrows(DataNotFoundException.class, () -> cqlService.getResultByPatientId(patientId));
     }
 
     @Test

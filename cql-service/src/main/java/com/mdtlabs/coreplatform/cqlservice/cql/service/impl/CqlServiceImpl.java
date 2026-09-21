@@ -43,7 +43,6 @@ import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
-import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.ServicesException;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
@@ -98,41 +97,6 @@ public class CqlServiceImpl implements CqlService {
         Bundle resourceBundle = iParser.parseResource(Bundle.class, requestDTO.getResourceBundle());
         Bundle formatedBundle = getFormatedResourceBundle(resourceBundle);
         return evaluate(formatedBundle, requestDTO.getLibraries(), null);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Map<String, Object> evaluatePatient(CqlRequestDTO requestDTO) {
-        IParser iParser = CqlUtils.getFhirContext().newJsonParser();
-        Bundle resourceBundle = iParser.parseResource(Bundle.class, requestDTO.getResourceBundle());
-        Bundle formatedBundle = getFormatedResourceBundle(resourceBundle);
-        return evaluate(formatedBundle, Set.of(CqlConstants.ANC_DT_01, CqlConstants.ANC_S_01), null);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Map<String, Object> evaluatePatientByLibraryAndExpressions(CqlRequestDTO requestDTO) {
-        IParser iParser = CqlUtils.getFhirContext().newJsonParser();
-        Bundle resourceBundle = iParser.parseResource(Bundle.class, requestDTO.getResourceBundle());
-        Bundle formatedBundle = getFormatedResourceBundle(resourceBundle);
-        return evaluate(formatedBundle, requestDTO.getLibraries(), requestDTO.getExpressions());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Map<String, Object> getResultByPatientId(String patientId) {
-        Logger.logInfo(StringUtil.concatString("Retrieving result for the Patient id: ", patientId));
-        CqlResult cqlResult = cqlResultRepository.findByPatientIdAndIsLatestTrue(patientId);
-        if (Objects.isNull(cqlResult)) {
-            throw new DataNotFoundException(1011);
-        }
-        return cqlResult.getResults();
     }
 
     /**
@@ -197,17 +161,6 @@ public class CqlServiceImpl implements CqlService {
                 : StringUtil.concatString(fhirServerUrl, Constants.FORWARD_SLASH);
         String tenant = StringUtil.isBlank(districtCode) ? CqlConstants.ALL_PARTITIONS_TENANT_NAME : districtCode;
         return StringUtil.concatString(base, tenant, Constants.FORWARD_SLASH);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void clearCqlAncTerminology() {
-        Logger.logInfo("Clearing the CQL builder");
-        libraryLoader = null;
-        terminologyProvider = null;
-        modelResolver = null;
     }
 
     /**

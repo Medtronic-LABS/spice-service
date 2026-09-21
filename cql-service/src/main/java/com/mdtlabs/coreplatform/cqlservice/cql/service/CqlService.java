@@ -27,36 +27,6 @@ public interface CqlService {
 
     /**
      * <p>
-     * This method is used to evaluate the patient details by given library and expressions.
-     * </p>
-     *
-     * @param requestDTO the requestDTO contains the patient details,library, and expressions.
-     * @return the evaluated results.
-     */
-    Map<String, Object> evaluatePatientByLibraryAndExpressions(CqlRequestDTO requestDTO);
-
-    /**
-     * <p>
-     * This method is used to evaluate the patient details.
-     * </p>
-     *
-     * @param requestDTO the requestDTO contains the patient details.
-     * @return the evaluated results.
-     */
-    Map<String, Object> evaluatePatient(CqlRequestDTO requestDTO);
-
-    /**
-     * <p>
-     * This method is used to retrieve the evaluated result for patient by given patientId.
-     * </p>
-     *
-     * @param patientId the id of the patient.
-     * @return the evaluated results.
-     */
-    Map<String, Object> getResultByPatientId(String patientId);
-
-    /**
-     * <p>
      * This method is used to retrieve the evaluated anc results for the patient by given patientId.
      * </p>
      *
@@ -89,11 +59,4 @@ public interface CqlService {
      * @return the evaluated results.
      */
     Map<String, Object> evaluateByEncounter(String encounterId, String districtCode);
-
-    /**
-     * <p>
-     * This method is used to clear and rest the cql and terminology builder.
-     * </p>
-     */
-    void clearCqlAncTerminology();
 }

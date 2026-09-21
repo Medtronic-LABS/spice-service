@@ -22,7 +22,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.BirthHistoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewCreateDTO;
@@ -420,21 +419,6 @@ public class MedicalReviewController {
     }
 
     /**
-     * Creates PNC child member details
-     * <p>
-     * This endpoint processes a POST request containing a {@link HouseholdMemberDTO} with the member details
-     * </p>
-     *
-     * @param householdMemberDTO The {@link HouseholdMemberDTO} containing the member details
-     * @return A {@link SuccessResponse} containing the success code and HTTP status
-     */
-    @PostMapping("/pnc-child/create")
-    public SuccessResponse<String> createPncChild(@RequestBody HouseholdMemberDTO householdMemberDTO) {
-        medicalReviewService.createPncChild(householdMemberDTO);
-        return new SuccessResponse<>(SuccessCode.HOUSEHOLD_MEMBER_SAVE, HttpStatus.OK);
-    }
-
-    /**
      * <p>
      * Used to create or update the patient status
      * <p/>
@@ -510,19 +494,6 @@ public class MedicalReviewController {
     @PostMapping("/ncd/history-list")
     public SuccessResponse<NCDMedicalReviewHistoryDTO> getNCDMedicalReviewHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
         return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_LIST, medicalReviewService.getNCDMedicalReviewHistory(medicalReviewRequestDTO), HttpStatus.OK);
-    }
-
-    /**
-     * The function  retrieves the NCD medical review summary history
-     * based on the provided `MedicalReviewRequestDTO`.
-     *
-     * @param medicalReviewRequestDTO {@link MedicalReviewRequestDTO} It contains details such as patient information, medical
-     *                                history, and any other relevant data needed to retrieve the NCD history
-     * @return {@link SuccessResponse} The history based on given request is retrieved.
-     */
-    @PostMapping("/ncd/history-summary")
-    public SuccessResponse<NCDMedicalReviewHistoryDTO> getNCDMedicalReviewSummaryHistory(@RequestBody MedicalReviewRequestDTO medicalReviewRequestDTO) {
-        return new SuccessResponse<>(SuccessCode.GET_MEDICAL_REVIEW_SUMMARY, medicalReviewService.getNCDMedicalReviewSummaryHistory(medicalReviewRequestDTO), HttpStatus.OK);
     }
 
     /**

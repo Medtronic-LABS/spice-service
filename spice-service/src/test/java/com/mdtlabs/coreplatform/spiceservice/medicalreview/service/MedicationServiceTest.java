@@ -467,19 +467,6 @@ class MedicationServiceTest {
     }
 
     @Test
-    void getNCDMedicalReviewSummaryHistory() {
-        //given
-        MedicalReviewRequestDTO requestDTO = TestDataProvider.getMedicalReviewRequestDTO();
-
-        //when
-        when(fhirServiceApiInterface.getNCDMedicalReviewSummaryHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO)).thenReturn(new NCDMedicalReviewHistoryDTO());
-
-        //then
-        NCDMedicalReviewHistoryDTO response = medicalReviewService.getNCDMedicalReviewSummaryHistory(requestDTO);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
     void testUpdateViewStatus() {
         //given
         RequestDTO request = TestDataProvider.getRequestDTO();
@@ -493,16 +480,6 @@ class MedicationServiceTest {
         Boolean actualResponse = medicalReviewService.updateViewCount(request);
         Assertions.assertNotNull(actualResponse);
         Assertions.assertEquals(Boolean.TRUE, actualResponse);
-    }
-
-    @Test
-    void createPncChild() {
-        HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
-        //when
-        doNothing().when(fhirServiceApiInterface).createPncChild(TestConstants.BEARER_TEST, TestConstants.CLIENT, householdMemberDTO);
-        //then
-        medicalReviewService.createPncChild(householdMemberDTO);
-        Mockito.verify(fhirServiceApiInterface).createPncChild(TestConstants.BEARER_TEST, TestConstants.CLIENT, householdMemberDTO);
     }
 
     @Test

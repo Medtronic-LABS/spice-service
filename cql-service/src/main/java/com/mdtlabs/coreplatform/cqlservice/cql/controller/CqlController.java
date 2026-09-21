@@ -37,47 +37,6 @@ public class CqlController {
 
     /**
      * <p>
-     * This method is used to evaluate the patient for the specified expressions.
-     * </p>
-     *
-     * @param requestDTO the requestDto that contains the library, expression and the patient request.
-     * @return the result as a response.
-     */
-    @PostMapping("/expression")
-    public ResponseEntity<Map<String, Object>> evaluatePatientByLibraryAndExpressions(
-            @RequestBody CqlRequestDTO requestDTO) {
-        return new ResponseEntity<>(cqlService.evaluatePatientByLibraryAndExpressions(requestDTO),
-                HttpStatus.OK);
-    }
-
-    /**
-     * <p>
-     * This method is used to evaluate the patient for the specified library.
-     * </p>
-     *
-     * @param requestDTO the requestDto that contains the library and patient request.
-     * @return the result as a response.
-     */
-    @PostMapping("/library")
-    public ResponseEntity<Map<String, Object>> evaluatePatientByLibrary(@RequestBody CqlRequestDTO requestDTO) {
-        return new ResponseEntity<>(cqlService.evaluatePatientByLibrary(requestDTO), HttpStatus.OK);
-    }
-
-    /**
-     * <p>
-     * This method is used to evaluate the patient for the predefined cql library.
-     * </p>
-     *
-     * @param requestDTO the requestDto that contains the requests.
-     * @return the result as a response.
-     */
-    @PostMapping("/evaluate")
-    public ResponseEntity<Map<String, Object>> evaluatePatient(@RequestBody CqlRequestDTO requestDTO) {
-        return new ResponseEntity<>(cqlService.evaluatePatient(requestDTO), HttpStatus.OK);
-    }
-
-    /**
-     * <p>
      * This method is used to evaluate the cql for the patient by the specified encounter id.
      * </p>
      *
@@ -92,20 +51,6 @@ public class CqlController {
             @RequestParam(name = Constants.ID) String encounterId,
             @RequestParam(name = CqlConstants.DISTRICT_CODE_PARAM, required = false) String districtCode) {
         return new ResponseEntity<>(cqlService.evaluateByEncounter(encounterId, districtCode), HttpStatus.OK);
-    }
-
-    /**
-     * <p>
-     * This method is used to retrieve the evaluated result of the patient by given patient id.
-     * </p>
-     *
-     * @param patientId the id of the patient.
-     * @return the result of the patient.
-     */
-    @GetMapping("/result")
-    public ResponseEntity<Map<String, Object>> getResultByPatientId(
-            @RequestParam(name = Constants.ID) String patientId) {
-        return new ResponseEntity<>(cqlService.getResultByPatientId(patientId), HttpStatus.OK);
     }
 
     /**
@@ -133,18 +78,5 @@ public class CqlController {
     @PostMapping("/anc-result/list")
     public ResponseEntity<List<AncResultDTO>> getAncResultByVillages(@RequestBody CqlRequestDTO requestDTO) {
         return new ResponseEntity<>(cqlService.getAncResultByVillageIdsAndCreatedAtDate(requestDTO), HttpStatus.OK);
-    }
-
-    /**
-     * <p>
-     * This method is used to clear the cql and terminology builders.
-     * </p>
-     *
-     * @return the success response.
-     */
-    @GetMapping("/clear")
-    public ResponseEntity<String> clearCqlAndTerminology() {
-        cqlService.clearCqlAncTerminology();
-        return new ResponseEntity<>("Cleared Successfully", HttpStatus.OK);
     }
 }

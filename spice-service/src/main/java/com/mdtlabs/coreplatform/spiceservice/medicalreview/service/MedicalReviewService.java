@@ -10,7 +10,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSummaryDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewTBDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TBSummaryDetailsDTO;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.IccmResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.LifestyleResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MedicalReviewCreateDTO;
@@ -299,13 +298,6 @@ public interface MedicalReviewService {
     MotherNeonateDTO getLabourMotherAndNeonateDetails(RequestDTO requestDTO);
 
     /**
-     * Save Pnc Child Details.
-     *
-     * @param householdMemberDTO Pnc Medical Review child Details.
-     */
-    void createPncChild(HouseholdMemberDTO householdMemberDTO);
-
-    /**
      * <p>
      * Used to create or update the patient status
      * <p/>
@@ -360,16 +352,6 @@ public interface MedicalReviewService {
      * @return {@link NCDMedicalReviewHistoryDTO} The history based on given request is retrieved.
      */
     NCDMedicalReviewHistoryDTO getNCDMedicalReviewHistory(MedicalReviewRequestDTO medicalReviewRequestDTO);
-
-    /**
-     * The function  retrieves the NCD medical review summary history
-     * based on the provided `MedicalReviewRequestDTO`.
-     *
-     * @param medicalReviewRequestDTO {@link MedicalReviewRequestDTO} It contains details such as patient information, medical
-     *                                history, and any other relevant data needed to retrieve the NCD history
-     * @return {@link NCDMedicalReviewHistoryDTO} The history based on given request is retrieved.
-     */
-    NCDMedicalReviewHistoryDTO getNCDMedicalReviewSummaryHistory(MedicalReviewRequestDTO medicalReviewRequestDTO);
 
     /**
      * <p>

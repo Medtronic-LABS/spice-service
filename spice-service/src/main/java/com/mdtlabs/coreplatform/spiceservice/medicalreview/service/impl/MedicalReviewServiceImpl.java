@@ -803,14 +803,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
     /**
      * {@inheritDoc}
      */
-    @Override
-    public void createPncChild(HouseholdMemberDTO householdMemberDTO) {
-        fhirServiceApiInterface.createPncChild(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     public PatientStatusDTO createPatientStatus(PatientStatusDTO patientStatusDto) {
         PatientStatusDTO response = fhirServiceApiInterface.createPatientStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 patientStatusDto);
@@ -1203,14 +1195,6 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     public NCDMedicalReviewHistoryDTO getNCDMedicalReviewHistory(MedicalReviewRequestDTO medicalReviewRequestDTO) {
         return fhirServiceApiInterface.getNCDMedicalReviewHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                medicalReviewRequestDTO);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public NCDMedicalReviewHistoryDTO getNCDMedicalReviewSummaryHistory(MedicalReviewRequestDTO medicalReviewRequestDTO) {
-        return fhirServiceApiInterface.getNCDMedicalReviewSummaryHistory(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 medicalReviewRequestDTO);
     }
 

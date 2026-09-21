@@ -285,19 +285,6 @@ class MedicalReviewControllerTest {
     }
 
     @Test
-    void createPncChild() {
-        //given
-        HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
-
-        //when
-        doNothing().when(medicalReviewService).createPncChild(householdMemberDTO);
-
-        //then
-        SuccessResponse<String> response = medicalReviewController.createPncChild(householdMemberDTO);
-        Assertions.assertNotNull(response);
-    }
-
-    @Test
     void getMedicalReviewCountTest() {
         //given
         RequestDTO request = TestDataProvider.getRequestDTO();
@@ -323,20 +310,6 @@ class MedicalReviewControllerTest {
 
         //then
         SuccessResponse<NCDMedicalReviewHistoryDTO> response = medicalReviewController.getNCDMedicalReviewHistory(medicalReviewRequestDTO);
-        assertNotNull(response);
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
-
-    @Test
-    void getNCDMedicalReviewSummaryHistory() {
-        //given
-        MedicalReviewRequestDTO medicalReviewRequestDTO = TestDataProvider.getMedicalReviewRequestDTO();
-
-        //when
-        when(medicalReviewService.getNCDMedicalReviewSummaryHistory(medicalReviewRequestDTO)).thenReturn(new NCDMedicalReviewHistoryDTO());
-
-        //then
-        SuccessResponse<NCDMedicalReviewHistoryDTO> response = medicalReviewController.getNCDMedicalReviewSummaryHistory(medicalReviewRequestDTO);
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }

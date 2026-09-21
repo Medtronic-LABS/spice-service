@@ -6,7 +6,6 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Assertions;
@@ -23,7 +22,6 @@ import com.mdtlabs.coreplatform.cqlservice.cql.service.CqlService;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.AncResultDTO;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.CqlRequestDTO;
 import com.mdtlabs.coreplatform.cqlservice.util.TestConstants;
-import com.mdtlabs.coreplatform.cqlservice.util.TestDataProvider;
 
 @ExtendWith(MockitoExtension.class)
 class CqlControllerTest {
@@ -33,57 +31,6 @@ class CqlControllerTest {
 
     @InjectMocks
     private CqlController cqlController;
-
-    @Test
-    void evaluatePatientByLibraryAndExpressions() {
-        //given
-        CqlRequestDTO cqlRequestDTO = TestDataProvider.getCqlRequestDTO();
-        Map<String, Object> result = Map.of(CqlConstants.PATIENT, Constants.EMPTY);
-
-        //when
-        when(cqlService.evaluatePatientByLibraryAndExpressions(cqlRequestDTO)).thenReturn(result);
-
-        //then
-        ResponseEntity<Map<String, Object>> actual =
-                cqlController.evaluatePatientByLibraryAndExpressions(cqlRequestDTO);
-        assertEquals(actual.getBody(), result);
-        assertNotNull(actual.getBody());
-        assertFalse(actual.getBody().isEmpty());
-    }
-
-    @Test
-    void evaluatePatientByLibrary() {
-        //given
-        CqlRequestDTO cqlRequestDTO = TestDataProvider.getCqlRequestDTO();
-        Map<String, Object> result = Map.of(CqlConstants.PATIENT, Constants.EMPTY);
-
-        //when
-        when(cqlService.evaluatePatientByLibrary(cqlRequestDTO)).thenReturn(result);
-
-        //then
-        ResponseEntity<Map<String, Object>> actual =
-                cqlController.evaluatePatientByLibrary(cqlRequestDTO);
-        assertEquals(actual.getBody(), result);
-        assertNotNull(actual.getBody());
-        assertFalse(actual.getBody().isEmpty());
-    }
-
-    @Test
-    void evaluatePatient() {
-        //given
-        CqlRequestDTO cqlRequestDTO = TestDataProvider.getCqlRequestDTO();
-        Map<String, Object> result = Map.of(CqlConstants.PATIENT, Constants.EMPTY);
-
-        //when
-        when(cqlService.evaluatePatient(cqlRequestDTO)).thenReturn(result);
-
-        //then
-        ResponseEntity<Map<String, Object>> actual =
-                cqlController.evaluatePatient(cqlRequestDTO);
-        assertEquals(actual.getBody(), result);
-        assertNotNull(actual.getBody());
-        assertFalse(actual.getBody().isEmpty());
-    }
 
     @Test
     void evaluateByEncounterId() {
@@ -96,22 +43,6 @@ class CqlControllerTest {
         //then
         ResponseEntity<Map<String, Object>> actual =
                 cqlController.evaluateByEncounterId(TestConstants.ONE, null);
-        assertEquals(actual.getBody(), result);
-        assertNotNull(actual.getBody());
-        assertFalse(actual.getBody().isEmpty());
-    }
-
-    @Test
-    void getResultByPatientId() {
-        //given
-        Map<String, Object> result = Map.of(CqlConstants.PATIENT, Constants.EMPTY);
-
-        //when
-        when(cqlService.getResultByPatientId(TestConstants.ONE)).thenReturn(result);
-
-        //then
-        ResponseEntity<Map<String, Object>> actual =
-                cqlController.getResultByPatientId(TestConstants.ONE);
         assertEquals(actual.getBody(), result);
         assertNotNull(actual.getBody());
         assertFalse(actual.getBody().isEmpty());
@@ -131,21 +62,6 @@ class CqlControllerTest {
         assertEquals(actual.getBody(), result);
         assertNotNull(actual.getBody());
         assertFalse(actual.getBody().isEmpty());
-    }
-
-    @Test
-    void clearCqlAndTerminology() {
-        //given
-        String result = "Cleared Successfully";
-
-        //when
-        doNothing().when(cqlService).clearCqlAncTerminology();
-
-        //then
-        ResponseEntity<String> actual =
-                cqlController.clearCqlAndTerminology();
-        assertEquals(actual.getBody(), result);
-        assertNotNull(actual.getBody());
     }
 
     @Test
