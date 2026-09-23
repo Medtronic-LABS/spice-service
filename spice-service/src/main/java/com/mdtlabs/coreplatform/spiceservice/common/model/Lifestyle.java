@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.hibernate.annotations.Type;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
@@ -32,7 +34,7 @@ public class Lifestyle extends MetaBaseEntity {
     @Column(name = FieldConstants.TYPE)
     private String type;
 
-    @Type(value = JsonBinaryType.class)
+	@JdbcTypeCode(SqlTypes.JSON)
     @Column(name = FieldConstants.ANSWERS, columnDefinition = "jsonb")
     private List<Map<String, Object>> answers;
 

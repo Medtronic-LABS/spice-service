@@ -7,9 +7,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
-import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import lombok.Data;
-import org.hibernate.annotations.Type;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
@@ -32,9 +32,8 @@ public class FormMetaUi extends BaseEntity {
     @Column(name = FieldConstants.FORMNAME)
     private String formName;
 
-    @Type(value = JsonBinaryType.class)
+	@JdbcTypeCode(SqlTypes.JSON)
     @Column(name = FieldConstants.COMPONENTS, columnDefinition = "jsonb")
     private List<Map<String, Object>> components;
 
 }
-

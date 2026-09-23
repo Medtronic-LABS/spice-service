@@ -5,13 +5,14 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.hibernate.annotations.Type;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
-import com.vladmihalcea.hibernate.type.array.ListArrayType;
 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 
 import jakarta.persistence.Column;
@@ -30,15 +31,16 @@ public class Menu extends BaseEntity {
     @Column(name = FieldConstants.ROLE_NAME)
     private String roleName;
 
-    @Type(value = JsonBinaryType.class)
+	@JdbcTypeCode(SqlTypes.JSON)
     @Column(name = FieldConstants.MENU, columnDefinition = "jsonb")
     private List<Map<String, Object>> menus;
 
-    @Type(value = ListArrayType.class)
     @Column(name = FieldConstants.META, columnDefinition = "varchar[]")
+    @JdbcTypeCode(SqlTypes.ARRAY)
     private List<String> meta;
 
     @Column(name = FieldConstants.META_FORMS, columnDefinition = "varchar[]")
+    @JdbcTypeCode(SqlTypes.ARRAY)
     private List<String> metaForms;
 
     @Type(value = JsonBinaryType.class)
@@ -49,6 +51,7 @@ public class Menu extends BaseEntity {
     private Long countryId;
 
     @Column(name = FieldConstants.APP_TYPES, columnDefinition = "text[]")
+    @JdbcTypeCode(SqlTypes.ARRAY)
     private List<String> appTypes;
 
     public List<Map<String, Object>> getMenus() {

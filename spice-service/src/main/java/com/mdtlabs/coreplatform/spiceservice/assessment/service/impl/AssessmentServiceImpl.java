@@ -1010,7 +1010,8 @@ public class AssessmentServiceImpl implements AssessmentService {
                 Map<String, Object> requestData = assessmentDTO instanceof Map
                         ? (Map<String, Object>) assessmentDTO
                         : objectMapper.convertValue(assessmentDTO, Map.class);
-                objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+                objectMapper.setDefaultPropertyInclusion(JsonInclude.Value.construct(
+                        JsonInclude.Include.NON_NULL, JsonInclude.Include.ALWAYS));
                 offlineSyncLog.setRequestData(requestData);
                 offlineSyncLog.setMethodName(Constants.OFFLINE_ASSESSMENT_CREATE);
                 offlineApiInterface.saveOfflineSyncLog(CommonUtil.getAuthToken(), userDTO.getClient(), offlineSyncLog);

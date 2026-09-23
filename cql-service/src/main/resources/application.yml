@@ -31,9 +31,10 @@ spring:
       pool-name: CqlHikariCP
   jpa:
     open-in-view: ${JPA_OPEN_IN_VIEW:true}
-  redis:
-    host: ${REDIS_HOST}
-    port: ${REDIS_PORT}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
 
 springdoc:
   packagesToScan: com.mdtlabs.coreplatform.cqlservice
@@ -75,7 +76,7 @@ management:
       enabled: true
   endpoint:
     info:
-      enabled: true
+      access: read-only
 info:
   git:
     commit: ${GIT_COMMIT:unknown}
