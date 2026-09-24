@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.impl;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -206,7 +207,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         // 6. Assign sub-villages if provided
         if (assignmentDTO.getSubVillageIds() != null && !assignmentDTO.getSubVillageIds().isEmpty()) {
-            assignSubVillagesToSs(ss.getId(), assignmentDTO.getSubVillageIds());
+            assignSubVillagesToSs(ss.getId(), assignmentDTO.getSubVillageIds(), assignmentDTO.getEffectiveFrom(), assignmentDTO.getEffectiveTo());
         }
 
         // 7. Return DTO with sub-villages
@@ -278,7 +279,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         // 6. Update sub-village assignments
         if (assignmentDTO.getSubVillageIds() != null) {
-            updateSubVillageAssignments(id, assignmentDTO.getSubVillageIds());
+            updateSubVillageAssignments(id, assignmentDTO.getSubVillageIds(), assignmentDTO.getEffectiveFrom(), assignmentDTO.getEffectiveTo());
         }
 
         // 7. Return updated DTO
@@ -376,7 +377,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
                 || assignments == null || assignments.isEmpty()) {
             return;
         }
-        Map<Long, java.util.Date> assignedAtBySubVillageId = assignments.stream()
+        Map<Long, Date> assignedAtBySubVillageId = assignments.stream()
                 .collect(Collectors.toMap(SsSubVillage::getSubVillageId, SsSubVillage::getCreatedAt,
                         (first, second) -> first));
         dto.getSubVillages().forEach(subVillage ->
@@ -453,7 +454,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      * @return Assignment rows soft-deleted at the same moment as the SS.
      */
     private List<SsSubVillage> filterAssignmentsAtDeletion(List<SsSubVillage> deletedAssignments,
-            java.util.Date ssDeletedAt) {
+            Date ssDeletedAt) {
         if (deletedAssignments.isEmpty() || ssDeletedAt == null) {
             return Collections.emptyList();
         }
@@ -524,7 +525,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         Long userId = getUserIdFromContext();
         // Shared stamp so assignment history can be reconstructed by exact updatedAt match.
-        java.util.Date deletedAt = new java.util.Date();
+        Date deletedAt = new Date();
 
         // Bulk soft delete SS records using query-based update
         shasthyaShebikaRepository.softDeleteByIds(ssIds, userId, deletedAt);
@@ -729,6 +730,8 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         dto.setSubVillageIds(item.getSubVillageIds());
         dto.setShasthyaKormiId(shasthyaKormiId);
         dto.setIsActive(item.getIsActive());
+        dto.setEffectiveFrom(item.getEffectiveFrom());
+        dto.setEffectiveTo(item.getEffectiveTo());
         return dto;
     }
 
@@ -812,7 +815,8 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         for (int i = 0; i < entities.size(); i++) {
             List<Long> subVillageIds = assignments.get(i).getSubVillageIds();
             if (subVillageIds != null && !subVillageIds.isEmpty()) {
-                assignSubVillagesToSs(entities.get(i).getId(), subVillageIds);
+                ShasthyaShebikaAssignmentDTO dto = assignments.get(i);
+                assignSubVillagesToSs(entities.get(i).getId(), subVillageIds, dto.getEffectiveFrom(), dto.getEffectiveTo());
             }
         }
     }
@@ -955,7 +959,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         for (ShasthyaShebikaItemDTO item : updateItems) {
             boolean newA = item.getIsActive() != null ? item.getIsActive() : Boolean.TRUE.equals(oldActive.get(item.getId()));
             if (newA && item.getSubVillageIds() != null) {
-                updateSubVillageAssignments(item.getId(), item.getSubVillageIds());
+                updateSubVillageAssignments(item.getId(), item.getSubVillageIds(), item.getEffectiveFrom(), item.getEffectiveTo());
             }
         }
     }
@@ -1075,7 +1079,8 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      * @param ssId          The SS ID.
      * @param subVillageIds List of sub-village IDs to assign.
      */
-    private void assignSubVillagesToSs(Long ssId, List<Long> subVillageIds) {
+    private void assignSubVillagesToSs(Long ssId, List<Long> subVillageIds, Date requestedFrom,
+            Date requestedTo) {
         if (subVillageIds == null || subVillageIds.isEmpty()) {
             return;
         }
@@ -1083,6 +1088,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         List<SsSubVillage> assignments = new ArrayList<>();
         Long userId = getUserIdFromContext();
         Long tenantId = UserSelectedTenantContextHolder.get();
+        Date effectiveFrom = requestedFrom != null ? requestedFrom : new Date();
 
         for (Long subVillageId : subVillageIds) {
             // Double-check availability before assignment (defense in depth)
@@ -1098,6 +1104,13 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             assignment.setTenantId(tenantId);
             assignment.setCreatedBy(userId);
             assignment.setUpdatedBy(userId);
+            assignment.setEffectiveFrom(effectiveFrom);
+            assignment.setEffectiveTo(requestedTo);
+            assignment.setDeletedAt(requestedTo);
+            if (requestedTo != null) {
+                assignment.setActive(false);
+                assignment.setDeleted(true);
+            }
             assignments.add(assignment);
         }
 
@@ -1118,7 +1131,8 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      * @param ssId          The SS ID.
      * @param subVillageIds Ordered list of desired sub-village IDs from the request payload.
      */
-    private void updateSubVillageAssignments(Long ssId, List<Long> subVillageIds) {
+    private void updateSubVillageAssignments(Long ssId, List<Long> subVillageIds, Date requestedFrom,
+            Date requestedTo) {
         Set<Long> requestedSubVillageIds = new HashSet<>(subVillageIds);
         List<SsSubVillage> existingAssignments = ssSubVillageRepository
                 .findByShasthyaShebikaIdAndIsDeletedFalse(ssId);
@@ -1133,12 +1147,19 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
                 reconciledSubVillageIds.add(subVillageId);
                 if (!assignment.isActive()) {
                     assignment.setActive(true);
+                    assignment.setDeleted(false);
+                    assignment.setDeletedAt(null);
+                    assignment.setEffectiveFrom(requestedFrom != null ? requestedFrom : new Date());
+                    assignment.setEffectiveTo(null);
                     assignment.setUpdatedBy(userId);
                     assignmentsToUpdate.add(assignment);
                 }
             } else {
                 assignment.setActive(false);
                 assignment.setDeleted(true);
+                Date closedAt = requestedTo != null ? requestedTo : new Date();
+                assignment.setDeletedAt(closedAt);
+                assignment.setEffectiveTo(closedAt);
                 assignment.setUpdatedBy(userId);
                 assignmentsToUpdate.add(assignment);
             }
@@ -1152,7 +1173,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
                 .filter(id -> !reconciledSubVillageIds.contains(id))
                 .toList();
         if (!toAdd.isEmpty()) {
-            assignSubVillagesToSs(ssId, toAdd);
+            assignSubVillagesToSs(ssId, toAdd, requestedFrom, requestedTo);
         }
     }
 
@@ -1276,6 +1297,10 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         }
         if (assignmentDTO.getShasthyaKormiId() == null) {
             throw new BadRequestException(1011, "Shasthya Kormi ID is required");
+        }
+        if (assignmentDTO.getEffectiveFrom() != null && assignmentDTO.getEffectiveTo() != null
+                && assignmentDTO.getEffectiveTo().before(assignmentDTO.getEffectiveFrom())) {
+            throw new BadRequestException(1011, "effectiveTo must not be before effectiveFrom");
         }
     }
 }

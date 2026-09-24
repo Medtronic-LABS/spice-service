@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.model.dto;
 
 import java.util.List;
+import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -40,4 +41,10 @@ public class ShasthyaShebikaItemDTO {
     @JsonProperty("isActive")
     @JsonAlias({ "active", "is_active", "isActive" })
     private Boolean isActive;
+
+    @JsonAlias("effective_from")
+    private Date effectiveFrom;
+
+    @JsonAlias("effective_to")
+    private Date effectiveTo;
 }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -1471,6 +1472,176 @@ class ShasthyaShebikaServiceImplTest {
 
             verify(ssSubVillageRepository).softDeleteByHealthFacilityOrganizationId(99L, 1L);
         }
+    }
+
+    // --- Effective-dating coverage (UHIS-2539 code review, PR feedback) ---
+
+    @Test
+    void testCreateShasthyaShebika_NormalAssign_EffectiveFromDefaultsToNow() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class);
+             MockedStatic<CommonUtil> commonUtilMock = org.mockito.Mockito.mockStatic(CommonUtil.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+            commonUtilMock.when(CommonUtil::getAuthToken).thenReturn(AUTH_TOKEN);
+            commonUtilMock.when(CommonUtil::getClient).thenReturn(CLIENT);
+
+            assignmentDTO.setSubVillageIds(List.of(101L));
+            // No effectiveFrom/effectiveTo on the request - the "normal assign" case.
+            when(shasthyaShebikaRepository.findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse("SS01", 1L))
+                    .thenReturn(Optional.empty());
+            when(subVillageService.getSubVillageBasicsByIds(List.of(101L))).thenReturn(List.of(subVillageDTO));
+            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+                    .thenReturn(Collections.emptyList());
+            when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
+            when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
+
+            long before = System.currentTimeMillis();
+            shasthyaShebikaService.createShasthyaShebika(assignmentDTO);
+            long after = System.currentTimeMillis();
+
+            org.mockito.ArgumentCaptor<List<SsSubVillage>> captor = org.mockito.ArgumentCaptor.forClass(List.class);
+            verify(ssSubVillageRepository).saveAll(captor.capture());
+            SsSubVillage saved = captor.getValue().get(0);
+
+            assertNotNull(saved.getEffectiveFrom());
+            assertTrue(saved.getEffectiveFrom().getTime() >= before && saved.getEffectiveFrom().getTime() <= after);
+            assertNull(saved.getEffectiveTo());
+            assertTrue(saved.isActive());
+            assertFalse(saved.isDeleted());
+        }
+    }
+
+    @Test
+    void testCreateShasthyaShebika_BackdatedAssign_InsertedPreClosed() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class);
+             MockedStatic<CommonUtil> commonUtilMock = org.mockito.Mockito.mockStatic(CommonUtil.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+            commonUtilMock.when(CommonUtil::getAuthToken).thenReturn(AUTH_TOKEN);
+            commonUtilMock.when(CommonUtil::getClient).thenReturn(CLIENT);
+
+            java.util.Date historicalFrom = new java.util.Date(0L);
+            java.util.Date historicalTo = new java.util.Date(86_400_000L);
+            assignmentDTO.setSubVillageIds(List.of(101L));
+            assignmentDTO.setEffectiveFrom(historicalFrom);
+            assignmentDTO.setEffectiveTo(historicalTo);
+
+            when(shasthyaShebikaRepository.findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse("SS01", 1L))
+                    .thenReturn(Optional.empty());
+            when(subVillageService.getSubVillageBasicsByIds(List.of(101L))).thenReturn(List.of(subVillageDTO));
+            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+                    .thenReturn(Collections.emptyList());
+            when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
+            when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
+
+            shasthyaShebikaService.createShasthyaShebika(assignmentDTO);
+
+            org.mockito.ArgumentCaptor<List<SsSubVillage>> captor = org.mockito.ArgumentCaptor.forClass(List.class);
+            verify(ssSubVillageRepository).saveAll(captor.capture());
+            SsSubVillage saved = captor.getValue().get(0);
+
+            // A historical assignment recovered by migration, already over by the time it's
+            // recorded, must land pre-closed - not as a currently-open row.
+            assertEquals(historicalFrom, saved.getEffectiveFrom());
+            assertEquals(historicalTo, saved.getEffectiveTo());
+            assertEquals(historicalTo, saved.getDeletedAt());
+            assertFalse(saved.isActive());
+            assertTrue(saved.isDeleted());
+        }
+    }
+
+    @Test
+    void testUpdateShasthyaShebika_Reactivation_ClearsEffectiveToAndAppliesRequestedFrom() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+
+            java.util.Date requestedFrom = new java.util.Date(0L);
+            assignmentDTO.setSubVillageIds(List.of(101L));
+            assignmentDTO.setEffectiveFrom(requestedFrom);
+
+            when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
+            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaIdIncludingInactive(1L))
+                    .thenReturn(List.of(101L));
+            when(subVillageService.getSubVillageBasicsByIds(List.of(101L))).thenReturn(List.of(subVillageDTO));
+            when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
+            when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
+
+            SsSubVillage inactiveExisting = new SsSubVillage();
+            inactiveExisting.setShasthyaShebikaId(1L);
+            inactiveExisting.setSubVillageId(101L);
+            inactiveExisting.setActive(false);
+            inactiveExisting.setDeleted(false);
+            inactiveExisting.setEffectiveTo(new java.util.Date());
+            when(ssSubVillageRepository.findByShasthyaShebikaIdAndIsDeletedFalse(1L))
+                    .thenReturn(List.of(inactiveExisting));
+
+            shasthyaShebikaService.updateShasthyaShebika(1L, assignmentDTO);
+
+            assertTrue(inactiveExisting.isActive());
+            assertFalse(inactiveExisting.isDeleted());
+            assertNull(inactiveExisting.getEffectiveTo());
+            assertEquals(requestedFrom, inactiveExisting.getEffectiveFrom());
+        }
+    }
+
+    @Test
+    void testUpdateShasthyaShebika_Close_StampsRequestedEffectiveTo() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class);
+             MockedStatic<UserSelectedTenantContextHolder> tenantContextHolderMock = org.mockito.Mockito.mockStatic(UserSelectedTenantContextHolder.class)) {
+
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            tenantContextHolderMock.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
+
+            java.util.Date requestedTo = new java.util.Date(0L);
+            assignmentDTO.setSubVillageIds(List.of(101L)); // 102 removed
+            assignmentDTO.setEffectiveTo(requestedTo);
+
+            when(shasthyaShebikaRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(1L)).thenReturn(ssEntity);
+            when(ssSubVillageRepository.findSubVillageIdsByShasthyaShebikaIdIncludingInactive(1L))
+                    .thenReturn(List.of(101L, 102L));
+            when(subVillageService.getSubVillageBasicsByIds(List.of(101L))).thenReturn(List.of(subVillageDTO));
+            when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
+            when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
+
+            SsSubVillage kept = new SsSubVillage();
+            kept.setShasthyaShebikaId(1L);
+            kept.setSubVillageId(101L);
+            kept.setActive(true);
+            kept.setDeleted(false);
+
+            SsSubVillage removed = new SsSubVillage();
+            removed.setShasthyaShebikaId(1L);
+            removed.setSubVillageId(102L);
+            removed.setActive(true);
+            removed.setDeleted(false);
+
+            when(ssSubVillageRepository.findByShasthyaShebikaIdAndIsDeletedFalse(1L))
+                    .thenReturn(List.of(kept, removed));
+
+            shasthyaShebikaService.updateShasthyaShebika(1L, assignmentDTO);
+
+            assertEquals(requestedTo, removed.getEffectiveTo());
+            assertEquals(requestedTo, removed.getDeletedAt());
+            assertFalse(removed.isActive());
+            assertTrue(removed.isDeleted());
+            assertNull(kept.getEffectiveTo());
+        }
+    }
+
+    @Test
+    void testValidateAssignmentDTO_EffectiveToBeforeEffectiveFrom_ThrowsBadRequest() {
+        assignmentDTO.setEffectiveFrom(new java.util.Date(86_400_000L));
+        assignmentDTO.setEffectiveTo(new java.util.Date(0L)); // before effectiveFrom
+
+        assertThrows(BadRequestException.class,
+                () -> shasthyaShebikaService.createShasthyaShebika(assignmentDTO));
     }
 }
 

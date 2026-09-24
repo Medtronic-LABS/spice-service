@@ -90,11 +90,16 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
 
     // Join casts the VARCHAR village_id side so idx_user_village_village (bigint) remains usable.
     // REFERRED window rewritten as a range on encounter_date so idx_call_register_encounter_date can apply.
+    // uv.is_active/is_deleted are filtered in the join itself, not just the SK's own record - once
+    // a village is reassigned, user_village keeps the closed historical row (UHIS-2538 effective
+    // dating), and without this filter a village with any reassignment history would fan out this
+    // call register to both the old and the new SK instead of just the current one.
     String GET_CALL_REGISTER_BY_VILLAGE_ID = "select cr.patient_id as patientId, cr.patient_status as patientStatus, " +
             "cr.is_completed as completed, cr.created_by as createdBy, cr.updated_by as updatedBy, cr.attempts as attempts ,cr" +
             ".encounter_type as encounterType, cr.visits as visits, cr.type as type , uv.user_id as " +
             "chwId, uv.village_id as villageId from " +
-            "call_register cr join user_village uv on uv.village_id = CAST(NULLIF(cr.village_id, '') AS bigint) AND cr.is_completed = false where" +
+            "call_register cr join user_village uv on uv.village_id = CAST(NULLIF(cr.village_id, '') AS bigint) " +
+            "AND uv.is_active = true AND uv.is_deleted = false AND cr.is_completed = false where" +
             " (COALESCE(:villageIds) is null OR (cr.village_id in (:villageIds))) " +
             "and (cast(:startDate as Date) is null OR ((cr.type = 'HH_VISIT' and cr.next_visit_date >= :startDate " +
             "and cr.next_visit_date <= :endDate) or (cr.type = 'REFERRED' and cr.encounter_date >= (:startDate - INTERVAL '2 days') " +
@@ -107,6 +112,7 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
             "cr.attempts as attempts ,cr.encounter_type as encounterType, cr.visits as visits, cr.type as type , uv.user_id as " +
             "chwId, uv.village_id as villageId from " +
             "call_register cr join user_village uv on uv.village_id = CAST(NULLIF(cr.village_id, '') AS bigint) " +
+            "AND uv.is_active = true AND uv.is_deleted = false " +
             "join call_register_detail crd on crd.call_register_id = cr.id where" +
             " (COALESCE(:villageIds) is null OR (cr.village_id in (:villageIds)))" +
             " and (cast(:startDate as Date) is null OR " +

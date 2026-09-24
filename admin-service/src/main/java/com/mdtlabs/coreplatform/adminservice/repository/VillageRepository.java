@@ -116,17 +116,23 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     String FIND_UNLINKED_VILLAGES_WITHOUT_USERS = "SELECT DISTINCT v.id AS id , v.name AS name, v.code AS villagecode,"
             + " v.country_id AS countryId, v.district_id AS districtId,v.chiefdom_id AS chiefdomId, hfv.health_facility_id as healthFacilityId "
             + " FROM village AS v LEFT JOIN health_facility_village hfv ON hfv.village_id = v.id "
-            + " LEFT JOIN user_village uv ON uv.village_id = v.id WHERE "
+            // Restricted in the join condition, not WHERE: this is a LEFT JOIN, so a closed
+            // (is_active=false/is_deleted=true) historical row must not match at all - otherwise
+            // a village whose only user_village row is a closed one would look "linked" to that
+            // row's user forever instead of falling through to the NULL/unlinked case.
+            + " LEFT JOIN user_village uv ON uv.village_id = v.id AND uv.is_active = true AND uv.is_deleted = false WHERE "
             + " hfv.health_facility_id IN (SELECT hf.id FROM health_facility hf WHERE tenant_id IN (:tenantIds)) "
             + " AND (uv.user_id IS NULL OR uv.user_id = :userId) AND v.is_deleted=false AND v.is_active=true";
 
     String GET_USER_LINKED_VILLAGES = "SELECT * FROM village v JOIN user_village uv ON uv.village_id = v.id WHERE v.id "
-            + "in (:tenantIds) AND v.is_active=true AND v.is_deleted=false";
+            + "in (:tenantIds) AND v.is_active=true AND v.is_deleted=false "
+            + "AND uv.is_active=true AND uv.is_deleted=false";
 
     String EXISTS_USER_LINKED_VILLAGES_IN_TENANT = "SELECT EXISTS (SELECT 1 FROM user_village uv "
             + "JOIN \"user\" u ON u.id = uv.user_id AND u.is_active = true AND u.is_deleted = false "
             + "JOIN village v ON v.id = uv.village_id AND v.is_active = true AND v.is_deleted = false "
             + "WHERE uv.village_id IN (:villageIds) "
+            + "AND uv.is_active = true AND uv.is_deleted = false "
             + "AND (EXISTS (SELECT 1 FROM user_organization uo WHERE uo.user_id = u.id AND uo.organization_id = :tenantId) "
             + "OR EXISTS (SELECT 1 FROM insight_user_organization iuo WHERE iuo.user_id = u.id AND iuo.organization_id = :tenantId) "
             + "OR EXISTS (SELECT 1 FROM report_user_organization ruo WHERE ruo.user_id = u.id AND ruo.organization_id = :tenantId) "

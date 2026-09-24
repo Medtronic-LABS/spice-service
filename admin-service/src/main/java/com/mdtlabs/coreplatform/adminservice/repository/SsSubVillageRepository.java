@@ -161,6 +161,8 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
     @Query("UPDATE SsSubVillage ssv SET " +
            "ssv.isActive = false, " +
            "ssv.isDeleted = true, " +
+           "ssv.deletedAt = :deletedAt, " +
+           "ssv.effectiveTo = :deletedAt, " +
            "ssv.updatedBy = :userId, " +
            "ssv.updatedAt = :deletedAt " +
            "WHERE ssv.shasthyaShebikaId IN :ssIds " +
@@ -176,6 +178,16 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
      * when an SS is deactivated and re-locked when an SS is reactivated.
      * Only operates on non-deleted records.
      * </p>
+     * <p>
+     * Deliberately always stamps "now" for both dates, with no backdating override (unlike
+     * {@code assignSubVillagesToSs}/{@code updateSubVillageAssignments}, which take an explicit
+     * {@code effectiveFrom}/{@code effectiveTo}): this method backs only the live SUPER_ADMIN-only
+     * activate/deactivate action (see {@code ShasthyaShebikaController}), an "act now" operation
+     * with no historical-backdating need. Confirmed (code review, UHIS-2539) that this path is not
+     * reachable from the migration's write path - neither this repo's own code nor the
+     * {@code data_migration} repo call {@code /shasthya-shebika/activate} or {@code /deactivate}
+     * anywhere. If that ever changes, wire the same override through here too.
+     * </p>
      *
      * @param ssIds List of Shasthya Shebika IDs.
      * @param isActive The active status to set (true to activate, false to deactivate).
@@ -185,6 +197,8 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
     @Modifying
     @Query("UPDATE SsSubVillage ssv SET " +
            "ssv.isActive = :isActive, " +
+           "ssv.effectiveFrom = CASE WHEN :isActive = true THEN CURRENT_TIMESTAMP ELSE ssv.effectiveFrom END, " +
+           "ssv.effectiveTo = CASE WHEN :isActive = false THEN CURRENT_TIMESTAMP ELSE NULL END, " +
            "ssv.updatedBy = :userId, " +
            "ssv.updatedAt = CURRENT_TIMESTAMP " +
            "WHERE ssv.shasthyaShebikaId IN :ssIds " +
@@ -213,7 +227,7 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
      */
     @Modifying
     @Query(value = "UPDATE ss_sub_village " +
-                   "SET is_active = false, is_deleted = true, updated_by = :userId, updated_at = CURRENT_TIMESTAMP " +
+                   "SET is_active = false, is_deleted = true, deleted_at = CURRENT_TIMESTAMP, effective_to = CURRENT_TIMESTAMP, updated_by = :userId, updated_at = CURRENT_TIMESTAMP " +
                    "WHERE id IN (" +
                    "    SELECT ssv.id FROM ss_sub_village ssv " +
                    "    INNER JOIN shasthya_shebika ss ON ssv.shasthya_shebika_id = ss.id " +
@@ -332,4 +346,3 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
         return activeStatusBySubVillageId;
     }
 }
-
