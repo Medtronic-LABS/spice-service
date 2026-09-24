@@ -160,10 +160,10 @@ management:
         include: "info,health"
   info:
     env:
-      access: read-only
+      enabled: true
   endpoint:
     info:
-      enabled: true
+      access: read-only
 info:
   git:
     commit: ${GIT_COMMIT:unknown}
