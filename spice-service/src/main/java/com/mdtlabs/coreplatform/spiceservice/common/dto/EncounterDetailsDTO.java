@@ -47,6 +47,8 @@ public class EncounterDetailsDTO {
 
     private String villageId;
 
+    private String shasthyaShebikaId;
+
     private String type;
 
     /** Pregnancy episode ID from mobile; groups ANC, PNC, PW Profile, Pregnancy Outcome for same pregnancy. */

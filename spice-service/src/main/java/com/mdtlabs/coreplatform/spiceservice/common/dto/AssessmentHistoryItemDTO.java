@@ -17,6 +17,8 @@ public class AssessmentHistoryItemDTO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private String householdMemberId;
+    /** SS (Shasthya Shebika) tagged when this assessment's Encounter was created (UHIS-2556); may be {@code null}. */
+    private String shasthyaShebikaId;
     private Map<String, String> observations;
     private String practitionerId;
     private String serviceProvidedByName;
