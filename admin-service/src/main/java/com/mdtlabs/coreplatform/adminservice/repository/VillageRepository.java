@@ -216,7 +216,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      * @param id The unique identifier of the Village entity to retrieve.
      * @return The Village memberSequence if found and active, null otherwise.
      */
-    @Procedure(name = "getMemberSequenceByVillageId")
+    @Procedure(procedureName = "getMemberSequenceByVillageId", outputParameterName = "sequence")
     Long getMemberSequenceByVillageId(@Param ("villageId") Long id);
 
     /**
@@ -229,7 +229,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      * @param id The unique identifier of the Village entity to retrieve.
      * @return The Village household sequence if found and active, null otherwise.
      */
-    @Procedure(name = "getHouseholdSequenceByVillageId")
+    @Procedure(procedureName = "getHouseholdSequenceByVillageId", outputParameterName = "sequence")
     Long getHouseholdSequenceByVillageId(@Param ("villageId") Long id);
 
 
