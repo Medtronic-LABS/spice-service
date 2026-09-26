@@ -41,6 +41,15 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
     List<SsSubVillage> findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(List<Long> subVillageIds);
 
     /**
+     * Find currently open assignments for the given sub-village IDs.
+     * Closed historical rows do not reserve a sub-village.
+     *
+     * @param subVillageIds List of sub-village IDs to check.
+     * @return List of currently open assignments.
+     */
+    List<SsSubVillage> findBySubVillageIdInAndEffectiveToIsNull(List<Long> subVillageIds);
+
+    /**
      * Check if a specific sub-village is already assigned to an SS.
      * <p>
      * Used for validation before assignment. Due to the unique constraint at database level,
@@ -52,6 +61,14 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
      * @return An Optional containing the SsSubVillage assignment if found, empty if available.
      */
     Optional<SsSubVillage> findBySubVillageIdAndIsActiveTrueAndIsDeletedFalse(Long subVillageId);
+
+    /**
+     * Check whether a sub-village has a currently open assignment.
+     *
+     * @param subVillageId The sub-village ID to check.
+     * @return An Optional containing the open assignment if found.
+     */
+    Optional<SsSubVillage> findBySubVillageIdAndEffectiveToIsNull(Long subVillageId);
 
     /**
      * Get all sub-villages assigned to a specific SS.

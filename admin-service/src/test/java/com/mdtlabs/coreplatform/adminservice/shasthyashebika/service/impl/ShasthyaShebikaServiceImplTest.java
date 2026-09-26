@@ -172,7 +172,7 @@ class ShasthyaShebikaServiceImplTest {
             subVillageDTO2.setId(102L);
             when(subVillageService.getSubVillageBasicsByIds(List.of(101L, 102L)))
                     .thenReturn(List.of(subVillageDTO, subVillageDTO2));
-            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+            when(ssSubVillageRepository.findBySubVillageIdInAndEffectiveToIsNull(anyList()))
                     .thenReturn(Collections.emptyList());
             when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
@@ -231,7 +231,7 @@ class ShasthyaShebikaServiceImplTest {
 
             SsSubVillage existingAssignment = new SsSubVillage();
             existingAssignment.setSubVillageId(101L);
-            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+            when(ssSubVillageRepository.findBySubVillageIdInAndEffectiveToIsNull(anyList()))
                     .thenReturn(List.of(existingAssignment));
 
             assertThrows(DataConflictException.class, () -> shasthyaShebikaService.createShasthyaShebika(assignmentDTO));
@@ -254,7 +254,7 @@ class ShasthyaShebikaServiceImplTest {
             subVillageDTO2.setId(102L);
             when(subVillageService.getSubVillageBasicsByIds(List.of(101L, 102L)))
                     .thenReturn(List.of(subVillageDTO, subVillageDTO2));
-            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+            when(ssSubVillageRepository.findBySubVillageIdInAndEffectiveToIsNull(anyList()))
                     .thenReturn(Collections.emptyList());
             when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
@@ -670,7 +670,7 @@ class ShasthyaShebikaServiceImplTest {
     void testGetUnavailableSubVillageIds() {
         SsSubVillage assignment = new SsSubVillage();
         assignment.setSubVillageId(101L);
-        when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(List.of(101L, 102L)))
+        when(ssSubVillageRepository.findBySubVillageIdInAndEffectiveToIsNull(List.of(101L, 102L)))
                 .thenReturn(List.of(assignment));
 
         List<Long> result = shasthyaShebikaService.getUnavailableSubVillageIds(List.of(101L, 102L));
@@ -682,7 +682,7 @@ class ShasthyaShebikaServiceImplTest {
 
     @Test
     void testIsSubVillageAvailable_Available() {
-        when(ssSubVillageRepository.findBySubVillageIdAndIsActiveTrueAndIsDeletedFalse(101L))
+        when(ssSubVillageRepository.findBySubVillageIdAndEffectiveToIsNull(101L))
                 .thenReturn(Optional.empty());
 
         boolean result = shasthyaShebikaService.isSubVillageAvailable(101L);
@@ -694,7 +694,7 @@ class ShasthyaShebikaServiceImplTest {
     void testIsSubVillageAvailable_NotAvailable() {
         SsSubVillage assignment = new SsSubVillage();
         assignment.setSubVillageId(101L);
-        when(ssSubVillageRepository.findBySubVillageIdAndIsActiveTrueAndIsDeletedFalse(101L))
+        when(ssSubVillageRepository.findBySubVillageIdAndEffectiveToIsNull(101L))
                 .thenReturn(Optional.of(assignment));
 
         boolean result = shasthyaShebikaService.isSubVillageAvailable(101L);
@@ -786,7 +786,7 @@ class ShasthyaShebikaServiceImplTest {
             subVillageDTO2.setId(102L);
             when(subVillageService.getSubVillageBasicsByIds(List.of(101L, 102L)))
                     .thenReturn(List.of(subVillageDTO, subVillageDTO2));
-            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+            when(ssSubVillageRepository.findBySubVillageIdInAndEffectiveToIsNull(anyList()))
                     .thenReturn(Collections.emptyList());
             when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
@@ -817,7 +817,7 @@ class ShasthyaShebikaServiceImplTest {
             assignmentDTO.setSubVillageIds(List.of(102L));
             when(subVillageService.getSubVillageBasicsByIds(List.of(102L)))
                     .thenReturn(List.of(subVillageDTO102));
-            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(List.of(102L)))
+            when(ssSubVillageRepository.findBySubVillageIdInAndEffectiveToIsNull(List.of(102L)))
                     .thenReturn(Collections.emptyList());
             when(ssSubVillageRepository.findByShasthyaShebikaIdAndIsDeletedFalse(1L))
                     .thenReturn(Collections.emptyList());
@@ -908,7 +908,7 @@ class ShasthyaShebikaServiceImplTest {
             assertTrue(inactiveExisting.isActive());
             assertFalse(inactiveExisting.isDeleted());
             verify(ssSubVillageRepository, times(1)).saveAll(anyList());
-            verify(ssSubVillageRepository, never()).findBySubVillageIdAndIsActiveTrueAndIsDeletedFalse(101L);
+            verify(ssSubVillageRepository, never()).findBySubVillageIdAndEffectiveToIsNull(101L);
         }
     }
 
@@ -969,7 +969,7 @@ class ShasthyaShebikaServiceImplTest {
 
             SsSubVillage existingAssignment = new SsSubVillage();
             existingAssignment.setSubVillageId(102L);
-            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+            when(ssSubVillageRepository.findBySubVillageIdInAndEffectiveToIsNull(anyList()))
                     .thenReturn(List.of(existingAssignment));
 
             assertThrows(DataConflictException.class, () -> shasthyaShebikaService.updateShasthyaShebika(1L, assignmentDTO));
@@ -1282,7 +1282,7 @@ class ShasthyaShebikaServiceImplTest {
             subVillageDTO2.setId(102L);
             when(subVillageService.getSubVillageBasicsByIds(List.of(101L, 102L)))
                     .thenReturn(List.of(subVillageDTO, subVillageDTO2));
-            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+            when(ssSubVillageRepository.findBySubVillageIdInAndEffectiveToIsNull(anyList()))
                     .thenReturn(Collections.emptyList());
             UserResponseDTO user2 = new UserResponseDTO();
             user2.setActive(true);
@@ -1492,7 +1492,7 @@ class ShasthyaShebikaServiceImplTest {
             when(shasthyaShebikaRepository.findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse("SS01", 1L))
                     .thenReturn(Optional.empty());
             when(subVillageService.getSubVillageBasicsByIds(List.of(101L))).thenReturn(List.of(subVillageDTO));
-            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+            when(ssSubVillageRepository.findBySubVillageIdInAndEffectiveToIsNull(anyList()))
                     .thenReturn(Collections.emptyList());
             when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());
@@ -1533,7 +1533,7 @@ class ShasthyaShebikaServiceImplTest {
             when(shasthyaShebikaRepository.findBySsIdAndShasthyaKormiIdAndIsActiveTrueAndIsDeletedFalse("SS01", 1L))
                     .thenReturn(Optional.empty());
             when(subVillageService.getSubVillageBasicsByIds(List.of(101L))).thenReturn(List.of(subVillageDTO));
-            when(ssSubVillageRepository.findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(anyList()))
+            when(ssSubVillageRepository.findBySubVillageIdInAndEffectiveToIsNull(anyList()))
                     .thenReturn(Collections.emptyList());
             when(shasthyaShebikaRepository.save(any(ShasthyaShebika.class))).thenReturn(ssEntity);
             when(modelMapper.map(any(ShasthyaShebika.class), any(Class.class))).thenReturn(new ShasthyaShebikaDTO());

@@ -181,9 +181,13 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         // 4. Validate sub-villages exist and are available
         if (assignmentDTO.getSubVillageIds() != null && !assignmentDTO.getSubVillageIds().isEmpty()) {
             validateSubVillagesExist(assignmentDTO.getSubVillageIds());
-            List<Long> unavailableSubVillages = getUnavailableSubVillageIds(assignmentDTO.getSubVillageIds());
-            if (!unavailableSubVillages.isEmpty()) {
-                throw new DataConflictException(10221, unavailableSubVillages.toString());
+            // A pre-closed historical row does not reserve the sub-village; it may
+            // coexist with the current open assignment for migration purposes.
+            if (assignmentDTO.getEffectiveTo() == null) {
+                List<Long> unavailableSubVillages = getUnavailableSubVillageIds(assignmentDTO.getSubVillageIds());
+                if (!unavailableSubVillages.isEmpty()) {
+                    throw new DataConflictException(10221, unavailableSubVillages.toString());
+                }
             }
         }
 
@@ -257,7 +261,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
                     .toList();
 
             // Check if new sub-villages are available
-            if (!newSubVillageIds.isEmpty()) {
+            if (!newSubVillageIds.isEmpty() && assignmentDTO.getEffectiveTo() == null) {
                 List<Long> unavailableSubVillages = getUnavailableSubVillageIds(newSubVillageIds);
                 if (!unavailableSubVillages.isEmpty()) {
                     throw new DataConflictException(10221, unavailableSubVillages.toString());
@@ -1001,7 +1005,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         // Query for active assignments of these sub-villages
         List<SsSubVillage> existingAssignments = ssSubVillageRepository
-                .findBySubVillageIdInAndIsActiveTrueAndIsDeletedFalse(subVillageIds);
+            .findBySubVillageIdInAndEffectiveToIsNull(subVillageIds);
 
         return existingAssignments.stream()
                 .map(SsSubVillage::getSubVillageId)
@@ -1020,7 +1024,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         // Check if there's an active assignment for this sub-village
         Optional<SsSubVillage> existing = ssSubVillageRepository
-                .findBySubVillageIdAndIsActiveTrueAndIsDeletedFalse(subVillageId);
+            .findBySubVillageIdAndEffectiveToIsNull(subVillageId);
 
         return existing.isEmpty();
     }
@@ -1092,7 +1096,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         for (Long subVillageId : subVillageIds) {
             // Double-check availability before assignment (defense in depth)
-            if (!isSubVillageAvailable(subVillageId)) {
+            if (requestedTo == null && !isSubVillageAvailable(subVillageId)) {
                 throw new DataConflictException(10224, String.valueOf(subVillageId));
             }
 
@@ -1300,7 +1304,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         }
         if (assignmentDTO.getEffectiveFrom() != null && assignmentDTO.getEffectiveTo() != null
                 && assignmentDTO.getEffectiveTo().before(assignmentDTO.getEffectiveFrom())) {
-            throw new BadRequestException(1011, "effectiveTo must not be before effectiveFrom");
+            throw new BadRequestException(10225);
         }
     }
 }
