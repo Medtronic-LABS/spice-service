@@ -4,6 +4,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
@@ -59,5 +60,20 @@ public class ScreeningController {
     @PostMapping("/rmnch-service-count")
     public SuccessResponse<RmnchServiceCountDTO> getRmnchServiceCount(@RequestBody DashboardDetailsRequestDTO request) throws SpiceValidation {
         return new SuccessResponse<>(SuccessCode.RMNCH_SERVICE_COUNT_FETCHED, screeningService.getRmnchServiceCount(request), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Method used to get every metric shown on the SK App Dashboard for a given user and date
+     * range, optionally scoped to a single SS (Shasthya Shebika), to validate the SK App
+     * Dashboard's counts.
+     * <p/>
+     *
+     * @param request Patient request DTO containing the user id, date range, and optional SS id.
+     * @return SK dashboard services count information.
+     */
+    @PostMapping("/sk-dashboard-count")
+    public SuccessResponse<SkDashboardServiceCountDTO> getSkDashboardServiceCount(@RequestBody DashboardDetailsRequestDTO request) throws SpiceValidation {
+        return new SuccessResponse<>(SuccessCode.SK_DASHBOARD_SERVICE_COUNT_FETCHED, screeningService.getSkDashboardServiceCount(request), HttpStatus.OK);
     }
 }

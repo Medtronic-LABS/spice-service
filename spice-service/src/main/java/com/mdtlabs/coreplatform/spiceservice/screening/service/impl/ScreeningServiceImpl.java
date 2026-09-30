@@ -6,6 +6,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,6 +53,19 @@ public class ScreeningServiceImpl implements ScreeningService {
     @Override
     public RmnchServiceCountDTO getRmnchServiceCount(DashboardDetailsRequestDTO request) throws SpiceValidation {
         RmnchServiceCountDTO response = fhirServiceApiInterface.getRmnchServiceCount(CommonUtil.getAuthToken()
+                , CommonUtil.getClient(), request);
+        if (Objects.isNull(response)) {
+            throw new SpiceValidation(1012);
+        }
+        return response;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SkDashboardServiceCountDTO getSkDashboardServiceCount(DashboardDetailsRequestDTO request) throws SpiceValidation {
+        SkDashboardServiceCountDTO response = fhirServiceApiInterface.getSkDashboardServiceCount(CommonUtil.getAuthToken()
                 , CommonUtil.getClient(), request);
         if (Objects.isNull(response)) {
             throw new SpiceValidation(1012);

@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.screening.service;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
 
 /**
  * <p>
@@ -35,4 +36,15 @@ public interface ScreeningService {
      * @return {@link RmnchServiceCountDTO} RMNCH services count, overall and by assessment type.
      */
     RmnchServiceCountDTO getRmnchServiceCount(DashboardDetailsRequestDTO request);
+
+    /**
+     * <p>
+     * Method used to get every metric shown on the SK App Dashboard for a user within a date
+     * range, optionally scoped to a single SS (Shasthya Shebika), fetched from the FHIR server.
+     * <p/>
+     *
+     * @param request Patient request DTO containing the user id, date range, and optional SS id.
+     * @return {@link SkDashboardServiceCountDTO} SK dashboard services count.
+     */
+    SkDashboardServiceCountDTO getSkDashboardServiceCount(DashboardDetailsRequestDTO request);
 }

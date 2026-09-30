@@ -81,6 +81,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TreatmentDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.UnderFiveIccmDTO;
 import feign.FeignException;
@@ -1453,6 +1454,19 @@ public interface FhirServiceApiInterface {
      */
     @PostMapping("screening/rmnch-service-count")
     RmnchServiceCountDTO getRmnchServiceCount(@RequestHeader("Authorization") String authToken,
+                                              @RequestHeader("client") String client,
+                                              @RequestBody DashboardDetailsRequestDTO request) throws FeignException;
+
+    /**
+     * This method is used to fetch every metric shown on the SK App Dashboard for a user within a
+     * date range, optionally scoped to a single SS (Shasthya Shebika), from fhir server.
+     * </p>
+     * @param request {@link DashboardDetailsRequestDTO} patient count details request dto is given
+     * @return {@link SkDashboardServiceCountDTO} SK dashboard services count for the user
+     * @throws FeignException Throws the error if something went wrong
+     */
+    @PostMapping("screening/sk-dashboard-service-count")
+    SkDashboardServiceCountDTO getSkDashboardServiceCount(@RequestHeader("Authorization") String authToken,
                                               @RequestHeader("client") String client,
                                               @RequestBody DashboardDetailsRequestDTO request) throws FeignException;
 
