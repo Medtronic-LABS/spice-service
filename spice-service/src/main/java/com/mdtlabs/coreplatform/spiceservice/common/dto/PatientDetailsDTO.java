@@ -115,6 +115,8 @@ public class PatientDetailsDTO {
 
     private String createdBy;
 
+    private String createdByRoleName;
+
     private String updatedBy;
 
     private String cageAid;
