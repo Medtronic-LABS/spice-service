@@ -61,6 +61,15 @@ class VillageRepositoryRegionDetailsTest {
     }
 
     @Test
+    void getRegionDetailsBySearchIncludesOptionalRegionFilters() throws Exception {
+        String query = getQueryConstant("GET_REGION_DETAILS_BY_SEARCH");
+        assertTrue(query.contains("(:filterByDivisionIds = false OR division.id IN (:divisionIds))"));
+        assertTrue(query.contains("(:filterByDistrictIds = false OR district.id IN (:filterDistrictIds))"));
+        assertTrue(query.contains("(:filterByChiefdomIds = false OR chiefdom.id IN (:filterChiefdomIds))"));
+        assertTrue(query.contains("(:filterByVillageIds = false OR village.id IN (:villageIds))"));
+    }
+
+    @Test
     void getRegionDetailsBySearchAndDistrictsIncludesDistrictFilter() throws Exception {
         String query = getQueryConstant("GET_REGION_DETAILS_BY_SEARCH_AND_DISTRICTS");
         assertTrue(query.contains("district.id IN (:districtIds)"),

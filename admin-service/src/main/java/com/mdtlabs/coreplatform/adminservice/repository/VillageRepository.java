@@ -98,13 +98,25 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             + " lower(chiefdom.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + "lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
             + "lower(village.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
-            + "lower(sub_village.name) LIKE CONCAT('%',lower(:searchTerm),'%')))";
+            + "lower(sub_village.name) LIKE CONCAT('%',lower(:searchTerm),'%')))"
+            // Optional request filters. A boolean flag gates each IN clause because binding a null or
+            // empty list into a native IN (...) is not portable; the service passes a placeholder list
+            // with the flag set to false when a filter is not requested.
+            + " AND (:filterByDivisionIds = false OR division.id IN (:divisionIds))"
+            + " AND (:filterByDistrictIds = false OR district.id IN (:filterDistrictIds))"
+            + " AND (:filterByChiefdomIds = false OR chiefdom.id IN (:filterChiefdomIds))"
+            + " AND (:filterByVillageIds = false OR village.id IN (:villageIds))";
 
     String GET_REGION_DETAILS_BY_SEARCH_AND_DISTRICTS = GET_REGION_DETAILS_BY_SEARCH
             + " AND district.id IN (:districtIds)";
 
     String GET_REGION_DETAILS_BY_SEARCH_AND_CHIEFDOMS = GET_REGION_DETAILS_BY_SEARCH
             + " AND chiefdom.id IN (:chiefdomIds)";
+
+    // Unpaged variant of the same optional searchTerm/division/district/chiefdom/village filters as
+    // GET_REGION_DETAILS_BY_SEARCH, used by the region-details export (download-file) which needs the
+    // full matching list rather than a page.
+    String GET_REGION_DETAILS_BY_COUNTRY_WITH_FILTERS = GET_REGION_DETAILS_BY_SEARCH;
 
     String GET_UNLINKED_VILLAGES = "SELECT * FROM village AS v LEFT JOIN health_facility_village hfv ON v.id ="
             + " hfv.village_id WHERE (:countryId IS NULL OR v.country_id=:countryId) AND "
@@ -244,19 +256,42 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      *
      * @param countryId  The ID of the country for which to retrieve region details.
      * @param searchTerm An optional search term to filter the results by matching it with the names of countries, districts, chiefdoms, and villages.
+     * @param filterByDivisionIds Whether {@code divisionIds} should be applied as a filter.
+     * @param divisionIds         Division IDs to filter by (never empty; ignored when the flag is false).
+     * @param filterByDistrictIds Whether {@code filterDistrictIds} should be applied as a filter.
+     * @param filterDistrictIds   District IDs to filter by (never empty; ignored when the flag is false).
+     * @param filterByChiefdomIds Whether {@code filterChiefdomIds} should be applied as a filter.
+     * @param filterChiefdomIds   Chiefdom IDs to filter by (never empty; ignored when the flag is false).
+     * @param filterByVillageIds  Whether {@code villageIds} should be applied as a filter.
+     * @param villageIds          Village IDs to filter by (never empty; ignored when the flag is false).
      * @param pageable   A {@link Pageable} object to determine the pagination parameters.
      * @return A {@link Page} of {@link Map} objects, each representing detailed information about a region.
      */
     @Query(value = GET_REGION_DETAILS_BY_SEARCH, nativeQuery = true)
-    Page<Map<String, Object>> getRegionDetailsByCountry(@Param("countryId") Long countryId, @Param("searchTerm") String searchTerm, Pageable pageable);
+    Page<Map<String, Object>> getRegionDetailsByCountry(@Param("countryId") Long countryId, @Param("searchTerm") String searchTerm,
+            @Param("filterByDivisionIds") boolean filterByDivisionIds, @Param("divisionIds") List<Long> divisionIds,
+            @Param("filterByDistrictIds") boolean filterByDistrictIds, @Param("filterDistrictIds") List<Long> filterDistrictIds,
+            @Param("filterByChiefdomIds") boolean filterByChiefdomIds, @Param("filterChiefdomIds") List<Long> filterChiefdomIds,
+            @Param("filterByVillageIds") boolean filterByVillageIds, @Param("villageIds") List<Long> villageIds,
+            Pageable pageable);
 
     @Query(value = GET_REGION_DETAILS_BY_SEARCH_AND_DISTRICTS, nativeQuery = true)
     Page<Map<String, Object>> getRegionDetailsByCountryAndDistrictIds(@Param("countryId") Long countryId,
-            @Param("searchTerm") String searchTerm, @Param("districtIds") List<Long> districtIds, Pageable pageable);
+            @Param("searchTerm") String searchTerm, @Param("districtIds") List<Long> districtIds,
+            @Param("filterByDivisionIds") boolean filterByDivisionIds, @Param("divisionIds") List<Long> divisionIds,
+            @Param("filterByDistrictIds") boolean filterByDistrictIds, @Param("filterDistrictIds") List<Long> filterDistrictIds,
+            @Param("filterByChiefdomIds") boolean filterByChiefdomIds, @Param("filterChiefdomIds") List<Long> filterChiefdomIds,
+            @Param("filterByVillageIds") boolean filterByVillageIds, @Param("villageIds") List<Long> villageIds,
+            Pageable pageable);
 
     @Query(value = GET_REGION_DETAILS_BY_SEARCH_AND_CHIEFDOMS, nativeQuery = true)
     Page<Map<String, Object>> getRegionDetailsByCountryAndChiefdomIds(@Param("countryId") Long countryId,
-            @Param("searchTerm") String searchTerm, @Param("chiefdomIds") List<Long> chiefdomIds, Pageable pageable);
+            @Param("searchTerm") String searchTerm, @Param("chiefdomIds") List<Long> chiefdomIds,
+            @Param("filterByDivisionIds") boolean filterByDivisionIds, @Param("divisionIds") List<Long> divisionIds,
+            @Param("filterByDistrictIds") boolean filterByDistrictIds, @Param("filterDistrictIds") List<Long> filterDistrictIds,
+            @Param("filterByChiefdomIds") boolean filterByChiefdomIds, @Param("filterChiefdomIds") List<Long> filterChiefdomIds,
+            @Param("filterByVillageIds") boolean filterByVillageIds, @Param("villageIds") List<Long> villageIds,
+            Pageable pageable);
 
     /**
      * Retrieves detailed information about all regions.
@@ -285,6 +320,35 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      */
     @Query(value = GET_REGION_DETAILS_BY_COUNTRY, nativeQuery = true)
     List<Map<String, Object>> getRegionDetails(@Param("countryId") Long countryId);
+
+    /**
+     * Retrieves detailed information about regions for a country, optionally restricted to the given
+     * division/district/chiefdom/village IDs.
+     * <p>
+     * Used by the region-details export (download-file), which needs the full matching list (unpaged)
+     * rather than the paginated result returned by {@link #getRegionDetailsByCountry}. Each {@code filterBy*}
+     * flag gates its corresponding {@code IN (...)} clause so that a filter which was not requested does not
+     * restrict the result.
+     * </p>
+     *
+     * @param countryId              The ID of the country for which to retrieve region details.
+     * @param searchTerm             Optional search term matched against country/division/district/chiefdom/village/sub-village name (and division code); null/blank means no restriction.
+     * @param filterByDivisionIds    Whether to restrict results to {@code divisionIds}.
+     * @param divisionIds            Division IDs to filter by, when {@code filterByDivisionIds} is true.
+     * @param filterByDistrictIds    Whether to restrict results to {@code filterDistrictIds}.
+     * @param filterDistrictIds      District IDs to filter by, when {@code filterByDistrictIds} is true.
+     * @param filterByChiefdomIds    Whether to restrict results to {@code filterChiefdomIds}.
+     * @param filterChiefdomIds      Chiefdom IDs to filter by, when {@code filterByChiefdomIds} is true.
+     * @param filterByVillageIds     Whether to restrict results to {@code villageIds}.
+     * @param villageIds             Village IDs to filter by, when {@code filterByVillageIds} is true.
+     * @return A {@link List} of {@link Map} objects, each representing detailed information about a region within the specified country.
+     */
+    @Query(value = GET_REGION_DETAILS_BY_COUNTRY_WITH_FILTERS, nativeQuery = true)
+    List<Map<String, Object>> getRegionDetails(@Param("countryId") Long countryId, @Param("searchTerm") String searchTerm,
+            @Param("filterByDivisionIds") boolean filterByDivisionIds, @Param("divisionIds") List<Long> divisionIds,
+            @Param("filterByDistrictIds") boolean filterByDistrictIds, @Param("filterDistrictIds") List<Long> filterDistrictIds,
+            @Param("filterByChiefdomIds") boolean filterByChiefdomIds, @Param("filterChiefdomIds") List<Long> filterChiefdomIds,
+            @Param("filterByVillageIds") boolean filterByVillageIds, @Param("villageIds") List<Long> villageIds);
 
     /**
      * Retrieves detailed information about villages based on a list of village IDs.

@@ -898,6 +898,49 @@ class VillageServiceTest {
     }
 
     @Test
+    void testDownloadFileWithSearchTermUsesFilteredQuery() {
+        //given
+        Long countryId = 1L;
+        String searchTerm = "Bombali";
+        Map<String, Object> map = new HashMap<>();
+        map.put(AdminConstants.KEY_COUNTRY_ID, 1L);
+        map.put(AdminConstants.KEY_DISTRICT_ID, 1L);
+        map.put(AdminConstants.KEY_CHIEFDOM_ID, 1L);
+        map.put(AdminConstants.KEY_VILLAGE_ID, 1L);
+        map.put(AdminConstants.KEY_COUNTRY_NAME, "Sierra Leone");
+        map.put(AdminConstants.KEY_DISTRICT_NAME, "Northern Region");
+        map.put(AdminConstants.KEY_CHIEFDOM_NAME, "Bombali");
+        map.put(AdminConstants.KEY_VILLAGE_NAME, "Bolgatanga Regional Hospital");
+        List<Map<String, Object>> regionDetails = List.of(map);
+        List<String> appTypes = List.of("COMMUNITY");
+        List<Long> placeholder = List.of(-1L);
+
+        //when
+        when(villageRepository.getRegionDetails(countryId, searchTerm, false, placeholder, false, placeholder,
+                false, placeholder, false, placeholder)).thenReturn(regionDetails);
+
+        //then
+        byte[] actualFile = villageService.downloadRegionFile(countryId, appTypes, searchTerm, null, null, null, null);
+        assertNotNull(actualFile);
+        Mockito.verify(villageRepository).getRegionDetails(countryId, searchTerm, false, placeholder, false, placeholder,
+                false, placeholder, false, placeholder);
+        Mockito.verify(villageRepository, never()).getRegionDetails(countryId);
+    }
+
+    @Test
+    void testDownloadFileWithInvalidSearchTermReturnsEmptyFileWithoutQuerying() {
+        //given
+        Long countryId = 1L;
+        String invalidSearchTerm = "@@@";
+        List<String> appTypes = List.of("COMMUNITY");
+
+        //then
+        byte[] actualFile = villageService.downloadRegionFile(countryId, appTypes, invalidSearchTerm, null, null, null, null);
+        assertNotNull(actualFile);
+        verifyNoInteractions(villageRepository);
+    }
+
+    @Test
     void testUploadVillageWithSubVillageAndCode() throws IOException {
         //given - Create Excel file with valid sub village code
         createTestExcelFile("V001");

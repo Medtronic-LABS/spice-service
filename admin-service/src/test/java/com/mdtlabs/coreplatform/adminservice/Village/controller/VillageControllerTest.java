@@ -62,7 +62,9 @@ class VillageControllerTest {
         byte[] bytes = new byte[5];
 
         //when
-        when(villageService.downloadRegionFile(request.getCountryId(), request.getAppTypes())).thenReturn(bytes);
+        when(villageService.downloadRegionFile(request.getCountryId(), request.getAppTypes(), request.getSearchTerm(),
+                request.getDivisionIds(), request.getDistrictIds(), request.getChiefdomIds(), null))
+                .thenReturn(bytes);
 
         //then
         byte[] actualResponse = villageController.downloadRegionFile(response, request);

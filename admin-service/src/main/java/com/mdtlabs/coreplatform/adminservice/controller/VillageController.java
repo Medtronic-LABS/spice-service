@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import jakarta.servlet.http.HttpServletResponse;
@@ -49,7 +51,9 @@ public class VillageController {
      */
     @PostMapping("/region-details/download-file")
     public byte[] downloadRegionFile(HttpServletResponse response, @RequestBody SearchRequestDTO request) {
-        byte[] bytes = villageService.downloadRegionFile(request.getCountryId(), request.getAppTypes());
+        List<Long> villageIds = Objects.isNull(request.getVillageIds()) ? null : new ArrayList<>(request.getVillageIds());
+        byte[] bytes = villageService.downloadRegionFile(request.getCountryId(), request.getAppTypes(), request.getSearchTerm(),
+                request.getDivisionIds(), request.getDistrictIds(), request.getChiefdomIds(), villageIds);
         response.setContentType("applicatioapplication/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-disposition", "attachment;filename=" + "region.xlsx");
         response.setHeader("charset", "iso-8859-1");

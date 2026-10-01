@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityTypesDTO;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -287,13 +288,13 @@ class DataServiceTest {
         requestDTO.setSearchTerm("ab");
         when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
 
-        when(villageRepository.getRegionDetailsByCountry(requestDTO.getCountryId(), requestDTO.getSearchTerm(), pageable)).thenReturn(regionDetailsPage);
+        when(villageRepository.getRegionDetailsByCountry(requestDTO.getCountryId(), requestDTO.getSearchTerm(), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), pageable)).thenReturn(regionDetailsPage);
         response = dataService.getRegionDetails(requestDTO);
         assertNotNull(response);
 
         pageable = null;
         requestDTO.setLimit(0);
-        when(villageRepository.getRegionDetailsByCountry(requestDTO.getCountryId(), requestDTO.getSearchTerm(), pageable)).thenReturn(regionDetailsPage);
+        when(villageRepository.getRegionDetailsByCountry(requestDTO.getCountryId(), requestDTO.getSearchTerm(), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), pageable)).thenReturn(regionDetailsPage);
         response = dataService.getRegionDetails(requestDTO);
         assertNotNull(response);
 
@@ -333,7 +334,7 @@ class DataServiceTest {
             when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
             when(geoScopeService.resolveForCurrentUser()).thenReturn(GeoScope.areaManager(List.of(10L), List.of(100L)));
             when(villageRepository.getRegionDetailsByCountryAndChiefdomIds(
-                    requestDTO.getCountryId(), requestDTO.getSearchTerm(), List.of(10L), pageable))
+                    requestDTO.getCountryId(), requestDTO.getSearchTerm(), List.of(10L), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), pageable))
                     .thenReturn(regionDetailsPage);
 
             ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(requestDTO);
@@ -360,12 +361,42 @@ class DataServiceTest {
             when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
             when(geoScopeService.resolveForCurrentUser()).thenReturn(GeoScope.divisionalManager(List.of(100L, 200L)));
             when(villageRepository.getRegionDetailsByCountryAndDistrictIds(
-                    requestDTO.getCountryId(), requestDTO.getSearchTerm(), List.of(100L, 200L), pageable))
+                    requestDTO.getCountryId(), requestDTO.getSearchTerm(), List.of(100L, 200L), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), pageable))
                     .thenReturn(regionDetailsPage);
 
             ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(requestDTO);
 
             assertNotNull(response);
+            assertEquals(1L, response.getTotalCount());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getRegionDetails_appliesRequestedRegionFilters() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+            requestDTO.setSearchTerm("ab");
+            requestDTO.setLimit(10);
+            requestDTO.setDivisionIds(List.of(1L, 1L));
+            requestDTO.setDistrictIds(List.of(2L));
+            requestDTO.setChiefdomIds(new ArrayList<>());
+            requestDTO.setVillageIds(Set.of(4L));
+            Pageable pageable = Pagination.setPagination(0, 10,
+                    List.of(Order.by("districtName"), Order.by("chiefdomName"), Order.by("villageName")));
+            Page<Map<String, Object>> regionDetailsPage = new PageImpl<>(List.of(new HashMap<>()));
+
+            when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
+            when(geoScopeService.resolveForCurrentUser()).thenReturn(GeoScope.unrestricted());
+            when(villageRepository.getRegionDetailsByCountry(requestDTO.getCountryId(), requestDTO.getSearchTerm(),
+                    true, List.of(1L), true, List.of(2L), false, List.of(-1L), true, List.of(4L), pageable))
+                    .thenReturn(regionDetailsPage);
+
+            ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(requestDTO);
+
             assertEquals(1L, response.getTotalCount());
         } finally {
             TestDataProvider.cleanUp();

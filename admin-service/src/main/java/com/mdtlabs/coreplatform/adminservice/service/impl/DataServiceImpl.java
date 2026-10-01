@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -279,24 +280,62 @@ public class DataServiceImpl implements DataService {
             List<Order> orders = List.of(Order.by("districtName"), Order.by("chiefdomName"), Order.by("villageName"));
             pageable = Pagination.setPagination(request.getSkip(), request.getLimit(), orders);
         }
-        Page<Map<String, Object>> villages = getRegionDetailsPage(request.getCountryId(), searchTerm, pageable, geoScope);
+        RegionDetailsFilter filter = new RegionDetailsFilter(request);
+        Page<Map<String, Object>> villages = getRegionDetailsPage(request.getCountryId(), searchTerm, filter,
+                pageable, geoScope);
 
         response.setData((!StringUtils.isEmpty(searchTerm) && villages.isEmpty()) ? null : villages.toList());
         response.setTotalCount(villages.getTotalElements());
         return response;
     }
 
-    private Page<Map<String, Object>> getRegionDetailsPage(Long countryId, String searchTerm, Pageable pageable,
-            GeoScope geoScope) {
+    private Page<Map<String, Object>> getRegionDetailsPage(Long countryId, String searchTerm,
+            RegionDetailsFilter filter, Pageable pageable, GeoScope geoScope) {
         if (!geoScope.isGeoScoped()) {
-            return villageRepository.getRegionDetailsByCountry(countryId, searchTerm, pageable);
+            return villageRepository.getRegionDetailsByCountry(countryId, searchTerm,
+                    filter.divisions.apply, filter.divisions.ids, filter.districts.apply, filter.districts.ids,
+                    filter.chiefdoms.apply, filter.chiefdoms.ids, filter.villages.apply, filter.villages.ids,
+                    pageable);
         }
         if (geoScope.getScopeType() == GeoScope.ScopeType.AREA_MANAGER) {
-            return villageRepository.getRegionDetailsByCountryAndChiefdomIds(
-                    countryId, searchTerm, geoScope.getChiefdomIds(), pageable);
+            return villageRepository.getRegionDetailsByCountryAndChiefdomIds(countryId, searchTerm,
+                    geoScope.getChiefdomIds(),
+                    filter.divisions.apply, filter.divisions.ids, filter.districts.apply, filter.districts.ids,
+                    filter.chiefdoms.apply, filter.chiefdoms.ids, filter.villages.apply, filter.villages.ids,
+                    pageable);
         }
-        return villageRepository.getRegionDetailsByCountryAndDistrictIds(
-                countryId, searchTerm, geoScope.getDistrictIds(), pageable);
+        return villageRepository.getRegionDetailsByCountryAndDistrictIds(countryId, searchTerm,
+                geoScope.getDistrictIds(),
+                filter.divisions.apply, filter.divisions.ids, filter.districts.apply, filter.districts.ids,
+                filter.chiefdoms.apply, filter.chiefdoms.ids, filter.villages.apply, filter.villages.ids,
+                pageable);
+    }
+
+    /**
+     * Optional ID filter for a region-details query. When no IDs are requested, {@code apply} is false and
+     * {@code ids} holds a placeholder so the native {@code IN (...)} clause always binds a non-empty list.
+     */
+    private record IdFilter(boolean apply, List<Long> ids) {
+
+        private static final List<Long> PLACEHOLDER = List.of(-1L);
+
+        static IdFilter of(Collection<Long> requestedIds) {
+            List<Long> ids = Objects.isNull(requestedIds) ? List.of()
+                    : distinctNonNullIds(new ArrayList<>(requestedIds));
+            return ids.isEmpty() ? new IdFilter(false, PLACEHOLDER) : new IdFilter(true, ids);
+        }
+    }
+
+    /**
+     * Division/district/chiefdom/village filters requested on the region-details endpoint.
+     */
+    private record RegionDetailsFilter(IdFilter divisions, IdFilter districts, IdFilter chiefdoms,
+            IdFilter villages) {
+
+        RegionDetailsFilter(SearchRequestDTO request) {
+            this(IdFilter.of(request.getDivisionIds()), IdFilter.of(request.getDistrictIds()),
+                    IdFilter.of(request.getChiefdomIds()), IdFilter.of(request.getVillageIds()));
+        }
     }
 
     /**

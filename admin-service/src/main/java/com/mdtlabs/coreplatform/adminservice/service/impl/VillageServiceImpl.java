@@ -2453,7 +2453,16 @@ public class VillageServiceImpl implements VillageService {
      * {@inheritDoc}
      */
     public byte[] downloadRegionFile(Long countryId, List<String> appTypes) {
-        List<Map<String, Object>> regionDetails = villageRepository.getRegionDetails(countryId);
+        return downloadRegionFile(countryId, appTypes, null, null, null, null, null);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public byte[] downloadRegionFile(Long countryId, List<String> appTypes, String searchTerm, List<Long> divisionIds,
+            List<Long> districtIds, List<Long> chiefdomIds, List<Long> villageIds) {
+        List<Map<String, Object>> regionDetails = getRegionDetailsForDownload(countryId, searchTerm, divisionIds,
+                districtIds, chiefdomIds, villageIds);
 
         try (Workbook workbook = new XSSFWorkbook();
              ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
@@ -2485,6 +2494,36 @@ public class VillageServiceImpl implements VillageService {
         } catch (IOException e) {
             throw new SpiceValidation(10004);
         }
+    }
+
+    /**
+     * Fetches the region-details rows for the export, applying the search term and division/district/chiefdom/village
+     * filters when requested (i.e. when the corresponding list is non-null and non-empty, or the search term is
+     * non-blank), otherwise falling back to the plain country-scoped query. An invalid search term (failing the
+     * same validation as the {@code /region-details} listing) yields no rows rather than an unfiltered export.
+     */
+    private List<Map<String, Object>> getRegionDetailsForDownload(Long countryId, String searchTerm, List<Long> divisionIds,
+            List<Long> districtIds, List<Long> chiefdomIds, List<Long> villageIds) {
+        boolean filterByDivisionIds = Objects.nonNull(divisionIds) && !divisionIds.isEmpty();
+        boolean filterByDistrictIds = Objects.nonNull(districtIds) && !districtIds.isEmpty();
+        boolean filterByChiefdomIds = Objects.nonNull(chiefdomIds) && !chiefdomIds.isEmpty();
+        boolean filterByVillageIds = Objects.nonNull(villageIds) && !villageIds.isEmpty();
+        boolean hasSearchTerm = StringUtils.isNotBlank(searchTerm);
+
+        if (hasSearchTerm && !CommonUtil.isValidSearchData(searchTerm, Constants.SEARCH_TERM)) {
+            return List.of();
+        }
+
+        if (!filterByDivisionIds && !filterByDistrictIds && !filterByChiefdomIds && !filterByVillageIds && !hasSearchTerm) {
+            return villageRepository.getRegionDetails(countryId);
+        }
+
+        List<Long> placeholder = List.of(-1L);
+        return villageRepository.getRegionDetails(countryId, searchTerm,
+                filterByDivisionIds, filterByDivisionIds ? divisionIds : placeholder,
+                filterByDistrictIds, filterByDistrictIds ? districtIds : placeholder,
+                filterByChiefdomIds, filterByChiefdomIds ? chiefdomIds : placeholder,
+                filterByVillageIds, filterByVillageIds ? villageIds : placeholder);
     }
 
     /**

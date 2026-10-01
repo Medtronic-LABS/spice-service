@@ -79,6 +79,25 @@ public interface VillageService {
 
     /**
      * <p>
+     * Downloads data as a file, restricted to the given search term and division/district/chiefdom/village IDs
+     * when provided, mirroring the filters supported by the {@code /region-details} listing endpoint.
+     * </p>
+     *
+     * @param countryId   The identifier for the country, which is used to filter or determine the data to be included in the
+     *                    downloaded file.
+     * @param appTypes    A flag that represent it is Community or not.
+     * @param searchTerm  Optional search term to restrict the export to; null/blank means no restriction.
+     * @param divisionIds Optional division IDs to restrict the export to; null/empty means no restriction.
+     * @param districtIds Optional district IDs to restrict the export to; null/empty means no restriction.
+     * @param chiefdomIds Optional chiefdom IDs to restrict the export to; null/empty means no restriction.
+     * @param villageIds  Optional village IDs to restrict the export to; null/empty means no restriction.
+     * @return A byte array representing the content of the file to be downloaded.
+     */
+    byte[] downloadRegionFile(Long countryId, List<String> appTypes, String searchTerm, List<Long> divisionIds,
+            List<Long> districtIds, List<Long> chiefdomIds, List<Long> villageIds);
+
+    /**
+     * <p>
      * The function `uploadFile` reads an Excel file, extracts data from it, and saves the data into a
      * database.
      * </p>
