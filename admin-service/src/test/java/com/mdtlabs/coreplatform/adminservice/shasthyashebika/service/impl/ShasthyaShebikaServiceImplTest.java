@@ -101,6 +101,9 @@ class ShasthyaShebikaServiceImplTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private com.mdtlabs.coreplatform.commonservice.common.audit.BulkAuditLogger bulkAuditLogger;
+
     @InjectMocks
     private ShasthyaShebikaServiceImpl shasthyaShebikaService;
 
@@ -152,6 +155,7 @@ class ShasthyaShebikaServiceImplTest {
         when(userServiceApiInterface.getUserById(any(), any(), anyLong())).thenReturn(response);
         when(modelMapper.map(any(), any())).thenReturn(mockUser);
         ReflectionTestUtils.setField(shasthyaShebikaService, "self", shasthyaShebikaService);
+        ReflectionTestUtils.setField(shasthyaShebikaService, "bulkAuditLogger", bulkAuditLogger);
     }
 
     @Test
@@ -544,6 +548,41 @@ class ShasthyaShebikaServiceImplTest {
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testRemoveShasthyaShebika_RecordsAuditWithOldState() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class)) {
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            List<Long> ssIds = List.of(1L);
+            when(shasthyaShebikaRepository.findAuditStateByIds(ssIds))
+                    .thenReturn(java.util.Collections.singletonList(new Object[]{1L, true, false}));
+            when(ssSubVillageRepository.findAuditStateByShasthyaShebikaIds(ssIds))
+                    .thenReturn(java.util.Collections.singletonList(new Object[]{10L, true, false}));
+
+            shasthyaShebikaService.removeShasthyaShebika(ssIds);
+
+            java.util.Map<String, Object> removed = java.util.Map.of("isActive", false, "isDeleted", true);
+            verify(bulkAuditLogger).recordUpdate("ShasthyaShebika",
+                    java.util.Map.of(1L, java.util.Map.of("isActive", true, "isDeleted", false)), removed, 1L);
+            verify(bulkAuditLogger).recordUpdate("SsSubVillage",
+                    java.util.Map.of(10L, java.util.Map.of("isActive", true, "isDeleted", false)), removed, 1L);
+        }
+    }
+
+    @Test
+    void testClearSubVillageAssignmentsByTenantId_RecordsAudit() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class)) {
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+            when(ssSubVillageRepository.findAuditStateByHealthFacilityOrganizationId(5L))
+                    .thenReturn(java.util.Collections.singletonList(new Object[]{java.math.BigInteger.valueOf(10L), true, false}));
+
+            shasthyaShebikaService.clearSubVillageAssignmentsByTenantId(5L);
+
+            verify(bulkAuditLogger).recordUpdate("SsSubVillage",
+                    java.util.Map.of(10L, java.util.Map.of("isActive", true, "isDeleted", false)),
+                    java.util.Map.of("isActive", false, "isDeleted", true), 1L);
+        }
     }
 
     @Test

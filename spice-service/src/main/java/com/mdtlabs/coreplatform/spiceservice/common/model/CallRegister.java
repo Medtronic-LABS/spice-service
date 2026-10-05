@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.InteractionMode;
+import com.mdtlabs.coreplatform.commonservice.common.audit.RestrictAudit;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -25,6 +26,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
  *
  * @author Yogeshwaran mohan Created on Mar 26, 2024.
  */
+@RestrictAudit
 @Data
 @Entity
 @Table(name = TableConstants.CALL_REGISTER)

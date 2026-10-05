@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 import java.util.Date;
 
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.CallStatus;
+import com.mdtlabs.coreplatform.commonservice.common.audit.RestrictAudit;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -21,6 +22,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
  *
  * @author Yogeshwaran mohan Created on Mar 26, 2024.
  */
+@RestrictAudit
 @Data
 @Entity
 @Table(name = TableConstants.CALL_REGISTER_DETAIL)

@@ -362,4 +362,23 @@ public interface SsSubVillageRepository extends JpaRepository<SsSubVillage, Long
         }
         return activeStatusBySubVillageId;
     }
+
+    /**
+     * Snapshots of the assignment rows the bulk updates in this repository will touch, taken
+     * first so the old values can be written to {@code audit_log} (UHIS-1526).
+     * Columns: id, isActive, isDeleted.
+     */
+    @Query("SELECT ssv.id, ssv.isActive, ssv.isDeleted FROM SsSubVillage ssv " +
+           "WHERE ssv.shasthyaShebikaId IN :ssIds AND ssv.isDeleted = false")
+    List<Object[]> findAuditStateByShasthyaShebikaIds(@Param("ssIds") List<Long> ssIds);
+
+    /** Same snapshot for the rows {@code softDeleteByHealthFacilityOrganizationId} will touch. */
+    @Query(value = "SELECT ssv.id, ssv.is_active, ssv.is_deleted FROM ss_sub_village ssv " +
+                   "INNER JOIN shasthya_shebika ss ON ssv.shasthya_shebika_id = ss.id " +
+                   "INNER JOIN user_organization uo ON ss.shasthya_kormi_id = uo.user_id " +
+                   "WHERE uo.organization_id = :organizationId " +
+                   "AND ssv.is_active = true AND ssv.is_deleted = false " +
+                   "AND ss.is_active = true AND ss.is_deleted = false",
+           nativeQuery = true)
+    List<Object[]> findAuditStateByHealthFacilityOrganizationId(@Param("organizationId") Long organizationId);
 }

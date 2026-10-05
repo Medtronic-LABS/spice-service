@@ -178,5 +178,12 @@ public interface ShasthyaShebikaRepository extends JpaRepository<ShasthyaShebika
            "AND ss.isDeleted = false")
     int activateOrDeactivateByIds(@Param("ids") List<Long> ids, @Param("isActive") boolean isActive,
             @Param("userId") Long userId);
-}
 
+    /**
+     * Snapshot of the rows the bulk updates above will touch, taken first so the old values
+     * can be written to {@code audit_log} (UHIS-1526). Columns: id, isActive, isDeleted.
+     */
+    @Query("SELECT ss.id, ss.isActive, ss.isDeleted FROM ShasthyaShebika ss " +
+           "WHERE ss.id IN :ids AND ss.isDeleted = false")
+    List<Object[]> findAuditStateByIds(@Param("ids") List<Long> ids);
+}

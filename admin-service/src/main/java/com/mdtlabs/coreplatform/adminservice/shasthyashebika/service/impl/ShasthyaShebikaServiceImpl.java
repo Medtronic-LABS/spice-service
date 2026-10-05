@@ -35,6 +35,7 @@ import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.audit.BulkAuditLogger;
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
@@ -76,6 +77,15 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
     @Lazy
     @Autowired
     private ShasthyaShebikaServiceImpl self;
+
+    /** Writes audit_log rows for the bulk updates below, which bypass the Hibernate listener (UHIS-1526). */
+    @Autowired
+    private BulkAuditLogger bulkAuditLogger;
+
+    private static final String AUDIT_SS = "ShasthyaShebika";
+    private static final String AUDIT_SS_SUB_VILLAGE = "SsSubVillage";
+    private static final String AUDIT_IS_ACTIVE = "isActive";
+    private static final String AUDIT_IS_DELETED = "isDeleted";
 
     public ShasthyaShebikaServiceImpl(ShasthyaShebikaRepository shasthyaShebikaRepository,
                                       SsSubVillageRepository ssSubVillageRepository,
@@ -531,11 +541,20 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         // Shared stamp so assignment history can be reconstructed by exact updatedAt match.
         Date deletedAt = new Date();
 
+        // Snapshot old state first: the bulk updates below bypass the audit listener.
+        Map<Long, Map<String, Object>> ssBefore = auditState(shasthyaShebikaRepository.findAuditStateByIds(ssIds));
+        Map<Long, Map<String, Object>> assignmentsBefore =
+                auditState(ssSubVillageRepository.findAuditStateByShasthyaShebikaIds(ssIds));
+
         // Bulk soft delete SS records using query-based update
         shasthyaShebikaRepository.softDeleteByIds(ssIds, userId, deletedAt);
 
         // Bulk soft delete SS-sub-village assignments using query-based update
         ssSubVillageRepository.softDeleteByShasthyaShebikaIds(ssIds, userId, deletedAt);
+
+        Map<String, Object> removed = Map.of(AUDIT_IS_ACTIVE, false, AUDIT_IS_DELETED, true);
+        bulkAuditLogger.recordUpdate(AUDIT_SS, ssBefore, removed, userId);
+        bulkAuditLogger.recordUpdate(AUDIT_SS_SUB_VILLAGE, assignmentsBefore, removed, userId);
     }
 
     /**
@@ -561,11 +580,17 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             }
         }
         Long userId = getUserIdFromContext();
+        Map<Long, Map<String, Object>> ssBefore = auditState(shasthyaShebikaRepository.findAuditStateByIds(distinctIds));
+        Map<Long, Map<String, Object>> assignmentsBefore =
+                auditState(ssSubVillageRepository.findAuditStateByShasthyaShebikaIds(distinctIds));
         int ssUpdated = shasthyaShebikaRepository.activateOrDeactivateByIds(distinctIds, isActive, userId);
         if (ssUpdated != distinctIds.size()) {
             throw new DataNotFoundException(1010, "One or more Shasthya Shebika could not be updated");
         }
         ssSubVillageRepository.activateOrDeactivateByShasthyaShebikaIds(distinctIds, isActive, userId);
+        bulkAuditLogger.recordUpdate(AUDIT_SS, ssBefore, Map.of(AUDIT_IS_ACTIVE, isActive), userId);
+        bulkAuditLogger.recordUpdate(AUDIT_SS_SUB_VILLAGE, assignmentsBefore,
+                Map.of(AUDIT_IS_ACTIVE, isActive), userId);
     }
 
     /**
@@ -578,7 +603,11 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             return;
         }
         Long userId = getUserIdFromContext();
+        Map<Long, Map<String, Object>> before =
+                auditState(ssSubVillageRepository.findAuditStateByHealthFacilityOrganizationId(tenantId));
         ssSubVillageRepository.softDeleteByHealthFacilityOrganizationId(tenantId, userId);
+        bulkAuditLogger.recordUpdate(AUDIT_SS_SUB_VILLAGE, before,
+                Map.of(AUDIT_IS_ACTIVE, false, AUDIT_IS_DELETED, true), userId);
     }
 
 
@@ -953,8 +982,15 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             self.activateOrDeactivateShasthyaShebika(fullActivateIds, true);
         }
         if (!shallowActivateIds.isEmpty()) {
+            Map<Long, Map<String, Object>> ssBefore =
+                    auditState(shasthyaShebikaRepository.findAuditStateByIds(shallowActivateIds));
+            Map<Long, Map<String, Object>> assignmentsBefore =
+                    auditState(ssSubVillageRepository.findAuditStateByShasthyaShebikaIds(shallowActivateIds));
             shasthyaShebikaRepository.activateOrDeactivateByIds(shallowActivateIds, true, userIdForActivation);
             ssSubVillageRepository.activateOrDeactivateByShasthyaShebikaIds(shallowActivateIds, false, userIdForActivation);
+            bulkAuditLogger.recordUpdate(AUDIT_SS, ssBefore, Map.of(AUDIT_IS_ACTIVE, true), userIdForActivation);
+            bulkAuditLogger.recordUpdate(AUDIT_SS_SUB_VILLAGE, assignmentsBefore,
+                    Map.of(AUDIT_IS_ACTIVE, false), userIdForActivation);
         }
     }
 
@@ -1275,6 +1311,20 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      * @return The user ID from context.
      * @throws BadRequestException if user context is not available.
      */
+    /**
+     * Converts an audit snapshot (id, isActive, isDeleted) into id -> old field values.
+     */
+    private static Map<Long, Map<String, Object>> auditState(List<Object[]> rows) {
+        Map<Long, Map<String, Object>> state = new java.util.LinkedHashMap<>();
+        for (Object[] row : rows) {
+            Map<String, Object> fields = new java.util.LinkedHashMap<>();
+            fields.put(AUDIT_IS_ACTIVE, row[1]);
+            fields.put(AUDIT_IS_DELETED, row[2]);
+            state.put(((Number) row[0]).longValue(), fields);
+        }
+        return state;
+    }
+
     private Long getUserIdFromContext() {
         UserContextDTO userDto = UserContextHolder.getUserDto();
         if (userDto == null || userDto.getId() == null) {
