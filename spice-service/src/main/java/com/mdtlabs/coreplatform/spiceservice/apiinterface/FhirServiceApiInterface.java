@@ -1475,6 +1475,12 @@ public interface FhirServiceApiInterface {
                                              @RequestHeader("client") String client,
                                              @RequestBody DashboardDetailsRequestDTO request) throws FeignException;
 
+    /** Gets the FO dashboard counts for the selected FO, optional SK, and optional SS. */
+    @PostMapping("screening/fo-dashboard-count")
+    PractitionerDashboardCountDTO getFoDashboardCount(@RequestHeader("Authorization") String authToken,
+                                             @RequestHeader("client") String client,
+                                             @RequestBody DashboardDetailsRequestDTO request) throws FeignException;
+
     /**
      * This method is used to fetch every metric shown on the SK App Dashboard for a user within a
      * date range, optionally scoped to a single SS (Shasthya Shebika), from fhir server.

@@ -24,9 +24,15 @@ public class DashboardDetailsRequestDTO {
     private String poId;
 
     /**
-     * Optional SK selected by the PO. Unlike {@link #poId}, this is user-service's <b>internal user
+     * Required for the FO dashboard endpoint. This is a <b>FHIR Practitioner id</b> (String), the same
+     * id space as {@link #userId} and {@link #poId}, not an internal user-service id.
+     */
+    private String foId;
+
+    /**
+     * Optional SK selected by the PO/FO. Unlike {@link #poId}, this is user-service's <b>internal user
      * id</b> (Long), and {@link #ssId} is admin-service's Shasthya Shebika id (also Long). The mixed
-     * id spaces are intentional: the PO identifies themself by their FHIR identity, while the SK/SS
+     * id spaces are intentional: the PO/FO identifies themself by their FHIR identity, while the SK/SS
      * pickers on the dashboard come from user-service/admin-service lists. The field names are part
      * of the mobile request contract, so they are not renamed.
      */

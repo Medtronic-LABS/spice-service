@@ -6,6 +6,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestD
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PractitionerDashboardCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PractitionerDashboardCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
@@ -97,5 +98,22 @@ public class ScreeningController {
     public SuccessResponse<PractitionerDashboardCountDTO> getPoDashboardCount(@RequestBody DashboardDetailsRequestDTO request) throws SpiceValidation {
         return new SuccessResponse<>(SuccessCode.PO_DASHBOARD_COUNT_FETCHED,
                 screeningService.getPoDashboardCount(request), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Gets the FO dashboard counts, optionally scoped to a selected SK and SS. Same response and
+     * authorization model as {@link #getPoDashboardCount}: this service does not authorize
+     * {@code foId}/{@code skId}; fhir-mapper does.
+     * </p>
+     *
+     * @param request Dashboard request carrying {@code foId} (FHIR Practitioner id), the optional
+     *                internal {@code skId}/{@code ssId} and the date range.
+     * @return {@link PractitionerDashboardCountDTO} FO dashboard counts.
+     */
+    @PostMapping("/fo-dashboard-count")
+    public SuccessResponse<PractitionerDashboardCountDTO> getFoDashboardCount(@RequestBody DashboardDetailsRequestDTO request) throws SpiceValidation {
+        return new SuccessResponse<>(SuccessCode.FO_DASHBOARD_COUNT_FETCHED,
+                screeningService.getFoDashboardCount(request), HttpStatus.OK);
     }
 }

@@ -79,8 +79,22 @@ public class ScreeningServiceImpl implements ScreeningService {
      */
     @Override
     public PractitionerDashboardCountDTO getPoDashboardCount(DashboardDetailsRequestDTO request) throws SpiceValidation {
-        PractitionerDashboardCountDTO response = fhirServiceApiInterface.getPoDashboardCount(CommonUtil.getAuthToken(),
-                CommonUtil.getClient(), request);
+        return requireDashboardCount(fhirServiceApiInterface.getPoDashboardCount(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public PractitionerDashboardCountDTO getFoDashboardCount(DashboardDetailsRequestDTO request) throws SpiceValidation {
+        return requireDashboardCount(fhirServiceApiInterface.getFoDashboardCount(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), request));
+    }
+
+    /** Shared by the PO and FO dashboards, which return the same response from fhir-mapper. */
+    private PractitionerDashboardCountDTO requireDashboardCount(PractitionerDashboardCountDTO response)
+            throws SpiceValidation {
         if (Objects.isNull(response)) {
             throw new SpiceValidation(1012);
         }

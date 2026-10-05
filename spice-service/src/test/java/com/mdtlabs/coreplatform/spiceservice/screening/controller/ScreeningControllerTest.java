@@ -16,6 +16,9 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -69,5 +72,23 @@ class ScreeningControllerTest {
         Assertions.assertNotNull(body);
         Assertions.assertSame(counts, body.getEntity());
         Assertions.assertEquals(SuccessCode.PO_DASHBOARD_COUNT_FETCHED.getKey(), 6008);
+    }
+
+    @Test
+    void getFoDashboardCountTest() throws Exception {
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        //when
+        when(screeningService.getFoDashboardCount(request)).thenReturn(new PractitionerDashboardCountDTO());
+        //then
+        SuccessResponse<PractitionerDashboardCountDTO> response = screeningController.getFoDashboardCount(request);
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(screeningService).getFoDashboardCount(request);
+        verify(screeningService, never()).getPoDashboardCount(any());
+    }
+
+    @Test
+    void foDashboardCountSuccessCodeIs6009() {
+        Assertions.assertEquals(6009, SuccessCode.FO_DASHBOARD_COUNT_FETCHED.getKey());
     }
 }

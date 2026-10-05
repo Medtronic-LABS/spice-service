@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -74,6 +75,7 @@ class ScreeningServiceTest {
         PractitionerDashboardCountDTO result = screeningService.getPoDashboardCount(request);
         Assertions.assertSame(response, result);
         Assertions.assertEquals(3, result.getNcdReferred());
+        verify(fhirServiceApiInterface, never()).getFoDashboardCount(any(), any(), any());
         TestDataProvider.cleanUp();
     }
 
@@ -89,6 +91,40 @@ class ScreeningServiceTest {
         //then
         SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
                 () -> screeningService.getPoDashboardCount(request));
+        Assertions.assertEquals(1012, exception.getCode());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFoDashboardCount_returnsTheSharedPoFoResponse() {
+        //given
+        TestDataProvider.init();
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        PractitionerDashboardCountDTO response = new PractitionerDashboardCountDTO();
+        response.setNcdReferred(3);
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getFoDashboardCount(CommonUtil.getAuthToken()
+                , CommonUtil.getClient(), request)).thenReturn(response);
+        //then
+        PractitionerDashboardCountDTO result = screeningService.getFoDashboardCount(request);
+        Assertions.assertEquals(3, result.getNcdReferred());
+        verify(fhirServiceApiInterface, never()).getPoDashboardCount(any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFoDashboardCount_emptyResponse_throws() {
+        //given
+        TestDataProvider.init();
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getFoDashboardCount(CommonUtil.getAuthToken()
+                , CommonUtil.getClient(), request)).thenReturn(null);
+        //then
+        SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
+                () -> screeningService.getFoDashboardCount(request));
         Assertions.assertEquals(1012, exception.getCode());
         TestDataProvider.cleanUp();
     }
