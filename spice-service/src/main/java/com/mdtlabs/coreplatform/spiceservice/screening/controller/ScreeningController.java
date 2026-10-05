@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PractitionerDashboardCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
@@ -75,5 +76,26 @@ public class ScreeningController {
     @PostMapping("/sk-dashboard-count")
     public SuccessResponse<SkDashboardServiceCountDTO> getSkDashboardServiceCount(@RequestBody DashboardDetailsRequestDTO request) throws SpiceValidation {
         return new SuccessResponse<>(SuccessCode.SK_DASHBOARD_SERVICE_COUNT_FETCHED, screeningService.getSkDashboardServiceCount(request), HttpStatus.OK);
+    }
+
+    /**
+     * <p>
+     * Gets the PO dashboard counts, optionally scoped to a selected SK and SS.
+     * </p>
+     * <p>
+     * <b>Authorization:</b> this service does not authorize {@code poId}/{@code skId}. PO is a mobile
+     * role, so the gateway's per-API role check is bypassed for it; the request is proxied to
+     * fhir-mapper, which rejects with 403 (code 1039) any non-bypass caller asking for another
+     * practitioner's dashboard or for an SK outside their own team.
+     * </p>
+     *
+     * @param request Dashboard request carrying {@code poId} (FHIR Practitioner id), the optional
+     *                internal {@code skId}/{@code ssId} and the date range.
+     * @return {@link PractitionerDashboardCountDTO} PO dashboard counts.
+     */
+    @PostMapping("/po-dashboard-count")
+    public SuccessResponse<PractitionerDashboardCountDTO> getPoDashboardCount(@RequestBody DashboardDetailsRequestDTO request) throws SpiceValidation {
+        return new SuccessResponse<>(SuccessCode.PO_DASHBOARD_COUNT_FETCHED,
+                screeningService.getPoDashboardCount(request), HttpStatus.OK);
     }
 }

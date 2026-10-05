@@ -79,6 +79,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PrescriptionRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralDetailsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PractitionerDashboardCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLog;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ScreeningLogRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
@@ -1458,6 +1459,23 @@ public interface FhirServiceApiInterface {
                                               @RequestBody DashboardDetailsRequestDTO request) throws FeignException;
 
     /**
+     * <p>
+     * Sends a POST request to fhir-mapper for the PO dashboard counts of the selected PO, optional
+     * SK and optional SS. fhir-mapper authorizes the requested {@code poId}/{@code skId}.
+     * </p>
+     *
+     * @param authToken The authorization token
+     * @param client The client identifier
+     * @param request Dashboard request containing the PO's FHIR id, optional SK/SS ids and date range.
+     * @return {@link PractitionerDashboardCountDTO} PO dashboard counts.
+     * @throws FeignException when the downstream call fails.
+     */
+    @PostMapping("screening/po-dashboard-count")
+    PractitionerDashboardCountDTO getPoDashboardCount(@RequestHeader("Authorization") String authToken,
+                                             @RequestHeader("client") String client,
+                                             @RequestBody DashboardDetailsRequestDTO request) throws FeignException;
+
+    /**
      * This method is used to fetch every metric shown on the SK App Dashboard for a user within a
      * date range, optionally scoped to a single SS (Shasthya Shebika), from fhir server.
      * </p>
@@ -2114,4 +2132,3 @@ public interface FhirServiceApiInterface {
                                @RequestHeader(Constants.CLIENT) String client,
                                @RequestBody RequestDTO requestDTO) throws FeignException;
 }
-

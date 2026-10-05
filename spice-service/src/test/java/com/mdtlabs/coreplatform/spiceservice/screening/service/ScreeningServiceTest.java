@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.service;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
@@ -55,6 +56,40 @@ class ScreeningServiceTest {
         //then
         RmnchServiceCountDTO result = screeningService.getRmnchServiceCount(request);
         Assertions.assertNotNull(result);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getPoDashboardCount_returnsFhirMapperResponse() {
+        //given
+        TestDataProvider.init();
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        PractitionerDashboardCountDTO response = new PractitionerDashboardCountDTO();
+        response.setNcdReferred(3);
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getPoDashboardCount(CommonUtil.getAuthToken()
+                , CommonUtil.getClient(), request)).thenReturn(response);
+        //then
+        PractitionerDashboardCountDTO result = screeningService.getPoDashboardCount(request);
+        Assertions.assertSame(response, result);
+        Assertions.assertEquals(3, result.getNcdReferred());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getPoDashboardCount_nullResponse_throwsSpiceValidation() {
+        //given
+        TestDataProvider.init();
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        //when
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.getPoDashboardCount(CommonUtil.getAuthToken()
+                , CommonUtil.getClient(), request)).thenReturn(null);
+        //then
+        SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
+                () -> screeningService.getPoDashboardCount(request));
+        Assertions.assertEquals(1012, exception.getCode());
         TestDataProvider.cleanUp();
     }
 }

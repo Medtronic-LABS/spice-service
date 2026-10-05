@@ -14,15 +14,33 @@ import java.util.Map;
  */
 @Data
 public class DashboardDetailsRequestDTO {
+    /** FHIR Practitioner id of the SK, for the SK dashboard endpoints. */
     private String userId;
+
+    /**
+     * Required for the PO dashboard endpoint. This is a <b>FHIR Practitioner id</b> (String, e.g.
+     * {@code "502713"}), the same id space as {@link #userId}, not an internal user-service id.
+     */
+    private String poId;
+
+    /**
+     * Optional SK selected by the PO. Unlike {@link #poId}, this is user-service's <b>internal user
+     * id</b> (Long), and {@link #ssId} is admin-service's Shasthya Shebika id (also Long). The mixed
+     * id spaces are intentional: the PO identifies themself by their FHIR identity, while the SK/SS
+     * pickers on the dashboard come from user-service/admin-service lists. The field names are part
+     * of the mobile request contract, so they are not renamed.
+     */
+    private Long skId;
 
     private String sortField;
 
     private Map<String, OffsetDateTime> customDate;
 
     /**
-     * Optional SS (Shasthya Shebika) id to scope the SK dashboard counts to a single SS.
-     * When null, counts are aggregated across every SS assigned to {@link #userId}.
+     * Optional SS (Shasthya Shebika) id to scope the dashboard counts to a single SS. When null,
+     * counts are aggregated across every SS assigned to {@link #userId} (SK dashboard) or, for the
+     * PO dashboard, across every SS under the selected {@link #skId}. For the PO dashboard it is
+     * valid only together with {@link #skId}.
      */
     private Long ssId;
 }

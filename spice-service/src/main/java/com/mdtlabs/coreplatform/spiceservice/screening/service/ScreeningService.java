@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.screening.service;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PractitionerDashboardCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
 
@@ -47,4 +48,17 @@ public interface ScreeningService {
      * @return {@link SkDashboardServiceCountDTO} SK dashboard services count.
      */
     SkDashboardServiceCountDTO getSkDashboardServiceCount(DashboardDetailsRequestDTO request);
+
+    /**
+     * <p>
+     * Method used to get the PO dashboard counts for the PO's optional SK and SS selection, fetched
+     * from fhir-mapper. Authorization of {@code poId}/{@code skId} is enforced there, not here.
+     * </p>
+     *
+     * @param request Dashboard request containing the PO's FHIR id, optional SK/SS ids and date range.
+     * @return {@link PractitionerDashboardCountDTO} PO dashboard counts.
+     * @throws com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation (1012) when
+     *         fhir-mapper returns no response.
+     */
+    PractitionerDashboardCountDTO getPoDashboardCount(DashboardDetailsRequestDTO request);
 }

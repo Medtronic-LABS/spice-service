@@ -1,9 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
+import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 
+import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.http.HttpStatus;
 
 import static org.mockito.Mockito.when;
 
@@ -50,5 +53,21 @@ class ScreeningControllerTest {
         //then
         SuccessResponse<RmnchServiceCountDTO> response = screeningController.getRmnchServiceCount(request);
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getPoDashboardCountTest() {
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        PractitionerDashboardCountDTO counts = new PractitionerDashboardCountDTO();
+        counts.setNcdReferred(4);
+        //when
+        when(screeningService.getPoDashboardCount(request)).thenReturn(counts);
+        //then
+        SuccessResponse<PractitionerDashboardCountDTO> response = screeningController.getPoDashboardCount(request);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        SuccessMessage<?> body = (SuccessMessage<?>) response.getBody();
+        Assertions.assertNotNull(body);
+        Assertions.assertSame(counts, body.getEntity());
+        Assertions.assertEquals(SuccessCode.PO_DASHBOARD_COUNT_FETCHED.getKey(), 6008);
     }
 }
