@@ -16,6 +16,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * <p>
@@ -25,6 +26,7 @@ import lombok.Data;
  * @author Karthick M created on Jun 30, 2024
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.TABLE_CLASSIFICATION)
 public class Classification extends BaseEntity {

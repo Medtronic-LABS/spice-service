@@ -7,6 +7,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * <p>
@@ -16,6 +17,7 @@ import lombok.Data;
  * @author Karthick M created on Jun 30, 2024
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.TABLE_REGION_CUSTOMIZATION)
 public class RegionCustomization extends TenantBaseEntity {

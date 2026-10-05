@@ -463,7 +463,7 @@ public class VillageServiceImpl implements VillageService {
                 if (!executor.awaitTermination(Math.max(1, uploadExecutorAwaitMinutes), TimeUnit.MINUTES)) {
                     executor.shutdownNow();
                 }
-            } catch (InterruptedException ie) {
+            } catch (InterruptedException _) {
                 executor.shutdownNow();
                 Thread.currentThread().interrupt();
             }
@@ -713,7 +713,7 @@ public class VillageServiceImpl implements VillageService {
             if (!heartbeat.awaitTermination(5, TimeUnit.SECONDS)) {
                 Logger.logWarn("Upload lock heartbeat did not stop within timeout");
             }
-        } catch (InterruptedException e) {
+        } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
         }
     }
@@ -2022,7 +2022,7 @@ public class VillageServiceImpl implements VillageService {
             return a.chars().allMatch(Character::isDigit)
                     && b.chars().allMatch(Character::isDigit)
                     && Long.parseLong(a) == Long.parseLong(b);
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException _) {
             return false;
         }
     }
@@ -2326,7 +2326,7 @@ public class VillageServiceImpl implements VillageService {
             }
             DISPLAY_VALUES_CACHE.put(countryId, displayValues);
             return displayValues;
-        } catch (BadRequestException | DataNotFoundException e) {
+        } catch (BadRequestException | DataNotFoundException _) {
             Logger.logError("Country not found or invalid countryId: " + countryId + ". Falling back to fixed header validation.");
             return Map.of();
         } catch (Exception e) {
@@ -2491,7 +2491,7 @@ public class VillageServiceImpl implements VillageService {
             Logger.logInfo("Excel file generated successfully.");
             return byteArrayOutputStream.toByteArray();
 
-        } catch (IOException e) {
+        } catch (IOException _) {
             throw new SpiceValidation(10004);
         }
     }

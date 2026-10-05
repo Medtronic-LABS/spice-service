@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
@@ -28,6 +29,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
  */
 @RestrictAudit
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.CALL_REGISTER)
 public class CallRegister extends BaseEntity {

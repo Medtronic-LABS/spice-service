@@ -11,6 +11,7 @@ import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /*
  * THis is mapped super class entity for meta entites
@@ -18,6 +19,7 @@ import lombok.Data;
  * @author Karthick M Created on Jul 13, 2024.
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @MappedSuperclass
 public class MetaBaseEntity extends BaseEntity {
 

@@ -7,6 +7,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * <p>
@@ -17,6 +18,7 @@ import lombok.Data;
  */
 @Entity
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Table(name = TableConstants.SYSTEMIC_EXAMINATIONS)
 public class SystemicExaminations extends MetaBaseEntity {
 	

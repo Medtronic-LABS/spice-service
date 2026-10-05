@@ -7,6 +7,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
@@ -20,6 +21,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
  * @since Jun 20, 2024
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 public class Unit extends BaseEntity {
 

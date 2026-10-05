@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,6 +15,7 @@ import jakarta.persistence.Table;
  * @author Karthick M Created on Jul 13, 2024.
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.TABLE_CURRENT_MEDICATION)
 public class CurrentMedication extends MetaBaseEntity{

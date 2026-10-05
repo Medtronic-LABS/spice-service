@@ -8,6 +8,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.hibernate.annotations.Type;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
@@ -25,6 +26,7 @@ import com.mdtlabs.coreplatform.cqlservice.constants.TableConstants;
 @Entity
 @Table(name = TableConstants.TABLE_CQL_RESULT)
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class CqlResult extends BaseEntity {
 
     @Serial

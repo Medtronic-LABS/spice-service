@@ -4,6 +4,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 import java.util.Date;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.TenantBaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
@@ -13,6 +14,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.HOUSEHOLD_MEMBER)
 public class HouseholdMember extends TenantBaseEntity {

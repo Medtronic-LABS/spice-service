@@ -5,6 +5,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.hibernate.annotations.Type;
 
 import jakarta.persistence.Column;
@@ -18,6 +19,7 @@ import java.util.Map;
  * @author Karthick M Created on Jul 13, 2024.
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.TABLE_RISK_ALGORITHM)
 public class RiskAlgorithm extends BaseEntity {

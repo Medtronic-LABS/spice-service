@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.util.List;
 
@@ -17,6 +18,7 @@ import java.util.List;
  * This is class for health facility types.
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = FieldConstants.TABLE_HEALTH_FACILITY_TYPE)
 public class HealthFacilityTypes extends BaseEntity {

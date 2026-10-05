@@ -73,13 +73,16 @@ public class CqlUtils {
     }
 
     private static int resolveFhirClientPoolSize() {
-        String configured = System.getenv("FHIR_CLIENT_MAX_CONCURRENT_REQUESTS");
+        return parseFhirClientPoolSize(System.getenv("FHIR_CLIENT_MAX_CONCURRENT_REQUESTS"));
+    }
+
+    static int parseFhirClientPoolSize(String configured) {
         if (configured == null || configured.isBlank()) {
             return DEFAULT_FHIR_CLIENT_POOL_SIZE;
         }
         try {
             return Integer.parseInt(configured.trim());
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException _) {
             return DEFAULT_FHIR_CLIENT_POOL_SIZE;
         }
     }
@@ -151,7 +154,7 @@ public class CqlUtils {
             return stream.filter(filePath -> filePath.toFile().getName().endsWith(CqlConstants.CQL_EXTENSION))
                     .map(CqlUtils::readAllBytesToString)
                     .filter(content -> Objects.nonNull(content) && !content.isEmpty()).toList();
-        } catch (Exception exception) {
+        } catch (Exception _) {
             throw new DataNotFoundException(1051);
         }
     }

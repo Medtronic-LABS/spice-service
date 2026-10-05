@@ -8,6 +8,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.hibernate.annotations.Type;
 
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
@@ -22,6 +23,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.TenantBaseEnti
  * @since Jun 20, 2024
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 public class LabTestCustomization extends TenantBaseEntity {
 

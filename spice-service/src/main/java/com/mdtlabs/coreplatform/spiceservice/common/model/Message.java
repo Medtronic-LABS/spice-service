@@ -8,6 +8,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 
 /**
@@ -18,6 +19,7 @@ import lombok.Data;
  * @author Divya S created on May 30, 2023
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.TABLE_MESSAGE)
 public class Message extends MetaBaseEntity {

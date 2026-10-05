@@ -35,12 +35,14 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.ServicesException;
 import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.cqlservice.constants.CqlConstants;
 import com.mdtlabs.coreplatform.cqlservice.cql.repository.CqlResultRepository;
 import com.mdtlabs.coreplatform.cqlservice.cql.service.impl.CqlServiceImpl;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.AncResultDTO;
 import com.mdtlabs.coreplatform.cqlservice.model.dto.CqlRequestDTO;
+import com.mdtlabs.coreplatform.cqlservice.model.entity.CqlResult;
 import com.mdtlabs.coreplatform.cqlservice.util.CqlUtils;
 import com.mdtlabs.coreplatform.cqlservice.util.TestConstants;
 import com.mdtlabs.coreplatform.cqlservice.util.TestDataProvider;
@@ -186,5 +188,24 @@ class CqlServiceTest {
         cqlRequestDTO.setLastSyncTime(null);
         response = cqlService.getAncResultByVillageIdsAndCreatedAtDate(cqlRequestDTO);
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getAncResultByVillageIdsAndCreatedAtDateThrowsWhenResultsCannotBeSerialized() {
+        //given
+        CqlRequestDTO cqlRequestDTO = TestDataProvider.getCqlRequestDTO();
+        cqlRequestDTO.setVillageIds(List.of(TestConstants.ONE));
+        cqlRequestDTO.setLastSyncTime(null);
+        CqlResult cqlResult = TestDataProvider.getCqlResult();
+        // Jackson cannot serialize a bean without properties, which forces JsonProcessingException.
+        cqlResult.setResults(Map.of(CqlConstants.ESTIMATED_DATE_OF_CONCEPTION, new Object()));
+
+        //when
+        when(cqlResultRepository.findByVillageIdInAndUpdatedAtLessThanEqualAndIsLatestTrue(cqlRequestDTO.getVillageIds(),
+                cqlRequestDTO.getCurrentSyncTime())).thenReturn(List.of(cqlResult));
+
+        //then
+        assertThrows(ServicesException.class,
+                () -> cqlService.getAncResultByVillageIdsAndCreatedAtDate(cqlRequestDTO));
     }
 }

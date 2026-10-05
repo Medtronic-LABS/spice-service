@@ -9,6 +9,7 @@ import com.mdtlabs.coreplatform.adminservice.constants.TableConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * <p>
@@ -18,6 +19,7 @@ import lombok.Data;
  * @author Karthick M created on Jun 30, 2024
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.TABLE_BRAND)
 public class Brand extends BaseEntity {

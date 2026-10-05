@@ -346,7 +346,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         CallRegister oldCallRegister = null;
         try {
             oldCallRegister = callRegisterRepository.findById(followUp.getId()).get();
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException _) {
             return followUp;
         }
         if (Objects.nonNull(followUp.getFollowUpDetails()) && !followUp.getFollowUpDetails().isEmpty()) {
@@ -700,7 +700,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         if (StringUtils.isNotBlank(callRegister.getMemberId())) {
             try {
                 dto.setPatientTrackId(Long.valueOf(callRegister.getMemberId()));
-            } catch (NumberFormatException exception) {
+            } catch (NumberFormatException _) {
                 Logger.logError(StringUtil.concatString(
                         "Unable to map memberId to patientTrackId: ", callRegister.getMemberId()));
             }
@@ -714,7 +714,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         if (Objects.isNull(patientDetails) || StringUtils.isBlank(patientDetails.getFirstName())) {
             try {
                 member = fetchHouseholdMember(callRegister.getMemberId());
-            } catch (DataNotFoundException exception) {
+            } catch (DataNotFoundException _) {
                 Logger.logError(StringUtil.concatString(
                         "Household member not found while enriching call register: ", callRegister.getMemberId()));
             }
@@ -839,7 +839,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
         try {
             return AppointmentType.valueOf(callType);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException _) {
             throw new BadRequestException(23106);
         }
     }
@@ -894,7 +894,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
         try {
             return Long.valueOf(value.trim());
-        } catch (NumberFormatException exception) {
+        } catch (NumberFormatException _) {
             return null;
         }
     }

@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
@@ -17,6 +18,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
  * @author Premkalyan Sekar Created on Feb 14, 2025.
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.TABLE_IMMUNISATION_META)
 public class ImmunisationMeta extends BaseEntity {

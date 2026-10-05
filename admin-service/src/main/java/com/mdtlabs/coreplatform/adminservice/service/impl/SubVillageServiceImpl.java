@@ -119,7 +119,7 @@ public class SubVillageServiceImpl implements SubVillageService {
                     if (sequence > maxSequence) {
                         maxSequence = sequence;
                     }
-                } catch (NumberFormatException e) {
+                } catch (NumberFormatException _) {
                     // Skip invalid codes that don't match the pattern
                     continue;
                 }

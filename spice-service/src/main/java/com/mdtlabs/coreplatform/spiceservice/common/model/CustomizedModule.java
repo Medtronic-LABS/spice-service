@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotNull;
 
 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.hibernate.annotations.Type;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.TenantBaseEntity;
@@ -25,6 +26,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
  * @author Divya S
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.TABLE_CUSTOMIZED_MODULES)
 public class CustomizedModule extends TenantBaseEntity {

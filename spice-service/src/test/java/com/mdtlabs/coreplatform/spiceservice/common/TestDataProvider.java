@@ -75,7 +75,7 @@ public class TestDataProvider {
     public static void init() {
         try {
             cleanUp();
-        } catch (Exception ignored) {
+        } catch (Exception _) {
             // Ignore any cleanup errors since mocks might not exist yet
         }
         userSelectedTenantContextHolder = mockStatic(UserSelectedTenantContextHolder.class);
@@ -1733,7 +1733,7 @@ public class TestDataProvider {
         try {
             return new ObjectMapper().readValue(getPatientLifestyleDetailsJsonString(),
                     LifestyleResponseDTO.class);
-        } catch (JsonProcessingException exception) {
+        } catch (JsonProcessingException _) {
             return null;
         }
     }
@@ -1783,7 +1783,7 @@ public class TestDataProvider {
         try {
             return new ObjectMapper().readValue(getEnrollmentRequestDtoJsonString(),
                     EnrollmentRequestDTO.class);
-        } catch (JsonProcessingException exception) {
+        } catch (JsonProcessingException _) {
             return null;
         }
     }

@@ -10,6 +10,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
@@ -24,6 +25,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
  */
 @RestrictAudit
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.CALL_REGISTER_DETAIL)
 public class CallRegisterDetail extends BaseEntity {

@@ -510,7 +510,7 @@ public class CqlServiceImpl implements CqlService {
                     ancResultDTO.setSmartAncContactDetails(
                             Objects.nonNull(result.getResults()) ? new ObjectMapper().writeValueAsString(
                                     mapAncContactResults(result.getResults())) : null);
-                } catch (JsonProcessingException exception) {
+                } catch (JsonProcessingException _) {
                     throw new ServicesException(1005);
                 }
                 ancResultDTO.setPatientId(result.getPatientId());

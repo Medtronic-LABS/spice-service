@@ -1038,13 +1038,13 @@ public class PatientServiceImpl implements PatientService {
         DaysSinceLastCallOperator operator;
         try {
             operator = DaysSinceLastCallOperator.valueOf(parts[0]);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException _) {
             throw new BadRequestException(1015);
         }
         int days;
         try {
             days = Integer.parseInt(parts[1]);
-        } catch (NumberFormatException exception) {
+        } catch (NumberFormatException _) {
             throw new BadRequestException(1015);
         }
         if (days < 0) {

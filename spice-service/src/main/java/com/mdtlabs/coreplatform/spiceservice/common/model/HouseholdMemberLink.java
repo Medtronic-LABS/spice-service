@@ -7,6 +7,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * This is a entity class for Household Member Link details.
@@ -15,6 +16,7 @@ import lombok.Data;
  */
 @Entity
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Table(name = TableConstants.TABLE_HOUSEHOLD_MEMBER_LINK)
 public class HouseholdMemberLink extends BaseEntity {
 

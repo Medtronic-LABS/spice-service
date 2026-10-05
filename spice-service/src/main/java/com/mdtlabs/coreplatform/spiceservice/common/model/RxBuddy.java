@@ -10,6 +10,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
@@ -23,6 +24,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
  * @author John Kennedy A Created on Apr 04, 2025.
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Entity
 @Table(name = TableConstants.RX_BUDDY)
 public class RxBuddy extends BaseEntity {

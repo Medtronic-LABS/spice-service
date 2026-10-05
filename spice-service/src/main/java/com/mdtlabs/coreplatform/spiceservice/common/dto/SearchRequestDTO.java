@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.PaginateDTO;
 
@@ -13,6 +14,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.PaginateDTO;
  * @author Nandhakumar Karthikeyan created on Aug 13, 2024
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class SearchRequestDTO extends PaginateDTO {
 
     private Long id;
