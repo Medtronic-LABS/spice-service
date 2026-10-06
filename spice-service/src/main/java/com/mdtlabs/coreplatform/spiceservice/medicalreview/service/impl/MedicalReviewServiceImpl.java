@@ -1015,6 +1015,7 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
      */
     private LabTestDTO mapLabTest(MedicalReviewLabTestDTO mobileLab, MedicalReviewCreateDTO request) {
         LabTestDTO labTest = new LabTestDTO();
+        labTest.setId(mobileLab.getId());
         labTest.setTestName(mobileLab.getLabTestName());
         if (Objects.nonNull(mobileLab.getLabTestId())) {
             labTest.setLabTestId(String.valueOf(mobileLab.getLabTestId()));

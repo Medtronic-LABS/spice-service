@@ -19,6 +19,12 @@ import lombok.Data;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class MedicalReviewLabTestDTO {
 
+    /**
+     * FHIR DiagnosticReport id of an investigation that was already saved in an earlier
+     * visit and is sent back unchanged; {@code null} for a newly prescribed investigation.
+     */
+    private String id;
+
     private Long labTestId;
 
     private String labTestName;

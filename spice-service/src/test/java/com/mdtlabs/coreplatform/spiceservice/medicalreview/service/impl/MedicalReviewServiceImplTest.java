@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -268,6 +269,35 @@ class MedicalReviewServiceImplTest {
         assertEquals("502565", request.getProvenance().getOrganizationId());
         assertEquals(1L, request.getProvenance().getSpiceUserId());
         assertNotNull(request.getProvenance().getModifiedDate());
+    }
+
+    @Test
+    void testCreateMedicalReview_PassesExistingInvestigationIdDownstream() {
+        TestDataProvider.getStaticMock();
+        stubDownstream();
+
+        MedicalReviewLabTestDTO existingLipids = labTest(1L, "Lipids");
+        existingLipids.setId("866901");
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setLabTest(List.of(existingLipids, labTest(2L, "HbA1c")));
+
+        medicalReviewService.createMedicalReview(request);
+
+        ArgumentCaptor<LabTestRequestDTO> labCaptor = ArgumentCaptor.forClass(LabTestRequestDTO.class);
+        verify(investigationService, times(1)).createOrUpdateInvestigation(labCaptor.capture());
+        assertEquals("866901", labCaptor.getValue().getLabTests().get(0).getId());
+        assertEquals("1", labCaptor.getValue().getLabTests().get(0).getLabTestId());
+        assertNull(labCaptor.getValue().getLabTests().get(1).getId());
+    }
+
+    @Test
+    void testMedicalReviewLabTestDTO_BindsNumericInvestigationIdSentByMobile() throws Exception {
+        MedicalReviewCreateDTO request = new ObjectMapper().readValue(
+                "{\"labTest\":[{\"id\":866901,\"labTestId\":1,\"labTestName\":\"Lipids\"}]}",
+                MedicalReviewCreateDTO.class);
+
+        assertEquals("866901", request.getLabTest().getFirst().getId());
+        assertEquals(1L, request.getLabTest().getFirst().getLabTestId());
     }
 
     @Test
