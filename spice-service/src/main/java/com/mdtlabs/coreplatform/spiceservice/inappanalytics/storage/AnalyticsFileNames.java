@@ -1,6 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.inappanalytics.storage;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.UUID;
 
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -12,6 +15,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 public final class AnalyticsFileNames {
 
     private static final String SAFE_FILENAME_PATTERN = "[^a-zA-Z0-9._-]";
+
+    private static final DateTimeFormatter DATE_FOLDER_FORMATTER = DateTimeFormatter
+            .ofPattern(Constants.IN_APP_ANALYTICS_DATE_FOLDER_FORMAT, Locale.ROOT);
 
     private AnalyticsFileNames() {
     }
@@ -56,6 +62,19 @@ public final class AnalyticsFileNames {
             return objectName;
         }
         return folder.endsWith("/") ? folder.concat(objectName) : folder.concat("/").concat(objectName);
+    }
+
+    /**
+     * Builds the object path {@code <folder>/YYYY/MM/DD/<objectName>} for the given date. A null or
+     * blank folder yields {@code YYYY/MM/DD/<objectName>}.
+     *
+     * @param folder     configured folder, may be null or empty
+     * @param date       the date used for the year/month/day sub-folders
+     * @param objectName sanitized object name
+     * @return the full object path including the date folders
+     */
+    public static String objectPath(String folder, LocalDate date, String objectName) {
+        return objectPath(objectPath(folder, date.format(DATE_FOLDER_FORMATTER)), objectName);
     }
 
     private static String generatedName() {

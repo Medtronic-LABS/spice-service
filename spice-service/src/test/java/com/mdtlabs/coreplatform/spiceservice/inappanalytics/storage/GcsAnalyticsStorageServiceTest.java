@@ -4,6 +4,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 
 import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.BlobInfo;
@@ -39,6 +42,25 @@ class GcsAnalyticsStorageServiceTest {
     void setUp() {
         ReflectionTestUtils.setField(gcsAnalyticsStorageService, "bucketName", "analytics-gcs-bucket");
         ReflectionTestUtils.setField(gcsAnalyticsStorageService, "folder", "in-app-analytics/");
+        setClock("2026-09-30T10:15:00Z");
+    }
+
+    private void setClock(String instant) {
+        ReflectionTestUtils.setField(gcsAnalyticsStorageService, "clock",
+                Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
+    }
+
+    private String uploadAndCaptureName() throws IOException {
+        File file = Files.createTempFile("analytics-test-", ".json").toFile();
+        doReturn(mock(Blob.class)).when(storage).createFrom(any(BlobInfo.class), any(Path.class));
+        try {
+            gcsAnalyticsStorageService.upload(file, "events.json");
+            ArgumentCaptor<BlobInfo> captor = ArgumentCaptor.forClass(BlobInfo.class);
+            verify(storage).createFrom(captor.capture(), any(Path.class));
+            return captor.getValue().getName();
+        } finally {
+            Files.deleteIfExists(file.toPath());
+        }
     }
 
     @Test
@@ -51,14 +73,26 @@ class GcsAnalyticsStorageServiceTest {
             String url = gcsAnalyticsStorageService.upload(file, "events.json");
 
             Assertions.assertEquals(
-                    "https://storage.googleapis.com/analytics-gcs-bucket/in-app-analytics/events.json", url);
+                    "https://storage.googleapis.com/analytics-gcs-bucket/in-app-analytics/2026/09/30/events.json", url);
             ArgumentCaptor<BlobInfo> captor = ArgumentCaptor.forClass(BlobInfo.class);
             verify(storage).createFrom(captor.capture(), any(Path.class));
             Assertions.assertEquals("analytics-gcs-bucket", captor.getValue().getBucket());
-            Assertions.assertEquals("in-app-analytics/events.json", captor.getValue().getName());
+            Assertions.assertEquals("in-app-analytics/2026/09/30/events.json", captor.getValue().getName());
         } finally {
             Files.deleteIfExists(file.toPath());
         }
+    }
+
+    @Test
+    void uploadUsesUtcDateFolderAcrossDayBoundary() throws IOException {
+        setClock("2026-10-01T00:00:00Z");
+        Assertions.assertEquals("in-app-analytics/2026/10/01/events.json", uploadAndCaptureName());
+    }
+
+    @Test
+    void uploadWithEmptyFolderStartsWithDateFolders() throws IOException {
+        ReflectionTestUtils.setField(gcsAnalyticsStorageService, "folder", null);
+        Assertions.assertEquals("2026/09/30/events.json", uploadAndCaptureName());
     }
 
     @Test

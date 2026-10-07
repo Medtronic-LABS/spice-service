@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.inappanalytics.storage;
 
 import java.io.File;
+import java.time.Clock;
+import java.time.LocalDate;
 
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.PutObjectRequest;
@@ -23,6 +25,8 @@ public class S3AnalyticsStorageService implements AnalyticsStorageService {
 
     private final AmazonS3 s3Client;
 
+    private Clock clock = Clock.systemUTC();
+
     public S3AnalyticsStorageService(AmazonS3 s3Client) {
         this.s3Client = s3Client;
     }
@@ -32,7 +36,7 @@ public class S3AnalyticsStorageService implements AnalyticsStorageService {
      */
     @Override
     public String upload(File file, String objectName) {
-        String objectPath = AnalyticsFileNames.objectPath(folder, objectName);
+        String objectPath = AnalyticsFileNames.objectPath(folder, LocalDate.now(clock), objectName);
         try {
             if (bucketName == null || bucketName.isBlank()) {
                 throw new IllegalStateException("Analytics storage bucket is not configured for s3");

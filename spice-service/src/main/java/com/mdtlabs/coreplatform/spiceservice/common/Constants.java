@@ -210,6 +210,7 @@ public class Constants {
     public static final String STORAGE_PROVIDER_GCS = "gcs";
     public static final String IN_APP_ANALYTICS_TEMP_PREFIX = "in-app-analytics-";
     public static final String IN_APP_ANALYTICS_FALLBACK_PREFIX = "analytics-";
+    public static final String IN_APP_ANALYTICS_DATE_FOLDER_FORMAT = "yyyy/MM/dd";
     public static final String JSON_EXTENSION = ".json";
     public static final String POSIX_OWNER_RWX = "rwx------";
     public static final String POSIX_OWNER_RW = "rw-------";

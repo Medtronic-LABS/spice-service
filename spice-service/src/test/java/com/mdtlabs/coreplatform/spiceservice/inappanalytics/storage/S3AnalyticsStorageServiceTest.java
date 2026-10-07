@@ -4,6 +4,9 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.PutObjectRequest;
@@ -37,6 +40,25 @@ class S3AnalyticsStorageServiceTest {
     void setUp() {
         ReflectionTestUtils.setField(s3AnalyticsStorageService, "bucketName", "analytics-bucket");
         ReflectionTestUtils.setField(s3AnalyticsStorageService, "folder", "in-app-analytics/");
+        setClock("2026-09-30T10:15:00Z");
+    }
+
+    private void setClock(String instant) {
+        ReflectionTestUtils.setField(s3AnalyticsStorageService, "clock",
+                Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
+    }
+
+    private String uploadAndCaptureKey() throws IOException {
+        File file = Files.createTempFile("analytics-test-", ".json").toFile();
+        when(s3Client.getUrl(anyString(), anyString())).thenReturn(URI.create("https://example.com/key").toURL());
+        try {
+            s3AnalyticsStorageService.upload(file, "events.json");
+            ArgumentCaptor<PutObjectRequest> captor = ArgumentCaptor.forClass(PutObjectRequest.class);
+            verify(s3Client).putObject(captor.capture());
+            return captor.getValue().getKey();
+        } finally {
+            Files.deleteIfExists(file.toPath());
+        }
     }
 
     @Test
@@ -44,20 +66,46 @@ class S3AnalyticsStorageServiceTest {
         File file = Files.createTempFile("analytics-test-", ".json").toFile();
         Files.writeString(file.toPath(), "{}");
         when(s3Client.getUrl(anyString(), anyString()))
-                .thenReturn(URI.create("https://analytics-bucket.s3.amazonaws.com/in-app-analytics/events.json")
+                .thenReturn(URI.create("https://analytics-bucket.s3.amazonaws.com/in-app-analytics/2026/09/30/events.json")
                         .toURL());
 
         try {
             String url = s3AnalyticsStorageService.upload(file, "events.json");
 
-            Assertions.assertEquals("https://analytics-bucket.s3.amazonaws.com/in-app-analytics/events.json", url);
+            Assertions.assertEquals(
+                    "https://analytics-bucket.s3.amazonaws.com/in-app-analytics/2026/09/30/events.json", url);
             ArgumentCaptor<PutObjectRequest> captor = ArgumentCaptor.forClass(PutObjectRequest.class);
             verify(s3Client).putObject(captor.capture());
             Assertions.assertEquals("analytics-bucket", captor.getValue().getBucketName());
-            Assertions.assertEquals("in-app-analytics/events.json", captor.getValue().getKey());
+            Assertions.assertEquals("in-app-analytics/2026/09/30/events.json", captor.getValue().getKey());
         } finally {
             Files.deleteIfExists(file.toPath());
         }
+    }
+
+    @Test
+    void uploadUsesUtcDateFolderAcrossDayBoundary() throws IOException {
+        setClock("2026-09-30T23:59:59Z");
+        Assertions.assertEquals("in-app-analytics/2026/09/30/events.json", uploadAndCaptureKey());
+    }
+
+    @Test
+    void uploadZeroPadsMonthAndDay() throws IOException {
+        setClock("2027-01-05T00:00:00Z");
+        Assertions.assertEquals("in-app-analytics/2027/01/05/events.json", uploadAndCaptureKey());
+    }
+
+    @Test
+    void uploadUsesConfiguredFolderWithoutTrailingSlash() throws IOException {
+        ReflectionTestUtils.setField(s3AnalyticsStorageService, "folder", "configured-prefix");
+        setClock("2026-10-01T00:00:00Z");
+        Assertions.assertEquals("configured-prefix/2026/10/01/events.json", uploadAndCaptureKey());
+    }
+
+    @Test
+    void uploadWithEmptyFolderStartsWithDateFolders() throws IOException {
+        ReflectionTestUtils.setField(s3AnalyticsStorageService, "folder", "");
+        Assertions.assertEquals("2026/09/30/events.json", uploadAndCaptureKey());
     }
 
     @Test

@@ -12,7 +12,8 @@ import java.io.File;
 public interface AnalyticsStorageService {
 
     /**
-     * Uploads a local file to the configured analytics bucket.
+     * Uploads a local file to the configured analytics bucket, under the configured folder and a
+     * {@code YYYY/MM/DD} (UTC upload date) sub-folder.
      *
      * @param file       the local file to upload
      * @param objectName sanitized object name (no path separators)

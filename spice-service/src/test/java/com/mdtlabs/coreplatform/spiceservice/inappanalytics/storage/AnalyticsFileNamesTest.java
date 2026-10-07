@@ -1,5 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.inappanalytics.storage;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -39,5 +41,23 @@ class AnalyticsFileNamesTest {
                 AnalyticsFileNames.objectPath("in-app-analytics", "events.json"));
         Assertions.assertEquals("events.json", AnalyticsFileNames.objectPath("", "events.json"));
         Assertions.assertEquals("events.json", AnalyticsFileNames.objectPath(null, "events.json"));
+    }
+
+    @Test
+    void objectPathWithDateAddsZeroPaddedDateFolders() {
+        Assertions.assertEquals("in-app-analytics/2026/09/30/events.json",
+                AnalyticsFileNames.objectPath("in-app-analytics/", LocalDate.of(2026, 9, 30), "events.json"));
+        Assertions.assertEquals("in-app-analytics/2026/10/01/events.json",
+                AnalyticsFileNames.objectPath("in-app-analytics", LocalDate.of(2026, 10, 1), "events.json"));
+        Assertions.assertEquals("in-app-analytics/2027/01/05/events.json",
+                AnalyticsFileNames.objectPath("in-app-analytics/", LocalDate.of(2027, 1, 5), "events.json"));
+    }
+
+    @Test
+    void objectPathWithDateAndBlankFolderHasNoPrefix() {
+        Assertions.assertEquals("2026/02/09/events.json",
+                AnalyticsFileNames.objectPath("", LocalDate.of(2026, 2, 9), "events.json"));
+        Assertions.assertEquals("2026/02/09/events.json",
+                AnalyticsFileNames.objectPath(null, LocalDate.of(2026, 2, 9), "events.json"));
     }
 }

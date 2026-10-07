@@ -1,6 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.inappanalytics.storage;
 
 import java.io.File;
+import java.time.Clock;
+import java.time.LocalDate;
 
 import com.google.cloud.storage.BlobId;
 import com.google.cloud.storage.BlobInfo;
@@ -25,6 +27,8 @@ public class GcsAnalyticsStorageService implements AnalyticsStorageService {
 
     private final Storage storage;
 
+    private Clock clock = Clock.systemUTC();
+
     public GcsAnalyticsStorageService(Storage storage) {
         this.storage = storage;
     }
@@ -34,7 +38,7 @@ public class GcsAnalyticsStorageService implements AnalyticsStorageService {
      */
     @Override
     public String upload(File file, String objectName) {
-        String objectPath = AnalyticsFileNames.objectPath(folder, objectName);
+        String objectPath = AnalyticsFileNames.objectPath(folder, LocalDate.now(clock), objectName);
         try {
             if (bucketName == null || bucketName.isBlank()) {
                 throw new IllegalStateException("Analytics storage bucket is not configured GCS");
