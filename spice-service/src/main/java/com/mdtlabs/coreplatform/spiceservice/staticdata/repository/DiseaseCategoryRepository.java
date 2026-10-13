@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.staticdata.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
@@ -21,10 +22,16 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
 public interface DiseaseCategoryRepository extends JpaRepository<DiseaseCategory, Long> {
 
     /**
-     * API to get all active records.
+     * API to get all active records. The lazy {@code diseaseCondition} collection is fetched by the query itself because
+     * callers map the result to DTOs outside any persistence session (Open Session In View is disabled). The join
+     * changes the row order the database returns, so the order is stated explicitly: categories and their conditions
+     * by display order.
      *
      * @return List
      */
+    @Query("select category from DiseaseCategory category left join fetch category.diseaseCondition condition "
+            + "where category.isActive = true and category.isDeleted = false "
+            + "order by category.displayOrder, category.id, condition.displayOrder, condition.id")
     List<DiseaseCategory> findAllByIsActiveTrueAndIsDeletedFalse();
 
 }
