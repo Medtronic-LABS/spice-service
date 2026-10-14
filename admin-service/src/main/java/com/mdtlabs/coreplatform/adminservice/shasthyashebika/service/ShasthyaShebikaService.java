@@ -112,6 +112,18 @@ public interface ShasthyaShebikaService {
 
     /**
      * <p>
+     * Removes (soft deletes) every Shasthya Shebika (SS) currently assigned to the given
+     * Shastiya Kormi (SK) user, together with their sub-village assignments. Called when an
+     * SK user is deleted, so the SK's SS do not keep sub-villages locked once the SK no
+     * longer exists. A no-op if the SK has no non-deleted SS.
+     * </p>
+     *
+     * @param shasthyaKormiId The ID of the Shastiya Kormi user whose SS are being removed.
+     */
+    void removeShasthyaShebikasByKormiId(Long shasthyaKormiId);
+
+    /**
+     * <p>
      * Activates or deactivates one or more Shasthya Shebikas (SS).
      * When deactivated, the SS and its sub-village assignments are set inactive,
      * freeing the sub-villages for reassignment. When activated, the SS and its

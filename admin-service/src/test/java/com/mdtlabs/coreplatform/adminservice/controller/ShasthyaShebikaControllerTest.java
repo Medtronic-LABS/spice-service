@@ -419,6 +419,51 @@ class ShasthyaShebikaControllerTest {
     }
 
     /**
+     * Test case for PUT /shasthya-shebika/remove-by-shasthya-kormi-id/{id}.
+     * Verifies that the controller delegates the cascade removal to the service and returns OK.
+     */
+    @Test
+    void testRemoveShasthyaShebikasByKormiId_Success() {
+        // given
+        doNothing().when(shasthyaShebikaService).removeShasthyaShebikasByKormiId(TestConstants.ONE);
+
+        // when
+        ApiResponse<Void> response = shasthyaShebikaController
+                .removeShasthyaShebikasByKormiId(TestConstants.ONE);
+
+        // then
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(shasthyaShebikaService, times(1)).removeShasthyaShebikasByKormiId(TestConstants.ONE);
+    }
+
+    /**
+     * Test case for remove-by-shasthya-kormi-id with a null id.
+     * Ensures the controller rejects the request before reaching the service.
+     */
+    @Test
+    void testRemoveShasthyaShebikasByKormiId_NullId_ThrowsBadRequest() {
+        assertThrows(BadRequestException.class, () ->
+                shasthyaShebikaController.removeShasthyaShebikasByKormiId(null));
+
+        verify(shasthyaShebikaService, times(0)).removeShasthyaShebikasByKormiId(anyLong());
+    }
+
+    /**
+     * Test case for remove-by-shasthya-kormi-id when the service throws.
+     * The caller (user-service) relies on the failure surfacing so SK deletion rolls back,
+     * so the controller must not swallow it (also covers the catch block).
+     */
+    @Test
+    void testRemoveShasthyaShebikasByKormiId_ServiceThrows_PropagatesException() {
+        doThrow(new RuntimeException("Service error"))
+                .when(shasthyaShebikaService).removeShasthyaShebikasByKormiId(TestConstants.ONE);
+
+        assertThrows(RuntimeException.class, () ->
+                shasthyaShebikaController.removeShasthyaShebikasByKormiId(TestConstants.ONE));
+    }
+
+    /**
      * Test case for POST /shasthya-shebika/kormi-with-shebikas (create Kormi with shebikas).
      * Verifies that the controller delegates to the service and returns CREATED with the result.
      */

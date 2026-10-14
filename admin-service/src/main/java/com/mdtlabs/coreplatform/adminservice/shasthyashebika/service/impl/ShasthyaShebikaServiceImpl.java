@@ -562,6 +562,21 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
      */
     @Transactional
     @Override
+    public void removeShasthyaShebikasByKormiId(Long shasthyaKormiId) {
+        if (shasthyaKormiId == null) {
+            return;
+        }
+        List<Long> ssIds = shasthyaShebikaRepository
+                .findByShasthyaKormiIdInAndIsDeletedFalse(List.of(shasthyaKormiId))
+                .stream().map(ShasthyaShebika::getId).toList();
+        removeShasthyaShebika(ssIds);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+    @Override
     public void activateOrDeactivateShasthyaShebika(List<Long> ids, boolean isActive) {
         if (ids == null || ids.isEmpty()) {
             return;

@@ -43,6 +43,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SubVillageDTO;
  *   <li>POST /shasthya-shebika/create — SUPER_ADMIN</li>
  *   <li>PUT  /shasthya-shebika/update/{id} — SUPER_ADMIN</li>
  *   <li>PUT  /shasthya-shebika/remove — SUPER_ADMIN (soft delete)</li>
+ *   <li>PUT  /shasthya-shebika/remove-by-shasthya-kormi-id/{id} — SUPER_ADMIN, REGION_ADMIN, SHASTIYA_KORMI (soft delete, called from SK deletion)</li>
  *   <li>PUT  /shasthya-shebika/deactivate — SUPER_ADMIN</li>
  *   <li>PUT  /shasthya-shebika/activate — SUPER_ADMIN</li>
  *   <li>POST /shasthya-shebika/kormi-with-shebikas — SUPER_ADMIN (create Kormi + shebikas)</li>
@@ -350,6 +351,38 @@ public class ShasthyaShebikaController {
             return new ApiResponse<>(SuccessCode.USER_DELETE, HttpStatus.OK);
         } catch (Exception e) {
             Logger.logError("Error removing Shasthya Shebikas", e);
+            throw e;
+        }
+    }
+
+    /**
+     * Removes (soft deletes) every Shasthya Shebika (SS) assigned to a Shasthya Kormi (SK) user.
+     * <p>
+     * Called by user-service as part of SK user deletion, so the SK's SS (and their
+     * sub-village assignments) are soft-deleted in the same operation. This endpoint must
+     * succeed for the SK deletion to be considered successful — the caller treats any failure
+     * here as a failure of the whole SK deletion (no partial state, no automatic retry).
+     * </p>
+     * <p>
+     * Access: SUPER_ADMIN, REGION_ADMIN, SHASTIYA_KORMI (mirrors /shasthya-shebika/create; the
+     * forwarded caller token must already carry one of these roles to pass the gateway check)
+     * </p>
+     *
+     * @param id The ID of the Shasthya Kormi user whose SS are being removed.
+     * @return An {@link ApiResponse} with HTTP status OK indicating successful removal.
+     */
+    @PutMapping("/remove-by-shasthya-kormi-id/{id}")
+    public ApiResponse<Void> removeShasthyaShebikasByKormiId(@PathVariable("id") Long id) {
+        if (id == null) {
+            throw new BadRequestException(1011, "Shasthya Kormi ID cannot be null");
+        }
+        Logger.logInfo("Removing Shasthya Shebikas for Shasthya Kormi ID: " + id);
+        try {
+            shasthyaShebikaService.removeShasthyaShebikasByKormiId(id);
+            Logger.logInfo("Successfully removed Shasthya Shebikas for Shasthya Kormi ID: " + id);
+            return new ApiResponse<>(SuccessCode.USER_DELETE, HttpStatus.OK);
+        } catch (Exception e) {
+            Logger.logError("Error removing Shasthya Shebikas for Shasthya Kormi ID: " + id, e);
             throw e;
         }
     }

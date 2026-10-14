@@ -1057,6 +1057,84 @@ class ShasthyaShebikaServiceImplTest {
     }
 
     @Test
+    void testRemoveShasthyaShebikasByKormiId_NullKormiId() {
+        shasthyaShebikaService.removeShasthyaShebikasByKormiId(null);
+
+        verify(shasthyaShebikaRepository, never()).findByShasthyaKormiIdInAndIsDeletedFalse(anyList());
+        verify(shasthyaShebikaRepository, never()).softDeleteByIds(anyList(), anyLong(), any(java.util.Date.class));
+    }
+
+    @Test
+    void testRemoveShasthyaShebikasByKormiId_NoShebikas_DoesNotSoftDelete() {
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(List.of(1L)))
+                .thenReturn(Collections.emptyList());
+
+        shasthyaShebikaService.removeShasthyaShebikasByKormiId(1L);
+
+        verify(shasthyaShebikaRepository, times(1)).findByShasthyaKormiIdInAndIsDeletedFalse(List.of(1L));
+        verify(shasthyaShebikaRepository, never()).softDeleteByIds(anyList(), anyLong(), any(java.util.Date.class));
+        verify(ssSubVillageRepository, never())
+                .softDeleteByShasthyaShebikaIds(anyList(), anyLong(), any(java.util.Date.class));
+    }
+
+    @Test
+    void testRemoveShasthyaShebikasByKormiId_SoftDeletesAllShebikasAndAssignments() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class)) {
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+
+            ShasthyaShebika ss2 = new ShasthyaShebika();
+            ss2.setId(2L);
+            ss2.setShasthyaKormiId(1L);
+            ss2.setDeleted(false);
+            when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(List.of(1L)))
+                    .thenReturn(List.of(ssEntity, ss2));
+
+            List<Long> ssIds = List.of(1L, 2L);
+            when(shasthyaShebikaRepository.softDeleteByIds(eq(ssIds), eq(1L), any(java.util.Date.class))).thenReturn(2);
+            when(ssSubVillageRepository.softDeleteByShasthyaShebikaIds(eq(ssIds), eq(1L), any(java.util.Date.class)))
+                    .thenReturn(3);
+
+            shasthyaShebikaService.removeShasthyaShebikasByKormiId(1L);
+
+            // Both the SS rows and their sub-village assignments are released for reassignment.
+            verify(shasthyaShebikaRepository, times(1)).softDeleteByIds(eq(ssIds), eq(1L), any(java.util.Date.class));
+            verify(ssSubVillageRepository, times(1))
+                    .softDeleteByShasthyaShebikaIds(eq(ssIds), eq(1L), any(java.util.Date.class));
+        }
+    }
+
+    @Test
+    void testRemoveShasthyaShebikasByKormiId_RecordsAuditWithOldState() {
+        try (MockedStatic<UserContextHolder> userContextHolderMock = org.mockito.Mockito.mockStatic(UserContextHolder.class)) {
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);
+
+            when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(List.of(1L)))
+                    .thenReturn(List.of(ssEntity));
+            List<Long> ssIds = List.of(1L);
+            when(shasthyaShebikaRepository.findAuditStateByIds(ssIds))
+                    .thenReturn(Collections.singletonList(new Object[]{1L, true, false}));
+            when(ssSubVillageRepository.findAuditStateByShasthyaShebikaIds(ssIds))
+                    .thenReturn(Collections.singletonList(new Object[]{10L, true, false}));
+
+            shasthyaShebikaService.removeShasthyaShebikasByKormiId(1L);
+
+            Map<String, Object> removed = Map.of("isActive", false, "isDeleted", true);
+            verify(bulkAuditLogger).recordUpdate("ShasthyaShebika",
+                    Map.of(1L, Map.of("isActive", true, "isDeleted", false)), removed, 1L);
+            verify(bulkAuditLogger).recordUpdate("SsSubVillage",
+                    Map.of(10L, Map.of("isActive", true, "isDeleted", false)), removed, 1L);
+        }
+    }
+
+    @Test
+    void testRemoveShasthyaShebikasByKormiId_RepositoryThrows_PropagatesException() {
+        when(shasthyaShebikaRepository.findByShasthyaKormiIdInAndIsDeletedFalse(List.of(1L)))
+                .thenThrow(new RuntimeException("DB error"));
+
+        assertThrows(RuntimeException.class, () -> shasthyaShebikaService.removeShasthyaShebikasByKormiId(1L));
+    }
+
+    @Test
     void testIsSsIdAvailableForSk_NullSsId() {
         boolean result = shasthyaShebikaService.isSsIdAvailableForSk(null, 1L);
 
