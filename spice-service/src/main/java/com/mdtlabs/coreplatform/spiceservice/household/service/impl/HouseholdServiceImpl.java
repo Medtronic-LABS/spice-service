@@ -17,7 +17,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
-import com.mdtlabs.coreplatform.spiceservice.householdmemberlink.service.HouseholdMemberLinkService;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
@@ -45,15 +44,12 @@ public class HouseholdServiceImpl implements HouseholdService {
 
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
-    private final HouseholdMemberLinkService householdMemberLinkService;
-
     private final FollowUpService followUpService;
 
     private final CallRegisterRepository callRegisterRepository;
 
-    public HouseholdServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, HouseholdMemberLinkService householdMemberLinkService, FollowUpService followUpService, CallRegisterRepository callRegisterRepository) {
+    public HouseholdServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
-        this.householdMemberLinkService = householdMemberLinkService;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
     }
@@ -88,10 +84,9 @@ public class HouseholdServiceImpl implements HouseholdService {
     @Override
     public HouseholdMemberDTO createHouseholdMember(HouseholdMemberDTO householdMemberDTO) {
         enrichHouseholdMemberCreatorFromContext(householdMemberDTO);
+        // fhir-mapper's createHouseholdMember already creates the household_member_link row
+        // when householdId is null (see its HouseholdServiceImpl) - do not duplicate it here (UHIS-2713).
         HouseholdMemberDTO householdMemberDTOResponse = fhirServiceApiInterface.createHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
-        if (Objects.isNull(householdMemberDTO.getHouseholdId())) {
-            householdMemberLinkService.createHouseholdMemberLink(householdMemberDTOResponse);
-        }
         createContactTracingFollowUp(householdMemberDTOResponse);
         return householdMemberDTOResponse;
     }

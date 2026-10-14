@@ -8,10 +8,13 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.PatientStatusRepository;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusBatch;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusBatchContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PatientStatusServiceImpl implements PatientStatusService {
@@ -31,8 +34,26 @@ public class PatientStatusServiceImpl implements PatientStatusService {
      */
     @Override
     public void savePatientStatus(PatientStatusRequestDTO patientStatusRequest) {
+        PatientStatusBatch batch = resolveActiveBatch(patientStatusRequest.getMemberId());
+        if (Objects.nonNull(batch)) {
+            PatientStatus patientStatus = batch.getAll().stream()
+                    .filter(ps -> Objects.equals(ps.getEncounterName(), patientStatusRequest.getEncounterName()))
+                    .findFirst().orElse(null);
+            boolean isNew = Objects.isNull(patientStatus);
+            patientStatus = applyToPatientStatus(patientStatus, patientStatusRequest);
+            if (isNew) {
+                batch.add(patientStatus);
+            }
+            batch.markDirty(patientStatus);
+            return;
+        }
         PatientStatus patientStatus = patientStatusRepository.findByMemberIdAndEncounterNameAndIsActiveTrueAndIsDeletedFalse(
                 patientStatusRequest.getMemberId(), patientStatusRequest.getEncounterName());
+        patientStatus = applyToPatientStatus(patientStatus, patientStatusRequest);
+        patientStatusRepository.save(patientStatus);
+    }
+
+    private PatientStatus applyToPatientStatus(PatientStatus patientStatus, PatientStatusRequestDTO patientStatusRequest) {
         if (Objects.isNull(patientStatus)) {
             patientStatus = new PatientStatus();
             patientStatus.setEncounterType(patientStatusRequest.getEncounterType());
@@ -47,7 +68,7 @@ public class PatientStatusServiceImpl implements PatientStatusService {
         patientStatus.setPatientStatus(patientStatusRequest.getPatientStatus());
         patientStatus.setCreatedBy(patientStatusRequest.getProvenance().getSpiceUserId());
         patientStatus.setUpdatedBy(patientStatusRequest.getProvenance().getSpiceUserId());
-        patientStatusRepository.save(patientStatus);
+        return patientStatus;
     }
 
     /**
@@ -90,14 +111,36 @@ public class PatientStatusServiceImpl implements PatientStatusService {
     @Override
     public void closePatientStatus(String memberId, Long userId, List<String> encounterTypes, List<String> patientStatuses,
                                    String encounterName, String reason) {
+        PatientStatusBatch batch = resolveActiveBatch(memberId);
+        if (Objects.nonNull(batch)) {
+            List<PatientStatus> matches = batch.getAll().stream()
+                    .filter(ps -> encounterTypes.contains(ps.getEncounterType()))
+                    .filter(ps -> patientStatuses.contains(ps.getPatientStatus()))
+                    .collect(Collectors.toCollection(ArrayList::new));
+            matches = filterPatientStatusByEncounterNameAndReason(matches, encounterName, reason);
+            closePatientStatus(matches, userId, reason);
+            matches.forEach(batch::markDirty);
+            return;
+        }
         List<PatientStatus> patientStatusList = patientStatusRepository.findByMemberIdAndEncounterTypeInAndPatientStatusInAndIsActiveTrueAndIsDeletedFalse(
                 memberId, encounterTypes, patientStatuses);
+        patientStatusList = filterPatientStatusByEncounterNameAndReason(patientStatusList, encounterName, reason);
+        closePatientStatus(patientStatusList, userId, reason);
+        patientStatusRepository.saveAll(patientStatusList);
+    }
+
+    private List<PatientStatus> filterPatientStatusByEncounterNameAndReason(List<PatientStatus> patientStatusList,
+                                                                            String encounterName, String reason) {
         if (Objects.nonNull(reason)) {
             patientStatusList = filterPatientStatusByReason(patientStatusList, reason);
         }
         if (Objects.nonNull(encounterName)) {
             patientStatusList = patientStatusList.stream().filter(patientStatus -> encounterName.equals(patientStatus.getEncounterName())).toList();
         }
+        return patientStatusList;
+    }
+
+    private void closePatientStatus(List<PatientStatus> patientStatusList, Long userId, String reason) {
         patientStatusList.forEach(patientStatus -> {
             if (Objects.isNull(reason) || patientStatus.getReferredReasons().isEmpty()) {
                 patientStatus.setPatientStatus(Constants.RECOVERED);
@@ -107,7 +150,32 @@ public class PatientStatusServiceImpl implements PatientStatusService {
                 patientStatus.setUpdatedBy(userId);
             }
         });
-        patientStatusRepository.saveAll(patientStatusList);
+    }
+
+    /**
+     * Returns the ambient batch if one is active for this exact member, lazily backing it with a
+     * repository read on first use so assessment types that never touch patient_status never pay
+     * for a load that the original, unbatched code never did either.
+     */
+    private PatientStatusBatch resolveActiveBatch(String memberId) {
+        PatientStatusBatch batch = PatientStatusBatchContextHolder.get();
+        if (Objects.isNull(batch) || !batch.getMemberId().equals(memberId)) {
+            return null;
+        }
+        if (!batch.isLoaded()) {
+            batch.load(patientStatusRepository.findByMemberIdAndIsActiveTrueAndIsDeletedFalseOrderByUpdatedAtDesc(memberId));
+        }
+        return batch;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void flush(PatientStatusBatch batch) {
+        if (!batch.getDirty().isEmpty()) {
+            patientStatusRepository.saveAll(batch.getDirty());
+        }
     }
 
     private List<PatientStatus> filterPatientStatusByReason(List<PatientStatus> patientStatusList, String reason) {

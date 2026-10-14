@@ -44,6 +44,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Message;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusBatch;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusBatchContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -586,6 +588,128 @@ class AssessmentServiceImplTest {
                 .thenReturn(new ResponseEntity<>(userResponseDTO, HttpStatus.OK));
         AssessmentDTO response = assessmentService.createAssessment(assessmentDTO);
         Assertions.assertNotNull(response);
+        TestDataProvider.cleanUp();
+    }
+
+    /**
+     * UHIS-2713: createAssessment must set up a single per-request {@link PatientStatusBatch} via
+     * the ambient {@link PatientStatusBatchContextHolder} and flush it exactly once at the end,
+     * rather than each branch separately querying/saving. Also verifies the context is always
+     * cleared afterward so it can't leak into whichever request reuses this thread next.
+     */
+    @Test
+    void createAssessment_ICCM_flushesPatientStatusBatchExactlyOnceForTheRightMember() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        assessmentDTO.setReferralTicketType("ICCM");
+        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        List<String> referralTicketType = List.of(assessmentDTO.getReferralTicketType());
+        List<AppointmentType> appointmentType = List.of(AppointmentType.HH_VISIT);
+
+        when(fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO)).thenReturn(assessmentDTO);
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(assessmentDTO.getEncounter().getMemberId(),
+                referralTicketType, appointmentType, Boolean.FALSE)).thenReturn(callRegisters);
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("122");
+        when(fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getHouseHoldMember());
+        when(fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getPregnancyInfo());
+        HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
+        householdMemberDTO.setId("122");
+        when(fhirServiceApiInterface.getMembers(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), List.of("122")))
+                .thenReturn(new ResponseEntity<>(List.of(householdMemberDTO), HttpStatus.OK));
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        when(userApiInterface.getUser(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO.getEncounter().getProvenance().getSpiceUserId()))
+                .thenReturn(new ResponseEntity<>(userResponseDTO, HttpStatus.OK));
+
+        AssessmentDTO response = assessmentService.createAssessment(assessmentDTO);
+
+        Assertions.assertNotNull(response);
+        ArgumentCaptor<PatientStatusBatch> batchCaptor = ArgumentCaptor.forClass(PatientStatusBatch.class);
+        verify(patientStatusService, times(1)).flush(batchCaptor.capture());
+        Assertions.assertEquals(assessmentDTO.getEncounter().getMemberId(), batchCaptor.getValue().getMemberId());
+        Assertions.assertNull(PatientStatusBatchContextHolder.get());
+        TestDataProvider.cleanUp();
+    }
+
+    /**
+     * UHIS-2713 review (P2): if the FHIR assessmentCreate call fails, the patient_status writes
+     * that already happened in preAssessmentFollowUp must still be flushed - matching the old
+     * behaviour where those writes were already committed to the DB before the FHIR call ran -
+     * and the ThreadLocal context must not leak onto the pooled thread for the next request.
+     */
+    @Test
+    void createAssessment_whenFhirCallThrows_stillFlushesBatchAndClearsContext() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        assessmentDTO.setReferralTicketType("ICCM");
+        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        List<String> referralTicketType = List.of(assessmentDTO.getReferralTicketType());
+        List<AppointmentType> appointmentType = List.of(AppointmentType.HH_VISIT);
+
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(assessmentDTO.getEncounter().getMemberId(),
+                referralTicketType, appointmentType, Boolean.FALSE)).thenReturn(callRegisters);
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("122");
+        when(fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getHouseHoldMember());
+        when(fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getPregnancyInfo());
+        when(fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO))
+                .thenThrow(new RuntimeException("fhir-mapper unavailable"));
+
+        assertThrows(RuntimeException.class, () -> assessmentService.createAssessment(assessmentDTO));
+
+        ArgumentCaptor<PatientStatusBatch> batchCaptor = ArgumentCaptor.forClass(PatientStatusBatch.class);
+        verify(patientStatusService, times(1)).flush(batchCaptor.capture());
+        Assertions.assertEquals(assessmentDTO.getEncounter().getMemberId(), batchCaptor.getValue().getMemberId());
+        Assertions.assertNull(PatientStatusBatchContextHolder.get());
+        TestDataProvider.cleanUp();
+    }
+
+    /**
+     * UHIS-2713 review (P2): flush() itself failing (e.g. a saveAll error) must not leave the
+     * batch on the ThreadLocal - otherwise a later, unrelated request reusing this pooled thread
+     * for the same member would silently mutate the stale batch in memory and never persist it.
+     */
+    @Test
+    void createAssessment_whenFlushThrows_stillClearsContext() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        assessmentDTO.setReferralTicketType("ICCM");
+        List<CallRegister> callRegisters = List.of(TestDataProvider.getCallRegister());
+        List<String> referralTicketType = List.of(assessmentDTO.getReferralTicketType());
+        List<AppointmentType> appointmentType = List.of(AppointmentType.HH_VISIT);
+
+        when(fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO)).thenReturn(assessmentDTO);
+        when(callRegisterRepository.findByMemberIdAndEncounterTypeInAndTypeInAndIsCompletedAndIsDeletedFalse(assessmentDTO.getEncounter().getMemberId(),
+                referralTicketType, appointmentType, Boolean.FALSE)).thenReturn(callRegisters);
+        RequestDTO requestDTO = new RequestDTO();
+        requestDTO.setMemberId("122");
+        when(fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getHouseHoldMember());
+        when(fhirServiceApiInterface.getPatientVitals(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), requestDTO)).thenReturn(TestDataProvider.getPregnancyInfo());
+        HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
+        householdMemberDTO.setId("122");
+        when(fhirServiceApiInterface.getMembers(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), List.of("122")))
+                .thenReturn(new ResponseEntity<>(List.of(householdMemberDTO), HttpStatus.OK));
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        when(userApiInterface.getUser(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO.getEncounter().getProvenance().getSpiceUserId()))
+                .thenReturn(new ResponseEntity<>(userResponseDTO, HttpStatus.OK));
+        doThrow(new RuntimeException("saveAll failed")).when(patientStatusService).flush(any(PatientStatusBatch.class));
+
+        assertThrows(RuntimeException.class, () -> assessmentService.createAssessment(assessmentDTO));
+
+        Assertions.assertNull(PatientStatusBatchContextHolder.get());
         TestDataProvider.cleanUp();
     }
 

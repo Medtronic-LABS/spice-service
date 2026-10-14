@@ -131,4 +131,42 @@ class HouseHoldMemberLinkServiceTest {
         householdMemberLinkService.updateMemberLink(householdMemberDto);
         Mockito.verify(householdMemberLinkRepository).findByMemberIdInAndIsDeletedFalseAndIsActiveTrue(memberIds);
     }
+
+    /**
+     * UHIS-2713 review (P1): a member can still have more than one active household_member_link
+     * row left over from the historical duplicate-insert bug. updateMemberLink must assign ALL of
+     * a member's active rows, not just the first match - otherwise the duplicate's twin is stuck
+     * showing Unassigned forever and keeps reappearing in the SK app's unassigned-members list.
+     */
+    @Test
+    void updateMemberLink_updatesEveryActiveLinkForTheSameMember_notJustTheFirst() {
+        //given - the same member has two duplicate active link rows (the historical bug)
+        HouseholdMemberDTO householdMemberDTO = TestDataProvider.getHouseHoldMember();
+        householdMemberDTO.setId(TestConstants.MEMBER_ID);
+        householdMemberDTO.setHouseholdId(TestConstants.STRING_ONE);
+        List<HouseholdMemberDTO> householdMemberDto = List.of(householdMemberDTO);
+        List<String> memberIds = List.of(TestConstants.MEMBER_ID);
+
+        HouseholdMemberLink first = new HouseholdMemberLink();
+        first.setId(1L);
+        first.setMemberId(TestConstants.MEMBER_ID);
+        first.setStatus(Constants.UNASSIGNED);
+        HouseholdMemberLink duplicate = new HouseholdMemberLink();
+        duplicate.setId(2L);
+        duplicate.setMemberId(TestConstants.MEMBER_ID);
+        duplicate.setStatus(Constants.UNASSIGNED);
+
+        //when
+        when(householdMemberLinkRepository.findByMemberIdInAndIsDeletedFalseAndIsActiveTrue(memberIds))
+                .thenReturn(List.of(first, duplicate));
+
+        //then
+        householdMemberLinkService.updateMemberLink(householdMemberDto);
+
+        Assertions.assertEquals(Constants.ASSIGNED, first.getStatus());
+        Assertions.assertEquals(Constants.ASSIGNED, duplicate.getStatus());
+        Assertions.assertEquals(TestConstants.STRING_ONE, first.getHouseholdId());
+        Assertions.assertEquals(TestConstants.STRING_ONE, duplicate.getHouseholdId());
+        Mockito.verify(householdMemberLinkRepository).saveAll(List.of(first, duplicate));
+    }
 }

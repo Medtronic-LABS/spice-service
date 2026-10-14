@@ -12,6 +12,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusBatch;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusBatchContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -142,25 +144,48 @@ public class AssessmentServiceImpl implements AssessmentService {
         if (Constants.NON_COMMUNITY.equals(assessmentDTO.getAssessmentType())) {
             assessmentDTO = createNcdAssessment(assessmentDTO);
         } else {
-            setReferralTicketType(assessmentDTO);
-            preAssessmentFollowUp(assessmentDTO);
-
-              // For referred assessments, set encounter.patientId from member so fhir-mapper can resolve the member (avoids "Household Member not Found" 1007)
-            if (Objects.nonNull(assessmentDTO.getEncounter()) && Boolean.TRUE.equals(assessmentDTO.getEncounter().isReferred())
-                    && StringUtil.isBlank(assessmentDTO.getEncounter().getPatientId())
-                    && StringUtil.isNotBlank(assessmentDTO.getEncounter().getMemberId())) {
-                HouseholdMemberDTO member = getHouseholdMemberById(assessmentDTO.getEncounter().getMemberId());
-                if (Objects.nonNull(member) && StringUtil.isNotBlank(member.getPatientId())) {
-                    assessmentDTO.getEncounter().setPatientId(member.getPatientId());
-                }
+            // One patient_status load/save per assessment instead of one per branch that touches
+            // it (UHIS-2713): every patientStatusService call below reads/writes this batch
+            // instead of the DB directly. The batch loads lazily on its first actual use, so
+            // assessment types that never touch patient_status (e.g. eye care, cataract) still
+            // make zero patient_status queries, exactly as before this change.
+            String memberId = Objects.nonNull(assessmentDTO.getEncounter()) ? assessmentDTO.getEncounter().getMemberId() : null;
+            PatientStatusBatch patientStatusBatch = StringUtil.isNotBlank(memberId) ? new PatientStatusBatch(memberId) : null;
+            if (Objects.nonNull(patientStatusBatch)) {
+                PatientStatusBatchContextHolder.set(patientStatusBatch);
             }
-            AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO);
-            assessmentDTO.setId(patientAssessmentDTO.getId());
-            assessmentDTO.setReferralTicketType(patientAssessmentDTO.getReferralTicketType());
-            postAssessmentFollowUp(assessmentDTO);
-            List<InAppNotificationDTO> inAppNotificationDTOS = savecbsNotifiableConditions(assessmentDTO);
-            if (!inAppNotificationDTOS.isEmpty()) {
-                notificationApiInterface.createInappNotification(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), inAppNotificationDTOS);
+            try {
+                setReferralTicketType(assessmentDTO);
+                preAssessmentFollowUp(assessmentDTO);
+
+                // For referred assessments, set encounter.patientId from member so fhir-mapper can resolve the member (avoids "Household Member not Found" 1007)
+                if (Objects.nonNull(assessmentDTO.getEncounter()) && Boolean.TRUE.equals(assessmentDTO.getEncounter().isReferred())
+                        && StringUtil.isBlank(assessmentDTO.getEncounter().getPatientId())
+                        && StringUtil.isNotBlank(assessmentDTO.getEncounter().getMemberId())) {
+                    HouseholdMemberDTO member = getHouseholdMemberById(assessmentDTO.getEncounter().getMemberId());
+                    if (Objects.nonNull(member) && StringUtil.isNotBlank(member.getPatientId())) {
+                        assessmentDTO.getEncounter().setPatientId(member.getPatientId());
+                    }
+                }
+                AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO);
+                assessmentDTO.setId(patientAssessmentDTO.getId());
+                assessmentDTO.setReferralTicketType(patientAssessmentDTO.getReferralTicketType());
+                postAssessmentFollowUp(assessmentDTO);
+                List<InAppNotificationDTO> inAppNotificationDTOS = savecbsNotifiableConditions(assessmentDTO);
+                if (!inAppNotificationDTOS.isEmpty()) {
+                    notificationApiInterface.createInappNotification(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), inAppNotificationDTOS);
+                }
+            } finally {
+                // Nested try/finally so a saveAll failure in flush() can never skip clear() -
+                // otherwise the stale batch would stay on this pooled thread and silently
+                // swallow a later, unrelated request's patient_status writes for the same member.
+                if (Objects.nonNull(patientStatusBatch)) {
+                    try {
+                        patientStatusService.flush(patientStatusBatch);
+                    } finally {
+                        PatientStatusBatchContextHolder.clear();
+                    }
+                }
             }
         }
         return assessmentDTO;
@@ -191,6 +216,15 @@ public class AssessmentServiceImpl implements AssessmentService {
                 .toList();
 
         Map<String, HouseholdMemberDTO> memberDetailsMap = fetchMemberDetails(memberIds);
+        // Same spiceUserId for every CBSDTO in this assessment - fetch once, not once per entry,
+        // but only if there's actually an entry with notifiable conditions to report (same gate
+        // the loop below uses), so assessments with none still make zero calls, as before.
+        boolean hasNotifiableConditions = cbsDetailsList.stream()
+                .anyMatch(cbsDetail -> Objects.nonNull(cbsDetail.getNotifiableConditions()) && !cbsDetail.getNotifiableConditions().isEmpty());
+        UserResponseDTO chwUser = hasNotifiableConditions && Objects.nonNull(assessmentDTO.getEncounter())
+                ? userApiInterface.getUser(CommonUtil.getAuthToken(), CommonUtil.getClient(),
+                        assessmentDTO.getEncounter().getProvenance().getSpiceUserId()).getBody()
+                : null;
 
         for (CBSDTO cbsDetail : cbsDetailsList) {
             if (Objects.nonNull(cbsDetail.getNotifiableConditions()) &&
@@ -212,8 +246,6 @@ public class AssessmentServiceImpl implements AssessmentService {
                 }
 
                 if (Objects.nonNull(assessmentDTO.getEncounter())) {
-                    UserResponseDTO chwUser = userApiInterface.getUser(
-                                    CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO.getEncounter().getProvenance().getSpiceUserId()).getBody();
                     cbSurveillance.put(Constants.MEMBER_NAME, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getName());
                     cbSurveillance.put(Constants.MEMBER_PHONENUMBER, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getPhoneNumber());
                     if (Objects.nonNull(chwUser)) {
@@ -237,6 +269,9 @@ public class AssessmentServiceImpl implements AssessmentService {
     }
 
     private Map<String, HouseholdMemberDTO> fetchMemberDetails(List<String> memberIds) {
+        if (memberIds.isEmpty()) {
+            return new HashMap<>();
+        }
         List<HouseholdMemberDTO> members = fhirServiceApiInterface.getMembers(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), memberIds).getBody();
         if (members == null) {

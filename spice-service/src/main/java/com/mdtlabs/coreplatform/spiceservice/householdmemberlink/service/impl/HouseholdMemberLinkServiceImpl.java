@@ -19,7 +19,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service
 public class HouseholdMemberLinkServiceImpl implements HouseholdMemberLinkService {
@@ -102,14 +104,20 @@ public class HouseholdMemberLinkServiceImpl implements HouseholdMemberLinkServic
                 .map(HouseholdMemberDTO::getId)
                 .toList();
         List<HouseholdMemberLink> householdMemberLinks = householdMemberLinkRepository.findByMemberIdInAndIsDeletedFalseAndIsActiveTrue(memberIds);
+        Map<String, List<HouseholdMemberLink>> linksByMemberId = householdMemberLinks.stream()
+                .collect(Collectors.groupingBy(HouseholdMemberLink::getMemberId));
         List<HouseholdMemberLink> householdMemberLinkResponse = new ArrayList<>();
         householdMemberDto.forEach(member -> {
-            HouseholdMemberLink houseMember = householdMemberLinks.stream().filter(m -> m.getMemberId().equals(member.getId())).findFirst().orElse(null);
-            if (Objects.nonNull(houseMember)) {
+            // A member can still have more than one active link row left over from historical
+            // duplicate inserts (UHIS-2713 fixed the write path, not existing data) - update all
+            // of them so a stray duplicate is never stuck showing as Unassigned once the member
+            // is actually assigned to a household.
+            List<HouseholdMemberLink> houseMembers = linksByMemberId.getOrDefault(member.getId(), List.of());
+            houseMembers.forEach(houseMember -> {
                 houseMember.setStatus(Constants.ASSIGNED);
                 houseMember.setHouseholdId(member.getHouseholdId());
-                householdMemberLinkResponse.add(houseMember);
-            }
+            });
+            householdMemberLinkResponse.addAll(houseMembers);
         });
         householdMemberLinkRepository.saveAll(householdMemberLinkResponse);
     }

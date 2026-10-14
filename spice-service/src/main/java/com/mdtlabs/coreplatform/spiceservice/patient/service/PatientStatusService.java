@@ -76,4 +76,15 @@ public interface PatientStatusService {
      */
     void closePatientStatus(String memberId, Long userId, List<String> encounterTypes, List<String> patientStatuses,
                             String encounterName, String reason);
+
+    /**
+     * Persists every patient_status row a {@link PatientStatusBatch}'s calls modified or created,
+     * in one saveAll. A batch that was never touched (the assessment type never called
+     * {@link #closePatientStatus}/{@link #savePatientStatus} while it was active) does nothing -
+     * no read ever happened for it either, so there is nothing to write.
+     *
+     * @param batch a batch constructed with {@code new PatientStatusBatch(memberId)} and set via
+     *              {@link PatientStatusBatchContextHolder#set}
+     */
+    void flush(PatientStatusBatch batch);
 }
