@@ -146,14 +146,8 @@ public class AssessmentServiceImpl implements AssessmentService {
         } else {
             // One patient_status load/save per assessment instead of one per branch that touches
             // it (UHIS-2713): every patientStatusService call below reads/writes this batch
-            // instead of the DB directly. The batch loads lazily on its first actual use, so
-            // assessment types that never touch patient_status (e.g. eye care, cataract) still
-            // make zero patient_status queries, exactly as before this change.
-            String memberId = Objects.nonNull(assessmentDTO.getEncounter()) ? assessmentDTO.getEncounter().getMemberId() : null;
-            PatientStatusBatch patientStatusBatch = StringUtil.isNotBlank(memberId) ? new PatientStatusBatch(memberId) : null;
-            if (Objects.nonNull(patientStatusBatch)) {
-                PatientStatusBatchContextHolder.set(patientStatusBatch);
-            }
+            // instead of the DB directly.
+            PatientStatusBatch patientStatusBatch = openPatientStatusBatch(assessmentDTO);
             try {
                 setReferralTicketType(assessmentDTO);
                 preAssessmentFollowUp(assessmentDTO);
@@ -176,19 +170,45 @@ public class AssessmentServiceImpl implements AssessmentService {
                     notificationApiInterface.createInappNotification(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), inAppNotificationDTOS);
                 }
             } finally {
-                // Nested try/finally so a saveAll failure in flush() can never skip clear() -
-                // otherwise the stale batch would stay on this pooled thread and silently
-                // swallow a later, unrelated request's patient_status writes for the same member.
-                if (Objects.nonNull(patientStatusBatch)) {
-                    try {
-                        patientStatusService.flush(patientStatusBatch);
-                    } finally {
-                        PatientStatusBatchContextHolder.clear();
-                    }
-                }
+                closePatientStatusBatch(patientStatusBatch);
             }
         }
         return assessmentDTO;
+    }
+
+    /**
+     * Opens the per-request {@link PatientStatusBatch} (UHIS-2713) for this assessment's member
+     * and makes it the ambient batch via {@link PatientStatusBatchContextHolder}. The batch itself
+     * loads lazily on first actual use, so assessment types that never touch patient_status (e.g.
+     * eye care, cataract) still make zero patient_status queries, exactly as before this change.
+     *
+     * @return the opened batch, or null if the assessment has no member to scope one to
+     */
+    private PatientStatusBatch openPatientStatusBatch(AssessmentDTO assessmentDTO) {
+        String memberId = Objects.nonNull(assessmentDTO.getEncounter()) ? assessmentDTO.getEncounter().getMemberId() : null;
+        if (StringUtil.isBlank(memberId)) {
+            return null;
+        }
+        PatientStatusBatch patientStatusBatch = new PatientStatusBatch(memberId);
+        PatientStatusBatchContextHolder.set(patientStatusBatch);
+        return patientStatusBatch;
+    }
+
+    /**
+     * Flushes and clears the batch opened by {@link #openPatientStatusBatch}. Nested try/finally
+     * so a saveAll failure in flush() can never skip clear() - otherwise the stale batch would
+     * stay on this pooled thread and silently swallow a later, unrelated request's patient_status
+     * writes for the same member.
+     */
+    private void closePatientStatusBatch(PatientStatusBatch patientStatusBatch) {
+        if (Objects.isNull(patientStatusBatch)) {
+            return;
+        }
+        try {
+            patientStatusService.flush(patientStatusBatch);
+        } finally {
+            PatientStatusBatchContextHolder.clear();
+        }
     }
 
     /**
