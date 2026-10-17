@@ -71,7 +71,7 @@ class ScreeningControllerTest {
         SuccessMessage<?> body = (SuccessMessage<?>) response.getBody();
         Assertions.assertNotNull(body);
         Assertions.assertSame(counts, body.getEntity());
-        Assertions.assertEquals(SuccessCode.PO_DASHBOARD_COUNT_FETCHED.getKey(), 6008);
+        Assertions.assertEquals(6008, SuccessCode.PO_DASHBOARD_COUNT_FETCHED.getKey());
     }
 
     @Test

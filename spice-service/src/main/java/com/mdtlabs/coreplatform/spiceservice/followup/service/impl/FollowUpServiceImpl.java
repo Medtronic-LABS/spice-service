@@ -1770,27 +1770,34 @@ public class FollowUpServiceImpl implements FollowUpService {
         followUpDetail.setUpdatedAt(DateUtil.convertToTimestamp(callRegister.get(FieldConstants.UPDATED_AT).toString()));
         followUpDetail.setDeleted(Boolean.parseBoolean(callRegister.get(FieldConstants.IS_DELETED).toString()));
         followUpDetail.setActive(Boolean.parseBoolean(callRegister.get(FieldConstants.IS_ACTIVE).toString()));
-        followUpDetail.setCountyName(Objects.isNull(callRegister.get(FieldConstants.DISTRICT_NAME))
-                ? null : callRegister.get(FieldConstants.DISTRICT_NAME).toString());
-        followUpDetail.setSubCountyName(Objects.isNull(callRegister.get(FieldConstants.CHIEFDOM_NAME))
-                ? null : callRegister.get(FieldConstants.CHIEFDOM_NAME).toString());
-        followUpDetail.setCommunityHealthUnitName(
-                Objects.isNull(callRegister.get(FieldConstants.HEALTH_FACILITY_NAME))
-                        ? null : callRegister.get(FieldConstants.HEALTH_FACILITY_NAME).toString());
-        followUpDetail.setMemberId(Objects.isNull(callRegister.get(FieldConstants.MEMBER_ID))
-                ? null : callRegister.get(FieldConstants.MEMBER_ID).toString());
-        followUpDetail.setPatientId(Objects.isNull(callRegister.get(FieldConstants.PATIENT_ID))
-                ? null : callRegister.get(FieldConstants.PATIENT_ID).toString());
+        followUpDetail.setCountyName(stringOrNull(callRegister, FieldConstants.DISTRICT_NAME));
+        followUpDetail.setSubCountyName(stringOrNull(callRegister, FieldConstants.CHIEFDOM_NAME));
+        followUpDetail.setCommunityHealthUnitName(stringOrNull(callRegister, FieldConstants.HEALTH_FACILITY_NAME));
+        followUpDetail.setMemberId(stringOrNull(callRegister, FieldConstants.MEMBER_ID));
+        followUpDetail.setPatientId(stringOrNull(callRegister, FieldConstants.PATIENT_ID));
         if (Objects.isNull(followUpDetail.getVillageId())) {
-            followUpDetail.setVillageId(Objects.isNull(callRegister.get(FieldConstants.VILLAGE_ID))
-                    ? null : callRegister.get(FieldConstants.VILLAGE_ID).toString());
+            followUpDetail.setVillageId(stringOrNull(callRegister, FieldConstants.VILLAGE_ID));
         }
         if (Objects.isNull(followUpDetail.getVillageName())) {
-            followUpDetail.setVillageName(Objects.isNull(callRegister.get(FieldConstants.VILLAGE_NAME))
-                    ? null : callRegister.get(FieldConstants.VILLAGE_NAME).toString());
+            followUpDetail.setVillageName(stringOrNull(callRegister, FieldConstants.VILLAGE_NAME));
         }
-        followUpDetail.setIsWrongNumber(Objects.isNull(callRegister.get(FieldConstants.IS_WRONG_NUMBER))
-                ? null : Boolean.parseBoolean(callRegister.get(FieldConstants.IS_WRONG_NUMBER).toString()));
+        followUpDetail.setIsWrongNumber(booleanOrNull(callRegister, FieldConstants.IS_WRONG_NUMBER));
+    }
+
+    private String stringOrNull(Map<String, Object> callRegister, String field) {
+        Object value = callRegister.get(field);
+        if (Objects.isNull(value)) {
+            return null;
+        }
+        return value.toString();
+    }
+
+    private Boolean booleanOrNull(Map<String, Object> callRegister, String field) {
+        Object value = callRegister.get(field);
+        if (Objects.isNull(value)) {
+            return null;
+        }
+        return Boolean.parseBoolean(value.toString());
     }
 
     /**
