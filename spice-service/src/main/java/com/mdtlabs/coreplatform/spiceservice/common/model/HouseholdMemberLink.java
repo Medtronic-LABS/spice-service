@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.common.model;
 
+import com.mdtlabs.coreplatform.commonservice.common.audit.RestrictAudit;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
@@ -11,9 +12,12 @@ import lombok.EqualsAndHashCode;
 
 /**
  * This is a entity class for Household Member Link details.
+ * Holding list of members without a household; deliberately excluded from audit as household
+ * membership is recorded on the FHIR Group (UHIS-2977).
  *
  * @author Denisha J created On 09 Oct 2024
  */
+@RestrictAudit
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = false)
