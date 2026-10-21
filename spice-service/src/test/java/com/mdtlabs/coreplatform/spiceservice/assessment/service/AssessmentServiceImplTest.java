@@ -367,9 +367,42 @@ class AssessmentServiceImplTest {
             assertNotNull(String.valueOf(surveillance.get("notifiableConditions")), "Notifiable conditions should not be null");
             assertFalse(String.valueOf(surveillance.get("notifiableConditions")).isEmpty(), "Notifiable conditions should not be empty");
         }
+        verify(fhirServiceApiInterface, times(1)).getMembers(CommonUtil.getAuthToken(), CommonUtil.getClient(), List.of("memberId"));
 
         // Cleanup test data
         TestDataProvider.cleanUp();
+    }
+
+    /**
+     * UHIS-3051: an assessment without any CBS section must not call fhir-mapper for member
+     * details (an empty member-id list became a full-partition RelatedPerson COUNT).
+     */
+    @Test
+    void mapAssessmentToCBSurveillance_noCbsSection_skipsMemberLookup() {
+        AssessmentDTO assessmentDTO = new AssessmentDTO();
+        assessmentDTO.setAssessmentDetails(new AssessmentDetailsDTO());
+        EncounterDetailsDTO encounter = new EncounterDetailsDTO();
+        encounter.setMemberId("memberId");
+        assessmentDTO.setEncounter(encounter);
+
+        List<InAppNotificationDTO> result = ReflectionTestUtils.invokeMethod(assessmentService, "mapAssessmentToCBSurveillance", assessmentDTO);
+
+        assertNotNull(result);
+        assertEquals(0, result.size());
+        verify(fhirServiceApiInterface, never()).getMembers(any(), any(), anyList());
+        verify(userApiInterface, never()).getUser(any(), any(), any());
+    }
+
+    @Test
+    void fetchMemberDetails_emptyIds_skipsFhirCall() {
+        Map<String, HouseholdMemberDTO> fromEmpty = ReflectionTestUtils.invokeMethod(assessmentService, "fetchMemberDetails", List.of());
+        Map<String, HouseholdMemberDTO> fromNull = ReflectionTestUtils.invokeMethod(assessmentService, "fetchMemberDetails", (Object) null);
+
+        assertNotNull(fromEmpty);
+        assertEquals(0, fromEmpty.size());
+        assertNotNull(fromNull);
+        assertEquals(0, fromNull.size());
+        verify(fhirServiceApiInterface, never()).getMembers(any(), any(), anyList());
     }
 
 
@@ -498,6 +531,8 @@ class AssessmentServiceImplTest {
         // Assert
         assertNotNull(result);
         assertEquals(0, result.size());
+        // CBS sections without notifiable conditions need no member details (UHIS-3051).
+        verify(fhirServiceApiInterface, never()).getMembers(any(), any(), anyList());
         TestDataProvider.cleanUp();
     }
 

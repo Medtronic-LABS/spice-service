@@ -182,8 +182,15 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @return A populated CBSurveillance entity.
      */
     private List<InAppNotificationDTO> mapAssessmentToCBSurveillance(AssessmentDTO assessmentDTO) {
-        List<CBSDTO> cbsDetailsList = extractCBSDTOs(assessmentDTO);
+        List<CBSDTO> cbsDetailsList = extractCBSDTOs(assessmentDTO).stream()
+                .filter(this::hasNotifiableConditions)
+                .toList();
         List<InAppNotificationDTO> inAppNotifications = new ArrayList<>();
+        // Member details are only needed for a CBS notification. Skipping the lookup avoids an
+        // empty member-id call that fhir-mapper turned into a full-partition COUNT (UHIS-3051).
+        if (cbsDetailsList.isEmpty()) {
+            return inAppNotifications;
+        }
 
         List<String> memberIds = cbsDetailsList.stream()
                 .map(cbsDetail -> assessmentDTO.getEncounter().getMemberId())
@@ -193,50 +200,54 @@ public class AssessmentServiceImpl implements AssessmentService {
         Map<String, HouseholdMemberDTO> memberDetailsMap = fetchMemberDetails(memberIds);
 
         for (CBSDTO cbsDetail : cbsDetailsList) {
-            if (Objects.nonNull(cbsDetail.getNotifiableConditions()) &&
-                    !cbsDetail.getNotifiableConditions().isEmpty()) {
-                InAppNotificationDTO inAppNotificationDTO = new InAppNotificationDTO();
-                Map<String, Object> cbSurveillance = new HashMap<>();
-                if(Objects.isNull(assessmentDTO.getPeerSupervisorId())) {
-                    throw new SpiceValidation(16015);
-                }
-
-                List<String> notifiableConditionsTexts = cbsDetail.getNotifiableConditions().stream()
-                        .map(notification -> metaUtils.getText(notification))
-                        .toList();
-
-                cbSurveillance.put(Constants.NOTIFIABLE_CONDITIONS, notifiableConditionsTexts);
-
-                if (StringUtil.isNotBlank(cbsDetail.getOtherNotifiableConditions())) {
-                    cbSurveillance.put(Constants.OTHER_NOTIFIABLE_CONDITIONS, cbsDetail.getOtherNotifiableConditions());
-                }
-
-                if (Objects.nonNull(assessmentDTO.getEncounter())) {
-                    UserResponseDTO chwUser = userApiInterface.getUser(
-                                    CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO.getEncounter().getProvenance().getSpiceUserId()).getBody();
-                    cbSurveillance.put(Constants.MEMBER_NAME, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getName());
-                    cbSurveillance.put(Constants.MEMBER_PHONENUMBER, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getPhoneNumber());
-                    if (Objects.nonNull(chwUser)) {
-                        cbSurveillance.put(Constants.CHW_NAME, StringUtil.constructString(
-                                Objects.nonNull(chwUser.getFirstName()) ? chwUser.getFirstName() : Constants.EMPTY,
-                                Objects.nonNull(chwUser.getMiddleName()) ? chwUser.getMiddleName() : Constants.EMPTY,
-                                Objects.nonNull(chwUser.getLastName()) ? chwUser.getLastName() : Constants.EMPTY
-                        ));
-                        cbSurveillance.put(Constants.CHW_PHONENUMBER, chwUser.getPhoneNumber());
-                        cbSurveillance.put(Constants.COUNTRY_CODE, chwUser.getCountryCode());
-                    }
-                }
-
-                cbSurveillance.put(Constants.ASSESSMENT_DATE, assessmentDTO.getEncounter().getProvenance().getModifiedDate());
-                cbSurveillance.put(Constants.VILLAGE_NAME, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getVillage());
-                InAppNotificationDTO notificationData = covertToInAppNotification(inAppNotificationDTO, assessmentDTO, Constants.CBS, cbSurveillance, assessmentDTO.getEncounter().getMemberId());
-                inAppNotifications.add(notificationData);
+            InAppNotificationDTO inAppNotificationDTO = new InAppNotificationDTO();
+            Map<String, Object> cbSurveillance = new HashMap<>();
+            if(Objects.isNull(assessmentDTO.getPeerSupervisorId())) {
+                throw new SpiceValidation(16015);
             }
+
+            List<String> notifiableConditionsTexts = cbsDetail.getNotifiableConditions().stream()
+                    .map(notification -> metaUtils.getText(notification))
+                    .toList();
+
+            cbSurveillance.put(Constants.NOTIFIABLE_CONDITIONS, notifiableConditionsTexts);
+
+            if (StringUtil.isNotBlank(cbsDetail.getOtherNotifiableConditions())) {
+                cbSurveillance.put(Constants.OTHER_NOTIFIABLE_CONDITIONS, cbsDetail.getOtherNotifiableConditions());
+            }
+
+            if (Objects.nonNull(assessmentDTO.getEncounter())) {
+                UserResponseDTO chwUser = userApiInterface.getUser(
+                                CommonUtil.getAuthToken(), CommonUtil.getClient(), assessmentDTO.getEncounter().getProvenance().getSpiceUserId()).getBody();
+                cbSurveillance.put(Constants.MEMBER_NAME, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getName());
+                cbSurveillance.put(Constants.MEMBER_PHONENUMBER, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getPhoneNumber());
+                if (Objects.nonNull(chwUser)) {
+                    cbSurveillance.put(Constants.CHW_NAME, StringUtil.constructString(
+                            Objects.nonNull(chwUser.getFirstName()) ? chwUser.getFirstName() : Constants.EMPTY,
+                            Objects.nonNull(chwUser.getMiddleName()) ? chwUser.getMiddleName() : Constants.EMPTY,
+                            Objects.nonNull(chwUser.getLastName()) ? chwUser.getLastName() : Constants.EMPTY
+                    ));
+                    cbSurveillance.put(Constants.CHW_PHONENUMBER, chwUser.getPhoneNumber());
+                    cbSurveillance.put(Constants.COUNTRY_CODE, chwUser.getCountryCode());
+                }
+            }
+
+            cbSurveillance.put(Constants.ASSESSMENT_DATE, assessmentDTO.getEncounter().getProvenance().getModifiedDate());
+            cbSurveillance.put(Constants.VILLAGE_NAME, memberDetailsMap.get(assessmentDTO.getEncounter().getMemberId()).getVillage());
+            InAppNotificationDTO notificationData = covertToInAppNotification(inAppNotificationDTO, assessmentDTO, Constants.CBS, cbSurveillance, assessmentDTO.getEncounter().getMemberId());
+            inAppNotifications.add(notificationData);
         }
         return inAppNotifications;
     }
 
+    private boolean hasNotifiableConditions(CBSDTO cbsDetail) {
+        return Objects.nonNull(cbsDetail.getNotifiableConditions()) && !cbsDetail.getNotifiableConditions().isEmpty();
+    }
+
     private Map<String, HouseholdMemberDTO> fetchMemberDetails(List<String> memberIds) {
+        if (Objects.isNull(memberIds) || memberIds.isEmpty()) {
+            return new HashMap<>();
+        }
         List<HouseholdMemberDTO> members = fhirServiceApiInterface.getMembers(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), memberIds).getBody();
         if (members == null) {
