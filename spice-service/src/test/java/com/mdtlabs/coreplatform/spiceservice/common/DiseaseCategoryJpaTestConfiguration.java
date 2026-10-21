@@ -31,23 +31,26 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
+import com.mdtlabs.coreplatform.spiceservice.common.model.ModelQuestions;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.DiseaseCategoryRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ModelQuestionsRepository;
 
 import jakarta.persistence.Entity;
 
 /**
  * <p>
  * Minimal Spring configuration for integration tests that need real Hibernate lazy-loading behaviour: one PostgreSQL
- * datasource, one persistence unit limited to the {@link DiseaseCategory} object graph and only the
- * {@link DiseaseCategoryRepository}. Neither Open Session In View nor a surrounding transaction exists, which is how the
- * service behaves in production with {@code spring.jpa.open-in-view=false}.
+ * datasource, one persistence unit limited to the {@link DiseaseCategory} and {@link ModelQuestions} object graphs and
+ * only the {@link DiseaseCategoryRepository} and {@link ModelQuestionsRepository}. Neither Open Session In View nor a
+ * surrounding transaction exists, which is how the service behaves in production with
+ * {@code spring.jpa.open-in-view=false}.
  * </p>
  */
 @Configuration
 @EnableTransactionManagement
 @EnableJpaRepositories(basePackageClasses = DiseaseCategoryRepository.class,
         includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
-                classes = DiseaseCategoryRepository.class))
+                classes = { DiseaseCategoryRepository.class, ModelQuestionsRepository.class }))
 public class DiseaseCategoryJpaTestConfiguration {
 
     private static final String POSTGRES_IMAGE = "postgres:18-alpine";
@@ -75,7 +78,8 @@ public class DiseaseCategoryJpaTestConfiguration {
     @Bean
     LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource) {
         PersistenceManagedTypes managedTypes = PersistenceManagedTypes.of(
-                entityClosure(DiseaseCategory.class).stream().map(Class::getName).toList(), List.of());
+                entityClosure(DiseaseCategory.class, ModelQuestions.class).stream().map(Class::getName).toList(),
+                List.of());
         LocalContainerEntityManagerFactoryBean factory = new LocalContainerEntityManagerFactoryBean();
         factory.setDataSource(dataSource);
         factory.setManagedTypes(managedTypes);

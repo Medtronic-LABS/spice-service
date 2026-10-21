@@ -129,6 +129,7 @@ public class BranchServiceImpl implements BranchService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public BranchResponseDTO getBranchById(Long id) {
         if (Objects.isNull(id)) {
             throw new BadRequestException(1003);
@@ -142,6 +143,7 @@ public class BranchServiceImpl implements BranchService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ResponseListDTO<BranchResponseDTO> getBranchList(BranchListRequestDTO request) {
         ResponseListDTO<BranchResponseDTO> response = new ResponseListDTO<>();
         response.setTotalCount(0L);
@@ -177,6 +179,7 @@ public class BranchServiceImpl implements BranchService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<BranchResponseDTO> getBranchesByUser() {
         Long userId = UserContextHolder.getUserDto() != null ? UserContextHolder.getUserDto().getId() : null;
 
@@ -190,6 +193,7 @@ public class BranchServiceImpl implements BranchService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<BranchResponseDTO> getBranchesByRegionFilters(BranchByRegionRequest request) {
         if (request == null) {
             return new ArrayList<>();

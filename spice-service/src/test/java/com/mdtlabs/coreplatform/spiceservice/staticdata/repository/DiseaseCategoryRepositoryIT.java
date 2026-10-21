@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -143,9 +144,11 @@ class DiseaseCategoryRepositoryIT {
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         List<DiseaseCategory> unfetched = diseaseCategoryRepository.findAll();
 
-        MappingException failure = assertThrows(MappingException.class, () -> modelMapper.map(unfetched,
-                new TypeToken<List<MetaDataDTO>>() {
-                }.getType()));
+        Type metaDataListType = new TypeToken<List<MetaDataDTO>>() {
+        }.getType();
+
+        MappingException failure = assertThrows(MappingException.class,
+                () -> modelMapper.map(unfetched, metaDataListType));
 
         assertTrue(hasCause(failure, LazyInitializationException.class));
     }

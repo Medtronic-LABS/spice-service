@@ -11,7 +11,6 @@ import java.util.stream.Collectors;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.*;
-import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -20,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
@@ -29,11 +29,11 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
+import com.mdtlabs.coreplatform.adminservice.util.HealthFacilityInitializer;
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
-import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -66,34 +66,33 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     private final ClinicalWorkflowService clinicalWorkflowService;
     private final FhirServiceApiInterface fhirServiceApiInterface;
     private final OrganizationUtil organizationUtil;
-    public final OrganizationRepository organizationRepository;
     private final ModelMapper modelMapper;
-    private final ShasthyaShebikaService shasthyaShebikaService;
     private final SuperUserGuard superUserGuard;
     private final GeoScopeService geoScopeService;
+    private final HealthFacilityTransactionalService healthFacilityTransactionalService;
 
     @Autowired
     public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
                                      UserServiceApiInterface userServiceApiInterface, ClinicalWorkflowService clinicalWorkflowService,
                                      FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil,
-                                     ModelMapper modelMapper, OrganizationRepository organizationRepository,
-                                     ShasthyaShebikaService shasthyaShebikaService, SuperUserGuard superUserGuard,GeoScopeService geoScopeService) {
+                                     ModelMapper modelMapper, SuperUserGuard superUserGuard, GeoScopeService geoScopeService,
+                                     HealthFacilityTransactionalService healthFacilityTransactionalService) {
         this.villageRepository = villageRepository;
         this.healthFacilityRepository = healthFacilityRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.clinicalWorkflowService = clinicalWorkflowService;
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.organizationUtil = organizationUtil;
-        this.organizationRepository = organizationRepository;
         this.modelMapper = modelMapper;
-        this.shasthyaShebikaService = shasthyaShebikaService;
         this.superUserGuard = superUserGuard;
         this.geoScopeService = geoScopeService;
+        this.healthFacilityTransactionalService = healthFacilityTransactionalService;
     }
 
     /**
      * {@inheritDoc}
      */
+    @Transactional
     public HealthFacility createHealthFacility(HealthFacilityRequestDTO request) {
         ModelMapper mapper = new ModelMapper();
         HealthFacility healthFacility = mapper.map(request, HealthFacility.class);
@@ -162,17 +161,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (Objects.isNull(request.getId()) || Objects.isNull(request.getTenantId())) {
             throw new BadRequestException(20004);
         }
-        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeleted(request.getId(), request.getTenantId(), false);
-        if (Objects.isNull(healthFacility)) {
-            throw new DataNotFoundException(27007);
-        }
-        geoScopeService.assertHealthFacilityAccessible(healthFacility);
+        HealthFacilityDTO healthFacilityDTO = healthFacilityTransactionalService.getHealthFacilityDetails(request);
         SearchRequestDTO requestDTO = new SearchRequestDTO();
         requestDTO.setAppTypes(request.getAppTypes());
         requestDTO.setTenantIds(List.of(request.getTenantId()));
         List<UserResponseDTO> linkedPeerUsers = userServiceApiInterface.getPeerSupervisors(CommonUtil.getAuthToken(),
                 CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO).getBody();
-        HealthFacilityDTO healthFacilityDTO = new ModelMapper().map(healthFacility, HealthFacilityDTO.class);
         healthFacilityDTO.setPeerSupervisors(linkedPeerUsers);
         return healthFacilityDTO;
     }
@@ -191,7 +185,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         geoScopeService.assertHealthFacilityAccessible(healthFacility);
         mapper.map(request, healthFacility);
         assertUpdatedDistrictAndChiefdomAccessible(request, healthFacility);
-        validateRemovedLinkedVillages(healthFacility, request.getLinkedVillageIds(), request.getTenantId());
+        validateRemovedLinkedVillages(healthFacility.getId(), request.getLinkedVillageIds(), request.getTenantId());
         applyLinkedVillagesToHealthFacility(request, healthFacility);
         applyWorkflowsToHealthFacility(request, healthFacility);
         userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
@@ -235,16 +229,17 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         healthFacility.setLinkedVillages(villages);
     }
 
-    private void validateRemovedLinkedVillages(HealthFacility healthFacility, List<Long> proposedLinkedVillageIds,
+    private void validateRemovedLinkedVillages(Long healthFacilityId, List<Long> proposedLinkedVillageIds,
             Long tenantId) {
-        if (Objects.isNull(proposedLinkedVillageIds)
-                || Objects.isNull(healthFacility.getLinkedVillages())
-                || healthFacility.getLinkedVillages().isEmpty()) {
+        if (Objects.isNull(proposedLinkedVillageIds)) {
+            return;
+        }
+        List<Long> currentVillageIds = healthFacilityRepository.findLinkedVillageIdsByHealthFacilityId(healthFacilityId);
+        if (currentVillageIds.isEmpty()) {
             return;
         }
         Set<Long> proposedIds = new HashSet<>(proposedLinkedVillageIds);
-        List<Long> removedVillageIds = healthFacility.getLinkedVillages().stream()
-                .map(BaseEntity::getId)
+        List<Long> removedVillageIds = currentVillageIds.stream()
                 .filter(id -> !proposedIds.contains(id))
                 .toList();
         assertLinkedUnionsNotInUse(removedVillageIds, tenantId);
@@ -283,6 +278,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public ResponseListDTO<HealthFacilityDTO> getHealthFacilities(SearchRequestDTO request) {
         ResponseListDTO<HealthFacilityDTO> response = new ResponseListDTO<>();
         if (!CommonUtil.isValidSearchData(request.getSearchTerm(), Constants.SEARCH_TERM)) {
@@ -299,6 +295,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         Page<HealthFacility> healthFacilities = getHealthFacilitiesPage(request);
 
         if (!Objects.isNull(healthFacilities) && !healthFacilities.isEmpty()) {
+            HealthFacilityInitializer.initializeCulture(healthFacilities.toList());
             response.setData(modelMapper.map(healthFacilities.toList(), new TypeToken<List<HealthFacilityDTO>>() {
             }.getType()));
             response.setTotalCount(healthFacilities.getTotalElements());
@@ -334,13 +331,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      */
     public UserResponseDTO deleteHealthFacilityAdmin(SearchRequestDTO request) {
         superUserGuard.assertNotSuperUserTarget(request.getId());
-        List<HealthFacility> healthFacilities = null;
         if (!Objects.isNull(request.getTenantIds()) && !request.getTenantIds().isEmpty()) {
-            healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(
-                request.getTenantIds(), Boolean.FALSE);
-                request.setHealthFacilityLinkedVillages(healthFacilities.stream()
-                        .flatMap(facility -> facility.getLinkedVillages().stream().map(BaseEntity::getId))
-                        .toList());
+            request.setHealthFacilityLinkedVillages(
+                healthFacilityRepository.findLinkedVillageIdsByTenantIds(request.getTenantIds()));
         }
         return userServiceApiInterface.removeAdmin(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
             UserContextHolder.getUserDto().getClient(), request).getBody();
@@ -370,8 +363,10 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public List<HealthFacilityDTO> getHealthFacilitiesByCountryId(Long countryId) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByCountryIdAndIsDeleted(countryId, false);
+        HealthFacilityInitializer.initializeCulture(healthFacilities);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
             }.getType());
     }
@@ -379,8 +374,10 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public List<HealthFacilityDTO> getHealthFacilitiesByTenants(List<Long> tenantIds) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(tenantIds, false);
+        HealthFacilityInitializer.initializeCulture(healthFacilities);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
         }.getType());
     }
@@ -388,8 +385,10 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomId(Long chiefdomId) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByChiefdomIdAndIsDeletedAndIsActive(chiefdomId, false, true);
+        HealthFacilityInitializer.initializeCulture(healthFacilities);
         return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
         }.getType());
     }
@@ -397,6 +396,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public List<HealthFacilityDTO> getHealthFacilitiesByChiefdomIds(List<Long> chiefdomIds) {
         return getHealthFacilitiesByIds(chiefdomIds,
                 ids -> healthFacilityRepository.findByChiefdomIdInAndIsDeletedAndIsActive(ids, false, true));
@@ -405,6 +405,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public List<HealthFacilityDTO> getHealthFacilitiesByDistrictIds(List<Long> districtIds) {
         return getHealthFacilitiesByIds(districtIds,
                 ids -> healthFacilityRepository.findByDistrictIdInAndIsDeletedAndIsActive(ids, false, true));
@@ -413,6 +414,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public List<VillageDTO> getVillagesByFacility(List<Long> tenantIds) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findByTenantIdInAndIsDeleted(tenantIds, false);
         Set<Village> villages = new HashSet<>();
@@ -474,7 +476,9 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (distinctIds.isEmpty()) {
             return new ArrayList<>();
         }
-        return new ModelMapper().map(facilityFetcher.apply(distinctIds), new TypeToken<List<HealthFacilityDTO>>() {
+        List<HealthFacility> healthFacilities = facilityFetcher.apply(distinctIds);
+        HealthFacilityInitializer.initializeCulture(healthFacilities);
+        return new ModelMapper().map(healthFacilities, new TypeToken<List<HealthFacilityDTO>>() {
         }.getType());
     }
 
@@ -505,14 +509,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public void deactivateHealthFacility(SearchRequestDTO request) {
         userServiceApiInterface.deactivateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
-        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
-        geoScopeService.assertHealthFacilityAccessible(healthFacility);
-        shasthyaShebikaService.clearSubVillageAssignmentsByTenantId(healthFacility.getTenantId());
-        healthFacility.setActive(Boolean.FALSE);
-        healthFacility.getLinkedVillages().clear();
-        Organization organization = organizationRepository.findByIdAndIsDeletedFalse(healthFacility.getTenantId());
-        organization.setActive(Boolean.FALSE);
-        healthFacilityRepository.save(healthFacility);
+        healthFacilityTransactionalService.deactivateHealthFacility(request);
     }
 
     /**
@@ -526,7 +523,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         }
         geoScopeService.assertHealthFacilityAccessible(healthFacility);
         List<Long> removedVillageIds = new ArrayList<>(
-                healthFacility.getLinkedVillages().stream().map(BaseEntity::getId).toList());
+                healthFacilityRepository.findLinkedVillageIdsByHealthFacilityId(healthFacility.getId()));
         removedVillageIds.removeAll(request.getLinkedVillageIds());
         assertLinkedUnionsNotInUse(removedVillageIds, request.getTenantId());
         userServiceApiInterface.validatePeerSupervisors(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(),request);
@@ -542,6 +539,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public List<Long> getFacilityVillageIdsByTenantId() {
         HealthFacility healthFacility = healthFacilityRepository.findByTenantIdAndIsDeletedFalseAndIsActiveTrue(UserSelectedTenantContextHolder.get());
         if (Objects.isNull(healthFacility)) {
@@ -580,18 +578,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     public void activateHealthFacility(SearchRequestDTO request) {
         userServiceApiInterface.activateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
-        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, false);
-        geoScopeService.assertHealthFacilityAccessible(healthFacility);
-
-        if (!request.getLinkedVillageIds().isEmpty()) {
-            List<Village> villages = villageRepository.findAllById(request.getLinkedVillageIds());
-            healthFacility.setLinkedVillages(villages);
-        }
-
-        healthFacility.setActive(Boolean.TRUE);
-        Organization organization = organizationRepository.findByIdAndIsDeletedFalse(healthFacility.getTenantId());
-        organization.setActive(Boolean.TRUE);
-        healthFacilityRepository.save(healthFacility);
+        healthFacilityTransactionalService.activateHealthFacility(request);
     }
 
     /**
@@ -695,26 +682,31 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public HealthFacility getHealthFacilityByTenantId(Long tenantId) {
-        return healthFacilityRepository.findByTenantIdAndIsDeletedFalseAndIsActiveTrue(tenantId);
+        return HealthFacilityInitializer.initialize(healthFacilityRepository.findByTenantIdAndIsDeletedFalseAndIsActiveTrue(tenantId));
     }
 
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public HealthFacility getHealthFacilityById(Long id) {
         if (Objects.isNull(id) || Constants.LONG_ZERO.equals(id)) {
             throw new BadRequestException(1002);
         }
-        return healthFacilityRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(id);
+        return HealthFacilityInitializer.initialize(healthFacilityRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(id));
     }
+
 
     /**
      * @{inheritDoc}
      */
     @Override
+    @Transactional(readOnly = true)
     public List<HealthFacilityDTO> getDistrictHealthFacilitiesByTenantId(Long tenantId) {
         List<HealthFacility> healthFacilities = healthFacilityRepository.findDistrictFacilitiesByTenantId(tenantId);
+        HealthFacilityInitializer.initializeCulture(healthFacilities);
         return healthFacilities.stream().map(
                 healthFacility -> modelMapper.map(healthFacility, HealthFacilityDTO.class)).toList();
     }

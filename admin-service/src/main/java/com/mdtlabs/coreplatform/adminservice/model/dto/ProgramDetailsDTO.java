@@ -2,18 +2,14 @@ package com.mdtlabs.coreplatform.adminservice.model.dto;
 
 
 import lombok.Data;
-import org.modelmapper.ModelMapper;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
-import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
- * This is a DTO class for program entity.
+ * This is a DTO class for program entity. It carries only DTOs, built while the persistence
+ * context is open, so it can be serialized after the transaction has ended.
  * 
  * @author Karthick M Created on 30 Jun 2024
  */
@@ -28,28 +24,12 @@ public class ProgramDetailsDTO {
 
     private String name;
 
-    private Country country;
-    
+    private CountryDTO country;
+
     private Long tenantId;
 
-    private Set<HealthFacility> healthFacilities;
+    private Set<HealthFacilityDTO> healthFacilities;
 
-    private Set<HealthFacility> deletedHealthFacilities;
-
-    public Set<HealthFacilityDTO> getHealthFacilities(){
-		return healthFacilities.stream().map(site -> 
-            new ModelMapper().map(site, HealthFacilityDTO.class)
-        ).collect(Collectors.toSet());
-    }
-
-    public Set<Long> getDeletedHealthFacilities() {
-        return deletedHealthFacilities.stream().map(
-            BaseEntity::getId
-        ).collect(Collectors.toSet());
-    }
-
-    public CountryDTO getCountry() {
-		return new ModelMapper().map(country, CountryDTO.class);
-	}
+    private Set<Long> deletedHealthFacilities;
 
 }

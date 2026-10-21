@@ -11,13 +11,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ProgramDetailsDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ProgramListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ProgramRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.ProgramRepository;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.service.ProgramService;
+import com.mdtlabs.coreplatform.adminservice.util.HealthFacilityInitializer;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
@@ -25,6 +28,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictExcep
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
@@ -57,6 +61,7 @@ public class ProgramServiceImpl implements ProgramService {
 	/**
 	* {@inheritDoc}
 	*/
+	@Transactional
 	public Program createProgram(ProgramRequestDTO programDto) {
         Program existingProgram = programRepository.findByNameAndTenantIdAndIsDeleted(programDto.getName(),
             programDto.getTenantId(), false);
@@ -96,23 +101,36 @@ public class ProgramServiceImpl implements ProgramService {
 	/**
      * {@inheritDoc}
      */
+	@Transactional(readOnly = true)
 	public ProgramDetailsDTO getProgramDetails(CommonRequestDTO requestDto) {
         if (Objects.isNull(requestDto.getId()) || Objects.isNull(requestDto.getTenantId())) {
             throw new DataNotAcceptableException(13005);
         }
-        Program program = getProgramById(requestDto.getId(), requestDto.getTenantId(), Boolean.FALSE);      
-		program.setHealthFacilities(
-		program.getHealthFacilities()
-			.stream()
-			.filter(BaseEntity::isActive)
-			.collect(Collectors.toSet())
-        );
-        return mapper.map(program, ProgramDetailsDTO.class);
+        Program program = getProgramById(requestDto.getId(), requestDto.getTenantId(), Boolean.FALSE);
+        ModelMapper detailsMapper = new ModelMapper();
+        HealthFacilityInitializer.initializeCulture(program.getHealthFacilities());
+        ProgramDetailsDTO programDetails = new ProgramDetailsDTO();
+        programDetails.setId(program.getId());
+        programDetails.setDeleted(program.isDeleted());
+        programDetails.setActive(program.isActive());
+        programDetails.setName(program.getName());
+        programDetails.setTenantId(program.getTenantId());
+        programDetails.setCountry(Objects.isNull(program.getCountry()) ? null
+            : detailsMapper.map(program.getCountry(), CountryDTO.class));
+        programDetails.setHealthFacilities(program.getHealthFacilities().stream()
+            .filter(BaseEntity::isActive)
+            .map(healthFacility -> detailsMapper.map(healthFacility, HealthFacilityDTO.class))
+            .collect(Collectors.toSet()));
+        programDetails.setDeletedHealthFacilities(program.getDeletedHealthFacilities().stream()
+            .map(BaseEntity::getId)
+            .collect(Collectors.toSet()));
+        return programDetails;
     }
 	
 	/**
 	 * {@inheritDoc}
 	 */
+	@Transactional
 	public Program updateProgram(ProgramRequestDTO updatedProgram) {
         if (Objects.isNull(updatedProgram)) {
             throw new BadRequestException(13009);
@@ -171,8 +189,14 @@ public class ProgramServiceImpl implements ProgramService {
 	/**
 	 * {@inheritDoc}
 	 */
+    @Transactional(readOnly = true)
     public List<Program> getProgramsByHealthFacilityIds(List<Long> healthFacilityIds) {
-        return programRepository.findProgramsByHealthFacilityIds(healthFacilityIds);
+        List<Program> programs = programRepository.findProgramsByHealthFacilityIds(healthFacilityIds);
+        programs.forEach(program -> {
+            program.getHealthFacilities().forEach(HealthFacilityInitializer::initialize);
+            program.getDeletedHealthFacilities().forEach(HealthFacilityInitializer::initialize);
+        });
+        return programs;
     }
 
 }

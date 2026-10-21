@@ -113,6 +113,12 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     String GET_ALL_HEALTH_FACILITY_IDS = "select hf.id FROM HealthFacility hf where hf.isDeleted=false AND hf" +
             ".isActive=true";
 
+    String GET_LINKED_VILLAGE_IDS_BY_HEALTH_FACILITY_ID = "SELECT village.id FROM HealthFacility hf " +
+            "JOIN hf.linkedVillages village WHERE hf.id = :healthFacilityId";
+
+    String GET_LINKED_VILLAGE_IDS_BY_TENANT_IDS = "SELECT village.id FROM HealthFacility hf " +
+            "JOIN hf.linkedVillages village WHERE hf.tenantId IN :tenantIds AND hf.isDeleted = false";
+
     /**
      * Finds a specific HealthFacility entity based on its ID, tenant ID, deletion, and activation status.
      * <p>
@@ -295,10 +301,14 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
 
     /**
      * Finds health facility by fhirId and isDeleted and isActive.
+     * EntityGraph loads the lazy culture (to-one, safe to fetch) so that callers can read it
+     * after the repository call returns, without an open session. It is a load graph, so the
+     * associations that are eager stay eager.
      *
      * @param fhirId
      * @return HealthFacility
      */
+    @EntityGraph(attributePaths = {"culture"}, type = EntityGraph.EntityGraphType.LOAD)
     HealthFacility findByFhirIdAndIsDeletedFalseAndIsActiveTrue(String fhirId);
 
     /**
@@ -478,4 +488,24 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * @return The first matching HealthFacility, or null if none found.
      */
     HealthFacility findFirstByPostalCodeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(String postalCode);
+
+    /**
+     * Retrieves only the ids of the villages linked to a health facility, without loading the entity
+     * or its lazy linkedVillages collection.
+     *
+     * @param healthFacilityId the id of the health facility
+     * @return ids of the villages linked to the health facility
+     */
+    @Query(value = GET_LINKED_VILLAGE_IDS_BY_HEALTH_FACILITY_ID)
+    List<Long> findLinkedVillageIdsByHealthFacilityId(@Param(Constants.HEALTH_FACILITY_ID) Long healthFacilityId);
+
+    /**
+     * Retrieves only the ids of the villages linked to the non-deleted health facilities of the given tenants,
+     * without loading the entities or their lazy linkedVillages collections.
+     *
+     * @param tenantIds the tenant ids of the health facilities
+     * @return ids of the villages linked to the health facilities (a village linked to several facilities repeats)
+     */
+    @Query(value = GET_LINKED_VILLAGE_IDS_BY_TENANT_IDS)
+    List<Long> findLinkedVillageIdsByTenantIds(@Param(Constants.TENANT_IDS) List<Long> tenantIds);
 }

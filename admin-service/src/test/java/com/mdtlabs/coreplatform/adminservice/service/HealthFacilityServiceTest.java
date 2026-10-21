@@ -53,6 +53,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityTransactionalService;
 import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
@@ -117,6 +118,9 @@ class HealthFacilityServiceTest {
 
     @Mock
     GeoScopeService geoScopeService;
+
+    @Mock
+    HealthFacilityTransactionalService healthFacilityTransactionalService;
 
     @BeforeEach
     void setUpGeoScope() {
@@ -212,7 +216,6 @@ class HealthFacilityServiceTest {
     void testgetHealthFacilityDetails() {
         TestDataProvider.init();
         try {
-            // Given
             SearchRequestDTO requestDTO = new SearchRequestDTO();
             requestDTO.setId(1L);
             requestDTO.setTenantId(1L);
@@ -222,51 +225,35 @@ class HealthFacilityServiceTest {
             healthFacilityDTO.setId(healthFacility.getId());
             healthFacilityDTO.setName(healthFacility.getName());
 
-            // Use health facility specific static mocks
             TestDataProvider.getHealthFacilityStaticMock();
-
-            // Mock API response with proper ResponseEntity
             List<UserResponseDTO> peerUsers = new ArrayList<>();
-            when(userServiceApiInterface.getPeerSupervisors(
-                anyString(),
-                anyString(),
-                anyString(),
-                any(SearchRequestDTO.class)
-            )).thenReturn(ResponseEntity.ok(peerUsers));
+            when(userServiceApiInterface.getPeerSupervisors(anyString(), anyString(), anyString(),
+                any(SearchRequestDTO.class))).thenReturn(ResponseEntity.ok(peerUsers));
+            when(healthFacilityTransactionalService.getHealthFacilityDetails(requestDTO)).thenReturn(healthFacilityDTO);
 
-            // Mock repository call
-            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeleted(requestDTO.getId(), requestDTO.getTenantId(), false))
-                .thenReturn(healthFacility);
-
-            // Mock model mapper
-            when(modelMapper.map(healthFacility, HealthFacilityDTO.class)).thenReturn(healthFacilityDTO);
-
-            // When
             HealthFacilityDTO response = healthFacilityService.getHealthFacilityDetails(requestDTO);
 
-            // Then
             assertNotNull(response);
             assertEquals(healthFacility.getId(), response.getId());
-            assertEquals(healthFacility.getName(), response.getName());
+            assertEquals(peerUsers, response.getPeerSupervisors());
 
-            // Test validation - null ID
             requestDTO.setId(null);
             assertThrows(BadRequestException.class, () -> healthFacilityService.getHealthFacilityDetails(requestDTO));
 
-            // Test validation - null tenant ID
             requestDTO.setId(1L);
             requestDTO.setTenantId(null);
             assertThrows(BadRequestException.class, () -> healthFacilityService.getHealthFacilityDetails(requestDTO));
 
-            // Test not found case
             requestDTO.setTenantId(1L);
-            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeleted(requestDTO.getId(), requestDTO.getTenantId(), false))
-                .thenReturn(null);
+            DataNotFoundException notFound = new DataNotFoundException(27007);
+            when(healthFacilityTransactionalService.getHealthFacilityDetails(requestDTO)).thenThrow(notFound);
             assertThrows(DataNotFoundException.class, () -> healthFacilityService.getHealthFacilityDetails(requestDTO));
+            verify(userServiceApiInterface, times(1)).getPeerSupervisors(anyString(), anyString(), anyString(), any());
         } finally {
             TestDataProvider.cleanUp();
         }
     }
+
 
     @Test
     void testupdateHealthFacility() {
@@ -667,6 +654,8 @@ class HealthFacilityServiceTest {
             )).thenReturn(healthFacility);
 
             TestDataProvider.getHealthFacilityStaticMock();
+            when(healthFacilityRepository.findLinkedVillageIdsByHealthFacilityId(any()))
+                    .thenReturn(List.of(1L));
             when(villageRepository.existsUserLinkedVillagesInTenant(List.of(1L), requestDTO.getTenantId()))
                     .thenReturn(true);
 
@@ -688,6 +677,8 @@ class HealthFacilityServiceTest {
             HealthFacility healthFacility = TestDataProvider.getHealthFacility();
             when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
                     requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+            when(healthFacilityRepository.findLinkedVillageIdsByHealthFacilityId(any()))
+                    .thenReturn(List.of(1L));
             when(villageRepository.existsUserLinkedVillagesInTenant(List.of(1L), requestDTO.getTenantId()))
                     .thenReturn(true);
 
@@ -711,6 +702,8 @@ class HealthFacilityServiceTest {
             when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
                     requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
             when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
+            when(healthFacilityRepository.findLinkedVillageIdsByHealthFacilityId(any()))
+                    .thenReturn(List.of(1L));
             when(villageRepository.existsUserLinkedVillagesInTenant(List.of(1L), requestDTO.getTenantId()))
                     .thenReturn(false);
             when(villageRepository.existsSsSubVillageAssignmentsForVillagesInTenant(List.of(1L), requestDTO.getTenantId()))
@@ -1055,70 +1048,17 @@ class HealthFacilityServiceTest {
     void testActivateHealthFacility() {
         TestDataProvider.init();
         try {
-            // Given
             SearchRequestDTO request = new SearchRequestDTO();
             request.setId(1L);
             request.setTenantId(1L);
-            request.setLinkedVillageIds(List.of(1L, 2L));
-
-            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
-            healthFacility.setActive(false);
-            List<Village> villages = List.of(TestDataProvider.getVillage());
-            Organization organization = TestDataProvider.getOrganization();
-            organization.setActive(false);
-
-            // Setup mocks
             TestDataProvider.getHealthFacilityStaticMock();
-            when(userServiceApiInterface.activateHealthFacilityUser(
-                anyString(),
-                anyString(),
-                anyString(),
-                any(SearchRequestDTO.class)
-            )).thenReturn(new ResponseEntity<>(HttpStatus.OK));
+            when(userServiceApiInterface.activateHealthFacilityUser(anyString(), anyString(), anyString(),
+                any(SearchRequestDTO.class))).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
-            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
-                request.getId(),
-                request.getTenantId(),
-                false,
-                false
-            )).thenReturn(healthFacility);
-
-            when(villageRepository.findAllById(request.getLinkedVillageIds()))
-                .thenReturn(villages);
-
-            when(organizationRepository.findByIdAndIsDeletedFalse(healthFacility.getTenantId()))
-                .thenReturn(organization);
-
-            when(healthFacilityRepository.save(any(HealthFacility.class)))
-                .thenReturn(healthFacility);
-
-            // When
             healthFacilityService.activateHealthFacility(request);
 
-            // Then
-            verify(userServiceApiInterface).activateHealthFacilityUser(
-                anyString(),
-                anyString(),
-                anyString(),
-                eq(request)
-            );
-            verify(healthFacilityRepository).findByIdAndTenantIdAndIsDeletedAndIsActive(
-                request.getId(),
-                request.getTenantId(),
-                false,
-                false
-            );
-            verify(villageRepository).findAllById(request.getLinkedVillageIds());
-            verify(organizationRepository).findByIdAndIsDeletedFalse(healthFacility.getTenantId());
-            verify(healthFacilityRepository).save(argThat(facility -> {
-                return facility.isActive() && 
-                       facility.getLinkedVillages().equals(villages);
-            }));
-
-            // Test without linked villages
-            request.setLinkedVillageIds(new ArrayList<>());
-            healthFacilityService.activateHealthFacility(request);
-            verify(villageRepository, times(1)).findAllById(any()); // Should not be called again
+            verify(userServiceApiInterface).activateHealthFacilityUser(anyString(), anyString(), anyString(), eq(request));
+            verify(healthFacilityTransactionalService).activateHealthFacility(request);
         } finally {
             TestDataProvider.cleanUp();
         }
@@ -1128,64 +1068,18 @@ class HealthFacilityServiceTest {
     void testDeactivateHealthFacility() {
         TestDataProvider.init();
         try {
-            // Given
             SearchRequestDTO request = new SearchRequestDTO();
             request.setId(1L);
             request.setTenantId(1L);
-
-            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
-            healthFacility.setActive(true);
-            healthFacility.setLinkedVillages(new ArrayList<>(List.of(TestDataProvider.getVillage())));
-            Organization organization = TestDataProvider.getOrganization();
-            organization.setActive(true);
-
-            // Setup mocks
             TestDataProvider.getHealthFacilityStaticMock();
-            when(userServiceApiInterface.deactivateHealthFacilityUser(
-                anyString(),
-                anyString(),
-                anyString(),
-                any(SearchRequestDTO.class)
-            )).thenReturn(new ResponseEntity<>(HttpStatus.OK));
+            when(userServiceApiInterface.deactivateHealthFacilityUser(anyString(), anyString(), anyString(),
+                any(SearchRequestDTO.class))).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
-            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
-                request.getId(),
-                request.getTenantId(),
-                false,
-                true
-            )).thenReturn(healthFacility);
-
-            when(organizationRepository.findByIdAndIsDeletedFalse(healthFacility.getTenantId()))
-                .thenReturn(organization);
-
-            when(healthFacilityRepository.save(any(HealthFacility.class)))
-                .thenReturn(healthFacility);
-            doNothing().when(shasthyaShebikaService)
-                .clearSubVillageAssignmentsByTenantId(healthFacility.getTenantId());
-
-            // When
             healthFacilityService.deactivateHealthFacility(request);
 
-            // Then
-            verify(userServiceApiInterface).deactivateHealthFacilityUser(
-                anyString(),
-                anyString(),
-                anyString(),
-                eq(request)
-            );
-            verify(healthFacilityRepository).findByIdAndTenantIdAndIsDeletedAndIsActive(
-                request.getId(),
-                request.getTenantId(),
-                false,
-                true
-            );
-            verify(shasthyaShebikaService).clearSubVillageAssignmentsByTenantId(healthFacility.getTenantId());
-            verify(organizationRepository).findByIdAndIsDeletedFalse(healthFacility.getTenantId());
-            verify(healthFacilityRepository).save(argThat(facility -> {
-                return !facility.isActive() && 
-                       facility.getLinkedVillages().isEmpty();
-            }));
-            assertFalse(organization.isActive());
+            org.mockito.InOrder inOrder = Mockito.inOrder(userServiceApiInterface, healthFacilityTransactionalService);
+            inOrder.verify(userServiceApiInterface).deactivateHealthFacilityUser(anyString(), anyString(), anyString(), eq(request));
+            inOrder.verify(healthFacilityTransactionalService).deactivateHealthFacility(request);
         } finally {
             TestDataProvider.cleanUp();
         }

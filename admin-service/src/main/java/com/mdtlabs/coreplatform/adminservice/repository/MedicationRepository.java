@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.repository;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -106,6 +107,16 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
     Medication findByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 
     /**
+     * Finds an active medication by id together with its lazy groups. The category is a mandatory to-one, so
+     * putting it in the graph would turn it into an inner join; callers initialize it in their own transaction.
+     *
+     * @param id the medication id
+     * @return the medication with groups loaded, null if not found
+     */
+    @EntityGraph(attributePaths = {"groups"})
+    Medication findWithGroupsByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
+
+    /**
      * Retrieves a Medication entity by its name, ensuring it has not been marked as deleted.
      * <p>
      * This method is used to fetch a single Medication entity based on its name,
@@ -117,6 +128,16 @@ public interface MedicationRepository extends JpaRepository<Medication, Long> {
      * @return The Medication entity if found and not deleted, null otherwise.
      */
     Medication findByNameAndIsDeletedFalseAndIsActiveTrue(String name);
+
+    /**
+     * Finds an active medication by name together with its lazy groups. The category is a mandatory to-one, so
+     * putting it in the graph would turn it into an inner join; callers initialize it in their own transaction.
+     *
+     * @param name the medication name
+     * @return the medication with groups loaded, null if not found
+     */
+    @EntityGraph(attributePaths = {"groups"})
+    Medication findWithGroupsByNameAndIsDeletedFalseAndIsActiveTrue(String name);
 
     /**
      * Retrieves a Medication entity by its Group Name, ensuring it has not been marked as deleted.

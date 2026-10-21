@@ -31,7 +31,7 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
         + " and program.isDeleted=false and (:searchTerm is null or lower(program.name)"
         + " LIKE CONCAT('%',lower(:searchTerm),'%')) order by program.updatedAt DESC";
         
-    public static final String GET_PROGRAM_BY_HEALTH_FACILITY_IDS = "select program from Program as program"
+    public static final String GET_PROGRAM_BY_HEALTH_FACILITY_IDS = "select distinct program from Program as program"
         + " join program.healthFacilities as hf where hf.id in (:healthFacilityIds) and program.isActive = true and program.isDeleted = false";
     public static final String COUNT_BY_COUNTRY_AND_TENANT_ID = "select count(program.id) from Program as program "
         + "where program.isDeleted=false AND (:countryId is null or program.country.id=:countryId) AND "

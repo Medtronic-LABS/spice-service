@@ -136,6 +136,7 @@ public class AdminConstants {
 
     public static final int ZERO = 0;
     public static final int THREE = 3;
+    public static final int LAZY_COLLECTION_BATCH_SIZE = 25;
     public static final int FOUR = 4;
     public static final int NINE = 9;
     public static final int TEN = 10;

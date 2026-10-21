@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -37,6 +38,7 @@ public interface ClassificationRepository extends JpaRepository<Classification, 
      * @param countryId The ID of the country for which classifications are being retrieved.
      * @return A list of {@link Classification} entities that match the given country ID and are not marked as deleted.
      */
+    @EntityGraph(attributePaths = {"brands", "country"})
     @Query(value = GET_CLASSIFICATIONS)
     List<Classification> getClassifications(@Param("countryId") Long countryId);
 }

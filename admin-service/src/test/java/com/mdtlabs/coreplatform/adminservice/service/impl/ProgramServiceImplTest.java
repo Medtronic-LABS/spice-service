@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -102,6 +103,7 @@ class ProgramServiceImplTest {
 
         assertNotNull(result);
         assertEquals("Test Program", result.getName());
+        assertEquals(123L, result.getCountry().getId());
     }
 
     @Test
@@ -145,7 +147,18 @@ class ProgramServiceImplTest {
         Country country = new Country();
         country.setId(123L);
         Program program = new Program("Test Program", 1L, country);
-        program.setHealthFacilities(Set.of(new HealthFacility()));
+        HealthFacility activeFacility = new HealthFacility();
+        activeFacility.setId(5L);
+        activeFacility.setName("active");
+        HealthFacility inactiveFacility = new HealthFacility();
+        inactiveFacility.setId(6L);
+        inactiveFacility.setName("inactive");
+        inactiveFacility.setActive(false);
+        HealthFacility deletedFacility = new HealthFacility();
+        deletedFacility.setId(7L);
+        deletedFacility.setName("deleted");
+        program.setHealthFacilities(Set.of(activeFacility, inactiveFacility));
+        program.setDeletedHealthFacilities(Set.of(deletedFacility));
         when(programRepository.findByIdAndIsDeletedAndTenantId(any(), eq(Boolean.FALSE), any())).thenReturn(program);
 
         CommonRequestDTO requestDto = new CommonRequestDTO();
@@ -156,6 +169,11 @@ class ProgramServiceImplTest {
 
         assertNotNull(result);
         assertEquals("Test Program", result.getName());
+        assertEquals(123L, result.getCountry().getId());
+        assertEquals(1, result.getHealthFacilities().size());
+        assertEquals(5L, result.getHealthFacilities().iterator().next().getId());
+        assertEquals(Set.of(7L), result.getDeletedHealthFacilities());
+        assertEquals(2, program.getHealthFacilities().size(), "the managed collection must not be modified by a read");
     }
 
     @Test
@@ -233,12 +251,36 @@ class ProgramServiceImplTest {
     void testGetProgramsByHealthFacilityIds_Success() {
         List<Long> healthFacilityIds = Arrays.asList(1L, 2L);
 
-        when(programRepository.findProgramsByHealthFacilityIds(healthFacilityIds))
-                .thenReturn(List.of(new Program()));
+        List<Program> programs = List.of(new Program());
+        programs.get(0).setHealthFacilities(Set.of(new HealthFacility()));
+        programs.get(0).setDeletedHealthFacilities(Set.of());
+        when(programRepository.findProgramsByHealthFacilityIds(healthFacilityIds)).thenReturn(programs);
 
         List<Program> result = programService.getProgramsByHealthFacilityIds(healthFacilityIds);
 
         assertNotNull(result);
         assertEquals(1, result.size());
+    }
+
+    @Test
+    void createAndUpdateAreTransactionalAndReadsAreReadOnly() throws NoSuchMethodException {
+        org.springframework.transaction.annotation.Transactional create = ProgramServiceImpl.class
+                .getMethod("createProgram", ProgramRequestDTO.class)
+                .getAnnotation(org.springframework.transaction.annotation.Transactional.class);
+        org.springframework.transaction.annotation.Transactional update = ProgramServiceImpl.class
+                .getMethod("updateProgram", ProgramRequestDTO.class)
+                .getAnnotation(org.springframework.transaction.annotation.Transactional.class);
+        org.springframework.transaction.annotation.Transactional details = ProgramServiceImpl.class
+                .getMethod("getProgramDetails", CommonRequestDTO.class)
+                .getAnnotation(org.springframework.transaction.annotation.Transactional.class);
+        org.springframework.transaction.annotation.Transactional byFacilities = ProgramServiceImpl.class
+                .getMethod("getProgramsByHealthFacilityIds", List.class)
+                .getAnnotation(org.springframework.transaction.annotation.Transactional.class);
+        assertNotNull(create);
+        assertFalse(create.readOnly());
+        assertNotNull(update);
+        assertFalse(update.readOnly());
+        assertTrue(details.readOnly());
+        assertTrue(byFacilities.readOnly());
     }
 }

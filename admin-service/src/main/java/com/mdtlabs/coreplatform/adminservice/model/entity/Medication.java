@@ -19,10 +19,12 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.Type;
 
+import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
 import com.mdtlabs.coreplatform.adminservice.constants.TableConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
@@ -76,6 +78,7 @@ public class Medication extends BaseEntity {
 
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @Fetch(FetchMode.SELECT)
+    @BatchSize(size = AdminConstants.LAZY_COLLECTION_BATCH_SIZE)
     @JoinTable(name = TableConstants.MEDICATION_GROUP, joinColumns = {
             @JoinColumn(name = FieldConstants.MEDICATION_ID) }, inverseJoinColumns = {
             @JoinColumn(name = FieldConstants.GROUP_ID) })

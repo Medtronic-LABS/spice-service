@@ -153,7 +153,7 @@ class MedicationServiceTest {
         requestDTO.setId(TestConstants.ONE);
 
         //when
-        when(medicationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getId())).thenReturn(medication);
+        when(medicationRepository.findWithGroupsByIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getId())).thenReturn(medication);
 
         //then
         Medication actualMedication = medicationService.getMedicationById(requestDTO);
@@ -285,12 +285,12 @@ class MedicationServiceTest {
         assertThrows(DataNotAcceptableException.class, () -> medicationService.getMedicationByName(requestDTO));
         requestDTO.setName("ABC");
         Medication medication = null;
-        when(medicationRepository.findByNameAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName())).thenReturn(medication);
+        when(medicationRepository.findWithGroupsByNameAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName())).thenReturn(medication);
         assertThrows(DataNotFoundException.class, () -> medicationService.getMedicationByName(requestDTO));
 
 
         medication = TestDataProvider.getMedication();
-        when(medicationRepository.findByNameAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName())).thenReturn(medication);
+        when(medicationRepository.findWithGroupsByNameAndIsDeletedFalseAndIsActiveTrue(requestDTO.getName())).thenReturn(medication);
         Medication response = medicationService.getMedicationByName(requestDTO);
         assertNotNull(response);
     }

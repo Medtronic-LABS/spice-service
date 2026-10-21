@@ -9,9 +9,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.Hibernate;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
@@ -19,6 +21,7 @@ import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.adminservice.model.dto.CategoryDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
@@ -79,6 +82,7 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
+    @Transactional
     public List<Medication> createMedication(List<MedicationDTO> request) {
         Set<MedicationDTO> medicationSet = new HashSet<>(request);
         if (request.size() != medicationSet.size()) {
@@ -104,6 +108,7 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public List<MedicationDTO> getMedicationsByIds(List<Long> ids) {
         List<Medication> medications = medicationRepository.getAllMedicationsByIds(ids);
         List<MedicationDTO> medicationDTOList = this.convertMedicationToMedicationDTO(medications);
@@ -156,11 +161,26 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public Medication getMedicationById(SearchRequestDTO requestDto) {
+        Medication medication = findActiveMedicationById(requestDto,
+                medicationRepository::findWithGroupsByIdAndIsDeletedFalseAndIsActiveTrue);
+        Hibernate.initialize(medication.getCategory());
+        return medication;
+    }
+
+    /**
+     * Validates the request and finds the active medication of the given id with the given finder.
+     *
+     * @param requestDto the request carrying the medication id
+     * @param finder     the repository finder to load the medication with
+     * @return the medication
+     */
+    private Medication findActiveMedicationById(SearchRequestDTO requestDto, Function<Long, Medication> finder) {
         if (Objects.isNull(requestDto.getId())) {
             throw new DataNotAcceptableException(12012);
         }
-        Medication medication = medicationRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(requestDto.getId());
+        Medication medication = finder.apply(requestDto.getId());
         if (Objects.isNull(medication)) {
             throw new DataNotFoundException(12008);
         }
@@ -170,20 +190,24 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public Medication getMedicationByName(SearchRequestDTO requestDto) {
         if (StringUtils.isEmpty(requestDto.getName())) {
             throw new DataNotAcceptableException(12019);
         }
-        Medication medication = medicationRepository.findByNameAndIsDeletedFalseAndIsActiveTrue(requestDto.getName());
+        Medication medication = medicationRepository.findWithGroupsByNameAndIsDeletedFalseAndIsActiveTrue(
+                requestDto.getName());
         if (Objects.isNull(medication)) {
             throw new DataNotFoundException(12016);
         }
+        Hibernate.initialize(medication.getCategory());
         return medication;
     }
 
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public ResponseListDTO<MedicationDTO> getAllMedications(SearchRequestDTO requestObject) {
         ResponseListDTO<MedicationDTO> response = new ResponseListDTO<>();
         if (Objects.isNull(requestObject.getCountryId())) {
@@ -222,7 +246,8 @@ public class MedicationServiceImpl implements MedicationService {
      * {@inheritDoc}
      */
     public Boolean deleteMedicationById(SearchRequestDTO requestDto) {
-        Medication medication = getMedicationById(requestDto);
+        Medication medication = findActiveMedicationById(requestDto,
+                medicationRepository::findByIdAndIsDeletedFalseAndIsActiveTrue);
         medication.setDeleted(Constants.BOOLEAN_TRUE);
         medication.setActive(Constants.BOOLEAN_FALSE);
         return (null != medicationRepository.save(medication));
@@ -240,6 +265,7 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public List<ClassificationDTO> getClassifications(Long countryId) {
         return mapper.map(classificationRepository.getClassifications(countryId),
                 new TypeToken<List<ClassificationDTO>>() {}.getType());
@@ -264,6 +290,7 @@ public class MedicationServiceImpl implements MedicationService {
      * {@inheritDoc }
      */
     @Override
+    @Transactional(readOnly = true)
     public ResponseListDTO<MedicationDTO> searchMedicationByName(SearchRequestDTO requestDTO) {
         String searchTerm = requestDTO.getSearchTerm();
         if (Objects.isNull(searchTerm) || 0 == searchTerm.length()) {
@@ -454,6 +481,7 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public Map<Long, MedicationDTO> getMedicationDetailsByIds(List<Long> ids) {
         List<Medication> medications = medicationRepository.getAllMedicationsByIds(ids);
         Map<Long, MedicationDTO> medicationNames = new HashMap<>();
@@ -467,6 +495,7 @@ public class MedicationServiceImpl implements MedicationService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public ResponseListDTO<MedicationDTO> getRecommendedMedications(SearchRequestDTO requestObject) {
         if (Objects.isNull(requestObject.getCountryId())) {
             throw new BadRequestException(1001);

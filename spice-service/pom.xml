@@ -183,4 +183,36 @@
 		</plugins>
 	</build>
 
+	<profiles>
+		<!-- Opt-in: runs the *IT classes (Surefire's default includes skip them). They start Postgres through
+		     Testcontainers, so a Docker daemon is required. Usage: mvn -Pintegration-tests clean verify -->
+		<profile>
+			<id>integration-tests</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-failsafe-plugin</artifactId>
+						<!-- version, default includes (*IT, IT*, *ITCase) and classesDirectory come from the Spring Boot parent -->
+						<configuration>
+							<!-- same Mockito java-agent setup as the Surefire configuration above -->
+							<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off --sun-misc-unsafe-memory-access=allow</argLine>
+							<redirectTestOutputToFile>true</redirectTestOutputToFile>
+						</configuration>
+						<executions>
+							<execution>
+								<!-- no id/phase on purpose: this merges with the parent's execution, so each goal runs once in
+								     its default phase (integration-test -> integration-test, verify -> verify) -->
+								<goals>
+									<goal>integration-test</goal>
+									<goal>verify</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
 </project>

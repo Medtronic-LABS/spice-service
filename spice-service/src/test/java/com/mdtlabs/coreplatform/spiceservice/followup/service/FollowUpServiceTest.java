@@ -1076,6 +1076,39 @@ class FollowUpServiceTest {
     }
 
     @Test
+    void testGetAllCallRegistersByVillages_MapsIsWrongNumberFromCallRegister() {
+        Assertions.assertNull(getScreenedFollowUp(null).getIsWrongNumber());
+        Assertions.assertTrue(getScreenedFollowUp(Boolean.TRUE).getIsWrongNumber());
+        Assertions.assertFalse(getScreenedFollowUp(Boolean.FALSE).getIsWrongNumber());
+        Assertions.assertTrue(getScreenedFollowUp("true").getIsWrongNumber());
+    }
+
+    private FollowUpDTO getScreenedFollowUp(Object isWrongNumber) {
+        TestDataProvider.initDateUtil();
+        PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
+        patientRequestDTO.setSiteId("testSiteId");
+        Page<Map<String, Object>> callRegistersPage = mock(Page.class);
+        Map<String, PatientDetailsDTO> patientDetailsMap = new HashMap<>();
+        patientDetailsMap.put("patientId1", TestDataProvider.getPatientDetailsDTO());
+        Map<String, Object> callRegister = TestDataProvider.getCallRegisterDetails();
+        callRegister.put("is_wrong_number", isWrongNumber);
+
+        TestDataProvider.getDateUtilStaticMock();
+        when(callRegistersPage.getContent()).thenReturn(List.of(callRegister));
+        when(callRegisterRepository.getAllCallRegisters(
+                anyString(), any(), any(), anyList(), any(Pageable.class)))
+                .thenReturn(callRegistersPage);
+        when(fhirServiceApiInterface.getPatientNcdListBySearchText(anyString(), anyString(),
+                any(PatientRequestDTO.class))).thenReturn(patientDetailsMap);
+
+        List<FollowUpDTO> followUpList = followUpService.getAllCallRegistersByVillages(patientRequestDTO,
+                Constants.SCREENED);
+        TestDataProvider.dateUtilCleanUp();
+        Assertions.assertEquals(1, followUpList.size());
+        return followUpList.get(0);
+    }
+
+    @Test
     void testGetAllCallRegistersByVillages_WithoutData() {
         // given
         PatientRequestDTO patientRequestDTO = TestDataProvider.getPatientRequestDTO();
