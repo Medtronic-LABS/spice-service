@@ -35,7 +35,9 @@ public class MemberTransferServiceImpl implements MemberTransferService {
     private static final int INVALID_GENDER_CODE = 21002;
     private static final int INVALID_AGE_RANGE_CODE = 21003;
     private static final int INVALID_PAGING_CODE = 21004;
+    private static final int INVALID_SEARCH_CODE = 21005;
     private static final int MAX_PAGE_SIZE = 100;
+    private static final int MAX_SEARCH_LENGTH = 100;
     private static final Set<String> GENDERS = Set.of("male", "female", "other");
 
     private final FhirServiceApiInterface fhirServiceApiInterface;
@@ -56,7 +58,7 @@ public class MemberTransferServiceImpl implements MemberTransferService {
     @Override
     public MemberTransferPageDTO getMemberList(Long divisionId, Long districtId, Long upazilaId, Long unionId,
                                                Long villageId, int skip, int limit, String gender,
-                                               String ageRange) {
+                                               String ageRange, String search) {
         for (Long id : new Long[] {divisionId, districtId, upazilaId, unionId, villageId}) {
             if (Objects.isNull(id) || id <= 0) {
                 throw new BadRequestException(ID_REQUIRED_CODE);
@@ -64,6 +66,10 @@ public class MemberTransferServiceImpl implements MemberTransferService {
         }
         if (skip < 0 || limit < 1 || limit > MAX_PAGE_SIZE) {
             throw new BadRequestException(INVALID_PAGING_CODE);
+        }
+        String searchText = StringUtils.trimToNull(search);
+        if (Objects.nonNull(searchText) && searchText.length() > MAX_SEARCH_LENGTH) {
+            throw new BadRequestException(INVALID_SEARCH_CODE);
         }
         String genderCode = null;
         if (StringUtils.isNotBlank(gender)) {
@@ -84,9 +90,9 @@ public class MemberTransferServiceImpl implements MemberTransferService {
             throw new BadRequestException(INVALID_HIERARCHY_CODE);
         }
         MemberTransferPageDTO page = fhirServiceApiInterface.getMemberTransferMembers(token,
-                CommonUtil.getClient(), unionId, villageId, skip, limit, genderCode,
+                CommonUtil.getClient(), districtId, unionId, villageId, skip, limit, genderCode,
                 Objects.nonNull(range) ? range.getMinAge() : null,
-                Objects.nonNull(range) ? range.getMaxAge() : null);
+                Objects.nonNull(range) ? range.getMaxAge() : null, searchText);
         if (Objects.isNull(page) || Objects.isNull(page.getMembers()) || page.getMembers().isEmpty()) {
             return new MemberTransferPageDTO(List.of(), Objects.isNull(page) ? 0 : page.getTotalCount());
         }

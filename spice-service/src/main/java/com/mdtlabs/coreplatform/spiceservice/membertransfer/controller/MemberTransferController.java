@@ -37,6 +37,7 @@ public class MemberTransferController {
      * @param limit      page size 1..100, default 20
      * @param gender     optional: male, female or other
      * @param ageRange   optional: 0-18, 19-35, 36-60 or 61+
+     * @param search     optional text matched against member name, NID or phone number
      * @return one page of member cards; the response total count is the number of matching members overall
      */
     @GetMapping("/member-list")
@@ -45,9 +46,9 @@ public class MemberTransferController {
             @RequestParam(required = false) Long upazilaId, @RequestParam(required = false) Long unionId,
             @RequestParam(required = false) Long villageId, @RequestParam(defaultValue = "0") int skip,
             @RequestParam(defaultValue = "20") int limit, @RequestParam(required = false) String gender,
-            @RequestParam(required = false) String ageRange) {
+            @RequestParam(required = false) String ageRange, @RequestParam(required = false) String search) {
         MemberTransferPageDTO page = memberTransferService.getMemberList(divisionId, districtId, upazilaId,
-                unionId, villageId, skip, limit, gender, ageRange);
+                unionId, villageId, skip, limit, gender, ageRange, search);
         return new SuccessResponse<>(SuccessCode.MEMBER_TRANSFER_MEMBER_LIST, page.getMembers(),
                 page.getTotalCount(), HttpStatus.OK);
     }

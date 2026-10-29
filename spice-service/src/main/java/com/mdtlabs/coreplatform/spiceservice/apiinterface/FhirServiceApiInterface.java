@@ -2142,17 +2142,20 @@ public interface FhirServiceApiInterface {
 
     /**
      * One page of source members for Member Transfer search: SK-registered (incl. external) members in a union and
-     * village, across the whole country, optionally filtered by gender and age bounds (completed years).
+     * village, scoped to the district's FHIR partition, optionally filtered by gender, age bounds (completed years)
+     * and a name / NID / phone search text.
      */
     @GetMapping("/member-transfer/member-list")
     MemberTransferPageDTO getMemberTransferMembers(@RequestHeader("Authorization") String authToken,
                                                    @RequestHeader("client") String client,
+                                                   @RequestParam("districtId") Long districtId,
                                                    @RequestParam("unionId") Long unionId,
                                                    @RequestParam("villageId") Long villageId,
                                                    @RequestParam("skip") int skip,
                                                    @RequestParam("limit") int limit,
                                                    @RequestParam(value = "gender", required = false) String gender,
                                                    @RequestParam(value = "minAge", required = false) Integer minAge,
-                                                   @RequestParam(value = "maxAge", required = false) Integer maxAge)
+                                                   @RequestParam(value = "maxAge", required = false) Integer maxAge,
+                                                   @RequestParam(value = "search", required = false) String search)
             throws FeignException;
 }

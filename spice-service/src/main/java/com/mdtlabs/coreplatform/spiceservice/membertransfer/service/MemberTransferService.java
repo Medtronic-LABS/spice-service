@@ -16,8 +16,10 @@ public interface MemberTransferService {
      * @param limit    page size (1..100)
      * @param gender   optional: male, female or other
      * @param ageRange optional: 0-18, 19-35, 36-60 or 61+
+     * @param search   optional text matched against member name, NID or phone number (max 100 chars)
      * @return a page of member cards with household head, SS and SK names resolved, and the total match count
      */
     MemberTransferPageDTO getMemberList(Long divisionId, Long districtId, Long upazilaId, Long unionId,
-                                        Long villageId, int skip, int limit, String gender, String ageRange);
+                                        Long villageId, int skip, int limit, String gender, String ageRange,
+                                        String search);
 }
