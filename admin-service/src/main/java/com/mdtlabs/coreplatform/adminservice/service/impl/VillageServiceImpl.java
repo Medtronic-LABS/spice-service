@@ -1,12 +1,15 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -843,7 +846,7 @@ public class VillageServiceImpl implements VillageService {
         Path tempFile = null;
         try {
             lockHeartbeat = startUploadLockHeartbeat(lockKey, lockTtl);
-            tempFile = Files.createTempFile(AdminConstants.UPLOAD_TEMP_FILE_PREFIX, AdminConstants.FILE_EXT_XLSX);
+            tempFile = createOwnerOnlyUploadTempFile();
             try (InputStream in = file.getInputStream()) {
                 Files.copy(in, tempFile, StandardCopyOption.REPLACE_EXISTING);
             }
@@ -879,6 +882,24 @@ public class VillageServiceImpl implements VillageService {
     private XlsxSheetStreamReader.Limits uploadLimits() {
         return new XlsxSheetStreamReader.Limits(uploadMaxRows, uploadMaxColumns, uploadMaxUncompressedBytes,
                 uploadMaxSharedStringsBytes);
+    }
+
+    /**
+     * Creates the upload spool file readable and writable by the service user only, so other local users cannot read
+     * or replace it in the shared temp directory (Sonar java:S5443).
+     */
+    private static Path createOwnerOnlyUploadTempFile() throws IOException {
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains(AdminConstants.POSIX_FILE_ATTRIBUTE_VIEW)) {
+            return Files.createTempFile(AdminConstants.UPLOAD_TEMP_FILE_PREFIX, AdminConstants.FILE_EXT_XLSX,
+                    PosixFilePermissions.asFileAttribute(
+                            PosixFilePermissions.fromString(AdminConstants.OWNER_ONLY_FILE_PERMISSIONS)));
+        }
+        Path tempFile = Files.createTempFile(AdminConstants.UPLOAD_TEMP_FILE_PREFIX, AdminConstants.FILE_EXT_XLSX);
+        File created = tempFile.toFile();
+        created.setReadable(true, true);
+        created.setWritable(true, true);
+        created.setExecutable(false, false);
+        return tempFile;
     }
 
     private static void deleteUploadTempFile(Path tempFile) {

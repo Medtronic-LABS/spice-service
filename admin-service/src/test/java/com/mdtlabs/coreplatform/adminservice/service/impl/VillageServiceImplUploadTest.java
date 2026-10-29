@@ -176,6 +176,22 @@ class VillageServiceImplUploadTest {
                 "Bolgatanga Regional Hospital", "V001", SUB_VILLAGE_NAME, subVillageCode};
     }
 
+    @Test
+    void createOwnerOnlyUploadTempFile_isReadableAndWritableByOwnerOnly() throws Exception {
+        java.lang.reflect.Method method = VillageServiceImpl.class.getDeclaredMethod("createOwnerOnlyUploadTempFile");
+        method.setAccessible(true);
+        Path tempFile = (Path) method.invoke(null);
+        try {
+            assertTrue(tempFile.getFileName().toString().startsWith(AdminConstants.UPLOAD_TEMP_FILE_PREFIX));
+            if (tempFile.getFileSystem().supportedFileAttributeViews().contains(AdminConstants.POSIX_FILE_ATTRIBUTE_VIEW)) {
+                assertEquals(java.nio.file.attribute.PosixFilePermissions.fromString(AdminConstants.OWNER_ONLY_FILE_PERMISSIONS),
+                        Files.getPosixFilePermissions(tempFile));
+            }
+        } finally {
+            Files.deleteIfExists(tempFile);
+        }
+    }
+
     private static MultipartFile xlsx(byte[] content) {
         return new MockMultipartFile("file", "region.xlsx", XLSX_CONTENT_TYPE, content);
     }
