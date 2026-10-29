@@ -306,7 +306,6 @@ class LabTestCustomizationServiceTest {
         SearchRequestDTO request = new SearchRequestDTO();
         request.setCountryId(1L);
         List<LabTestCustomization> labTests = List.of(TestDataProvider.getLabTestCustomization());
-        List<LabTestCustomizationDTO> labTestDTOs = List.of(TestDataProvider.getLabTestCustomizationDTO());
 
         // when
         when(labTestCustomizationRepository.findByTestNameNotAndCountryIdAndIsRecommendedTrueAndIsActiveTrueAndIsDeletedFalse(

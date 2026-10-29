@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
+import java.util.function.LongFunction;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
@@ -176,7 +176,7 @@ public class MedicationServiceImpl implements MedicationService {
      * @param finder     the repository finder to load the medication with
      * @return the medication
      */
-    private Medication findActiveMedicationById(SearchRequestDTO requestDto, Function<Long, Medication> finder) {
+    private Medication findActiveMedicationById(SearchRequestDTO requestDto, LongFunction<Medication> finder) {
         if (Objects.isNull(requestDto.getId())) {
             throw new DataNotAcceptableException(12012);
         }

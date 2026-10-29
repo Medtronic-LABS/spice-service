@@ -8,7 +8,6 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.CommonRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;

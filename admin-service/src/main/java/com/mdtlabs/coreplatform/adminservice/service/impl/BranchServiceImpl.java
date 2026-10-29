@@ -217,10 +217,8 @@ public class BranchServiceImpl implements BranchService {
         boolean hasDistrictIds = request.getDistrictIds() != null && !request.getDistrictIds().isEmpty();
         boolean hasChiefdomIds = request.getChiefdomIds() != null && !request.getChiefdomIds().isEmpty();
         boolean hasUnionIds = request.getUnionIds() != null && !request.getUnionIds().isEmpty();
-        if (hasDistrictIds && hasChiefdomIds && hasUnionIds) {
-            return null;
-        }
-        return hasDistrictIds ? request.getDistrictIds() : null;
+        boolean prioritizeUnions = hasDistrictIds && hasChiefdomIds && hasUnionIds;
+        return !prioritizeUnions && hasDistrictIds ? request.getDistrictIds() : null;
     }
 
     private List<Long> resolveChiefdomIdsForRegionFilter(BranchByRegionRequest request) {

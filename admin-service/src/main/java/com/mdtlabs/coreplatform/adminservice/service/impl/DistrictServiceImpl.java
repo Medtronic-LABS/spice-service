@@ -295,7 +295,7 @@ public class DistrictServiceImpl implements DistrictService {
     private void validateDistrictCodeFormat(String code) {
         if (StringUtils.isBlank(code)
                 || code.length() > AdminConstants.FOUR
-                || !code.matches("^[1-9][0-9]*$")) {
+                || !code.matches("^[1-9]\\d*$")) {
             Logger.logError("Invalid district code: " + code);
             throw new BadRequestException(ErrorCode.DISTRICT_CODE_INVALID.getKey());
         }
@@ -325,8 +325,8 @@ public class DistrictServiceImpl implements DistrictService {
     private void rethrowAsDistrictCodeConflictIfUniqueViolation(DataIntegrityViolationException ex, String code) {
         Throwable cause = ex.getMostSpecificCause();
         String message = cause != null ? String.valueOf(cause.getMessage()) : String.valueOf(ex.getMessage());
-        if (message != null && (message.contains("district_code_active_uidx")
-                || message.contains("district_code_division_active_uidx"))) {
+        if (message.contains("district_code_active_uidx")
+                || message.contains("district_code_division_active_uidx")) {
             Logger.logError("District code unique index conflict under concurrency: " + code);
             throw new DataConflictException(ErrorCode.DISTRICT_CODE_DUPLICATE.getKey(), code);
         }

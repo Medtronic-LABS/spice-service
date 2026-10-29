@@ -1,6 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.lang.reflect.Method;
 import java.util.stream.Stream;
@@ -22,6 +22,6 @@ class BranchServiceImplTest {
                 .map((Method method) -> method.getAnnotation(Transactional.class))
                 .filter(transactional -> transactional != null && transactional.readOnly())
                 .count();
-        assertTrue(annotated == 4, "all four branch reads must be read-only transactional");
+        assertEquals(4, annotated, "all four branch reads must be read-only transactional");
     }
 }

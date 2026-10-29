@@ -30,6 +30,7 @@ import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Program;
 
@@ -181,7 +182,7 @@ abstract class OpenInViewApiCases extends OpenInViewItBase {
         okJson(post("/healthfacility/user-remove", request));
         ArgumentCaptor<SearchRequestDTO> captor = ArgumentCaptor.forClass(SearchRequestDTO.class);
         verify(userServiceApiInterface).removeAdmin(any(), any(), anyString(), captor.capture());
-        assertEquals(new HashSet<>(geo.villages.stream().map(village -> village.getId()).toList()),
+        assertEquals(new HashSet<>(geo.villages.stream().map(BaseEntity::getId).toList()),
                 new HashSet<>(captor.getValue().getHealthFacilityLinkedVillages()));
     }
 

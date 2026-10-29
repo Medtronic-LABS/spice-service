@@ -18,7 +18,6 @@ import java.util.stream.Stream;
 import feign.FeignException;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -74,13 +73,11 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
     private final UserServiceApiInterface userServiceApiInterface;
     private final UserRepository userRepository;
 
-    @Lazy
-    @Autowired
+    /** Self reference so internal calls go through the Spring proxy and keep their {@code @Transactional} behaviour. */
     private ShasthyaShebikaServiceImpl self;
 
     /** Writes audit_log rows for the bulk updates below, which bypass the Hibernate listener (UHIS-1526). */
-    @Autowired
-    private BulkAuditLogger bulkAuditLogger;
+    private final BulkAuditLogger bulkAuditLogger;
 
     private static final String AUDIT_SS = "ShasthyaShebika";
     private static final String AUDIT_SS_SUB_VILLAGE = "SsSubVillage";
@@ -92,13 +89,17 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
                                       SubVillageService subVillageService,
                                       ModelMapper modelMapper,
                                       UserServiceApiInterface userServiceApiInterface,
-                                      UserRepository userRepository) {
+                                      UserRepository userRepository,
+                                      BulkAuditLogger bulkAuditLogger,
+                                      @Lazy ShasthyaShebikaServiceImpl self) {
         this.shasthyaShebikaRepository = shasthyaShebikaRepository;
         this.ssSubVillageRepository = ssSubVillageRepository;
         this.subVillageService = subVillageService;
         this.modelMapper = modelMapper;
         this.userServiceApiInterface = userServiceApiInterface;
         this.userRepository = userRepository;
+        this.bulkAuditLogger = bulkAuditLogger;
+        this.self = self;
     }
 
     /**
@@ -258,26 +259,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         }
 
         // 4. Validate sub-villages if provided
-        if (assignmentDTO.getSubVillageIds() != null && !assignmentDTO.getSubVillageIds().isEmpty()) {
-            validateSubVillagesExist(assignmentDTO.getSubVillageIds());
-            
-            // Get current non-deleted assignments (active + inactive) to align with reconciliation logic.
-            List<Long> currentSubVillageIds = ssSubVillageRepository
-                    .findSubVillageIdsByShasthyaShebikaIdIncludingInactive(id);
-
-            // Find sub-villages that are being newly assigned
-            List<Long> newSubVillageIds = assignmentDTO.getSubVillageIds().stream()
-                    .filter(subVillageId -> !currentSubVillageIds.contains(subVillageId))
-                    .toList();
-
-            // Check if new sub-villages are available
-            if (!newSubVillageIds.isEmpty() && assignmentDTO.getEffectiveTo() == null) {
-                List<Long> unavailableSubVillages = getUnavailableSubVillageIds(newSubVillageIds);
-                if (!unavailableSubVillages.isEmpty()) {
-                    throw new DataConflictException(10221, unavailableSubVillages.toString());
-                }
-            }
-        }
+        validateSubVillagesForUpdate(id, assignmentDTO);
 
         // 5. Update SS entity
         existingSs.setName(assignmentDTO.getName());
@@ -298,6 +280,37 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
 
         // 7. Return updated DTO
         return buildShasthyaShebikaDTO(existingSs, assignmentDTO.getSubVillageIds());
+    }
+
+    /**
+     * Validates the sub-villages of an update request: they must exist, and those newly assigned to the SS
+     * must not already be held by another SS (unless the assignment is time-bound via {@code effectiveTo}).
+     *
+     * @param id            the SS being updated
+     * @param assignmentDTO the update request
+     */
+    private void validateSubVillagesForUpdate(Long id, ShasthyaShebikaAssignmentDTO assignmentDTO) {
+        if (assignmentDTO.getSubVillageIds() == null || assignmentDTO.getSubVillageIds().isEmpty()) {
+            return;
+        }
+        validateSubVillagesExist(assignmentDTO.getSubVillageIds());
+
+        // Get current non-deleted assignments (active + inactive) to align with reconciliation logic.
+        List<Long> currentSubVillageIds = ssSubVillageRepository
+                .findSubVillageIdsByShasthyaShebikaIdIncludingInactive(id);
+
+        // Find sub-villages that are being newly assigned
+        List<Long> newSubVillageIds = assignmentDTO.getSubVillageIds().stream()
+                .filter(subVillageId -> !currentSubVillageIds.contains(subVillageId))
+                .toList();
+
+        // Check if new sub-villages are available
+        if (!newSubVillageIds.isEmpty() && assignmentDTO.getEffectiveTo() == null) {
+            List<Long> unavailableSubVillages = getUnavailableSubVillageIds(newSubVillageIds);
+            if (!unavailableSubVillages.isEmpty()) {
+                throw new DataConflictException(10221, unavailableSubVillages.toString());
+            }
+        }
     }
 
     /**
@@ -569,7 +582,7 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         List<Long> ssIds = shasthyaShebikaRepository
                 .findByShasthyaKormiIdInAndIsDeletedFalse(List.of(shasthyaKormiId))
                 .stream().map(ShasthyaShebika::getId).toList();
-        removeShasthyaShebika(ssIds);
+        self.removeShasthyaShebika(ssIds);
     }
 
     /**
@@ -1198,24 +1211,11 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         Set<Long> reconciledSubVillageIds = new HashSet<>();
         for (SsSubVillage assignment : existingAssignments) {
             Long subVillageId = assignment.getSubVillageId();
-            if (requestedSubVillageIds.contains(subVillageId)) {
+            boolean requested = requestedSubVillageIds.contains(subVillageId);
+            if (requested) {
                 reconciledSubVillageIds.add(subVillageId);
-                if (!assignment.isActive()) {
-                    assignment.setActive(true);
-                    assignment.setDeleted(false);
-                    assignment.setDeletedAt(null);
-                    assignment.setEffectiveFrom(requestedFrom != null ? requestedFrom : new Date());
-                    assignment.setEffectiveTo(null);
-                    assignment.setUpdatedBy(userId);
-                    assignmentsToUpdate.add(assignment);
-                }
-            } else {
-                assignment.setActive(false);
-                assignment.setDeleted(true);
-                Date closedAt = requestedTo != null ? requestedTo : new Date();
-                assignment.setDeletedAt(closedAt);
-                assignment.setEffectiveTo(closedAt);
-                assignment.setUpdatedBy(userId);
+            }
+            if (reconcileAssignment(assignment, requested, requestedFrom, requestedTo, userId)) {
                 assignmentsToUpdate.add(assignment);
             }
         }
@@ -1230,6 +1230,34 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
         if (!toAdd.isEmpty()) {
             assignSubVillagesToSs(ssId, toAdd, requestedFrom, requestedTo);
         }
+    }
+
+    /**
+     * Brings one existing assignment in line with the request: a requested but inactive row is reactivated,
+     * a row missing from the request is soft-deleted, and a requested active row is left untouched.
+     *
+     * @return true when the assignment was modified and must be saved
+     */
+    private boolean reconcileAssignment(SsSubVillage assignment, boolean requested, Date requestedFrom,
+            Date requestedTo, Long userId) {
+        if (requested) {
+            if (assignment.isActive()) {
+                return false;
+            }
+            assignment.setActive(true);
+            assignment.setDeleted(false);
+            assignment.setDeletedAt(null);
+            assignment.setEffectiveFrom(requestedFrom != null ? requestedFrom : new Date());
+            assignment.setEffectiveTo(null);
+        } else {
+            assignment.setActive(false);
+            assignment.setDeleted(true);
+            Date closedAt = requestedTo != null ? requestedTo : new Date();
+            assignment.setDeletedAt(closedAt);
+            assignment.setEffectiveTo(closedAt);
+        }
+        assignment.setUpdatedBy(userId);
+        return true;
     }
 
     /**

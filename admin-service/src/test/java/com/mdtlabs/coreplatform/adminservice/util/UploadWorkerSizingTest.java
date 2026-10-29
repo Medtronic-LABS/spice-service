@@ -64,7 +64,7 @@ class UploadWorkerSizingTest {
         assertEquals(1, UploadWorkerSizing.effectiveWorkers(CONFIGURED_WORKERS, 3));
         assertEquals(1, UploadWorkerSizing.effectiveWorkers(CONFIGURED_WORKERS, 4));
         assertEquals(2, UploadWorkerSizing.effectiveWorkers(CONFIGURED_WORKERS, 5));
-        assertEquals(UploadWorkerSizing.minimumPoolSize(), 3);
+        assertEquals(3, UploadWorkerSizing.minimumPoolSize());
     }
 
     @Test
@@ -140,12 +140,12 @@ class UploadWorkerSizingTest {
             CountDownLatch done = new CountDownLatch(workers);
             for (int i = 0; i < workers; i++) {
                 pool.execute(() -> {
-                    try (Connection first = hikari.getConnection()) {
+                    try (Connection ignored = hikari.getConnection()) {
                         allHoldFirst.await(10, TimeUnit.SECONDS);
                         try (Connection second = hikari.getConnection()) {
                             assertTrue(second.isValid(1));
                         }
-                    } catch (SQLTransientConnectionException e) {
+                    } catch (SQLTransientConnectionException _) {
                         timeouts.incrementAndGet();
                     } catch (Exception e) {
                         throw new IllegalStateException(e);

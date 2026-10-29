@@ -48,7 +48,7 @@ public final class UploadWorkerSizing {
             throw new IllegalStateException(String.format(AdminConstants.MSG_UPLOAD_DB_POOL_TOO_SMALL,
                     minimumPoolSize(), dbMaxPoolSize));
         }
-        return Math.min(Math.max(1, configuredWorkers), supported);
+        return Math.clamp(configuredWorkers, 1, supported);
     }
 
     /** Smallest pool that supports one worker. */
@@ -72,7 +72,7 @@ public final class UploadWorkerSizing {
             if (dataSource.isWrapperFor(HikariDataSource.class)) {
                 return OptionalInt.of(dataSource.unwrap(HikariDataSource.class).getMaximumPoolSize());
             }
-        } catch (SQLException e) {
+        } catch (SQLException _) {
             return OptionalInt.empty();
         }
         return OptionalInt.empty();

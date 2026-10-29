@@ -269,6 +269,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      * @param pageable   A {@link Pageable} object to determine the pagination parameters.
      * @return A {@link Page} of {@link Map} objects, each representing detailed information about a region.
      */
+    @SuppressWarnings("java:S107") // one @Param per native-query bind; a parameter object cannot be bound by name
     @Query(value = GET_REGION_DETAILS_BY_SEARCH, nativeQuery = true)
     Page<Map<String, Object>> getRegionDetailsByCountry(@Param("countryId") Long countryId, @Param("searchTerm") String searchTerm,
             @Param("filterByDivisionIds") boolean filterByDivisionIds, @Param("divisionIds") List<Long> divisionIds,
@@ -277,6 +278,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             @Param("filterByVillageIds") boolean filterByVillageIds, @Param("villageIds") List<Long> villageIds,
             Pageable pageable);
 
+    @SuppressWarnings("java:S107") // one @Param per native-query bind; a parameter object cannot be bound by name
     @Query(value = GET_REGION_DETAILS_BY_SEARCH_AND_DISTRICTS, nativeQuery = true)
     Page<Map<String, Object>> getRegionDetailsByCountryAndDistrictIds(@Param("countryId") Long countryId,
             @Param("searchTerm") String searchTerm, @Param("districtIds") List<Long> districtIds,
@@ -286,6 +288,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             @Param("filterByVillageIds") boolean filterByVillageIds, @Param("villageIds") List<Long> villageIds,
             Pageable pageable);
 
+    @SuppressWarnings("java:S107") // one @Param per native-query bind; a parameter object cannot be bound by name
     @Query(value = GET_REGION_DETAILS_BY_SEARCH_AND_CHIEFDOMS, nativeQuery = true)
     Page<Map<String, Object>> getRegionDetailsByCountryAndChiefdomIds(@Param("countryId") Long countryId,
             @Param("searchTerm") String searchTerm, @Param("chiefdomIds") List<Long> chiefdomIds,
@@ -305,6 +308,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
      *
      * @return A {@link List} of {@link Map} objects, each representing detailed information about a region.
      */
+    @SuppressWarnings("java:S107") // one @Param per native-query bind; a parameter object cannot be bound by name
     @Query(value = GET_REGION_DETAILS, nativeQuery = true)
     List<Map<String, Object>> getRegionDetails();
 

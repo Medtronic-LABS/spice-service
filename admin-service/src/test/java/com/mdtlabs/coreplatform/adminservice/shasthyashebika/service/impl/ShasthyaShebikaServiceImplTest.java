@@ -155,7 +155,6 @@ class ShasthyaShebikaServiceImplTest {
         when(userServiceApiInterface.getUserById(any(), any(), anyLong())).thenReturn(response);
         when(modelMapper.map(any(), any())).thenReturn(mockUser);
         ReflectionTestUtils.setField(shasthyaShebikaService, "self", shasthyaShebikaService);
-        ReflectionTestUtils.setField(shasthyaShebikaService, "bulkAuditLogger", bulkAuditLogger);
     }
 
     @Test

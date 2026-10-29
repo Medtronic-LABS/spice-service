@@ -332,7 +332,6 @@ class MedicationServiceTest {
         SearchRequestDTO request = new SearchRequestDTO();
         request.setCountryId(1L);
         List<Medication> medications = TestDataProvider.getMedications();
-        List<MedicationDTO> medicationDTOs = TestDataProvider.getMedicationDTOs();
 
         // when
         when(medicationRepository.findByCountryIdAndIsRecommendedTrueAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(

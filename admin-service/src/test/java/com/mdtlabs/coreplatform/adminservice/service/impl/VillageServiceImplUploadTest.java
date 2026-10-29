@@ -1,7 +1,8 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -31,6 +32,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.LockSupport;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -235,9 +237,10 @@ class VillageServiceImplUploadTest {
         Object[] headerWithoutVillageCode = {"country", "country code", "district", "district code", "chiefdom",
                 "chiefdom code", "village", "sub village"};
         List<Object[]> rows = List.of(headerWithoutVillageCode, validRow("5201", "S001"));
+        MultipartFile upload = xlsx(rows);
 
         DataNotFoundException e = assertThrows(DataNotFoundException.class,
-                () -> villageService.uploadRegionFile(xlsx(rows), COMMUNITY, null));
+                () -> villageService.uploadRegionFile(upload, COMMUNITY, null));
 
         assertEquals(INVALID_FILE_CODE, e.getCode());
         verifyNothingPersisted();
@@ -390,9 +393,11 @@ class VillageServiceImplUploadTest {
         List<Object[]> overLimit = List.of(HEADER, validRow("5201", "S001"), validRow("5201", "S002"),
                 validRow("5201", "S003"), validRow("5201", "S004"));
 
+        MultipartFile overLimitUpload = xlsx(overLimit);
+
         RegionUploadResult accepted = villageService.uploadRegionFile(xlsx(atLimit), COMMUNITY, null);
         BadRequestException rejected = assertThrows(BadRequestException.class,
-                () -> villageService.uploadRegionFile(xlsx(overLimit), COMMUNITY, null));
+                () -> villageService.uploadRegionFile(overLimitUpload, COMMUNITY, null));
 
         assertEquals(3 * MATCHES_PER_VALID_ROW, accepted.getMatched());
         assertEquals(AdminConstants.UPLOAD_LIMIT_ERROR_CODE, rejected.getCode());
@@ -464,8 +469,8 @@ class VillageServiceImplUploadTest {
         villageService.uploadRegionFile(different, COMMUNITY, 61L);
 
         assertEquals(keys.get(0), keys.get(1), "same bytes and country share one lock");
-        assertFalse(keys.get(0).equals(keys.get(2)), "another country has its own lock");
-        assertFalse(keys.get(0).equals(keys.get(3)), "a re-saved file with other bytes is not blocked by the fingerprint");
+        assertNotEquals(keys.get(0), keys.get(2), "another country has its own lock");
+        assertNotEquals(keys.get(0), keys.get(3), "a re-saved file with other bytes is not blocked by the fingerprint");
         assertTrue(keys.stream().allMatch(key -> key.startsWith(LOCK_PREFIX)));
     }
 
@@ -765,7 +770,7 @@ class VillageServiceImplUploadTest {
             Future<RegionUploadResult> result = caller.submit(() -> villageService.uploadRegionFile(upload, COMMUNITY, null));
             int expected = Math.min(configuredWorkers, Math.max(1, (dbMaxPoolSize - 1) / 2));
             assertTrue(awaitCondition(() -> blocked.get() >= expected), "workers should start");
-            Thread.sleep(300);
+            pause(300);
             int started = blocked.get();
             release.countDown();
             RegionUploadResult uploaded = result.get(60, TimeUnit.SECONDS);
@@ -821,7 +826,17 @@ class VillageServiceImplUploadTest {
     void upload_workerLimitStartupLog_neverThrows() {
         ReflectionTestUtils.setField(villageService, "dataSource", poolOf(1));
 
-        ReflectionTestUtils.invokeMethod(villageService, "logUploadWorkerLimit");
+        assertDoesNotThrow(() -> ReflectionTestUtils.invokeMethod(villageService, "logUploadWorkerLimit"));
+    }
+
+    /** Waits for {@code millis} without {@code Thread.sleep}; returns early if the thread is interrupted. */
+    private static void pause(long millis) {
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis);
+        long remaining = deadline - System.nanoTime();
+        while (remaining > 0 && !Thread.currentThread().isInterrupted()) {
+            LockSupport.parkNanos(remaining);
+            remaining = deadline - System.nanoTime();
+        }
     }
 
     private static Iterator<Object[]> largeRows() {
@@ -852,7 +867,7 @@ class VillageServiceImplUploadTest {
                     return thread;
                 }
             }
-            Thread.sleep(10);
+            pause(10);
         }
         throw new IllegalStateException("thread not started: " + name);
     }
@@ -872,7 +887,7 @@ class VillageServiceImplUploadTest {
             if (condition.getAsBoolean()) {
                 return true;
             }
-            Thread.sleep(POLL_INTERVAL_MILLIS);
+            pause(POLL_INTERVAL_MILLIS);
         }
         return condition.getAsBoolean();
     }

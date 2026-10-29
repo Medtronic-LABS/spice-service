@@ -3,7 +3,6 @@ package com.mdtlabs.coreplatform.adminservice.service;
 import java.util.List;
 import java.util.Map;
 
-import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ClassificationDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DosageFormDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.MedicationDTO;

@@ -156,14 +156,7 @@ class VillageServiceImplTest {
     private Object newHandleVillageRequest(String districtName, String chiefdomName, String villageName,
             String villageCode, Long countryId, Long districtId, Long chiefdomId,
             Map<String, Map<String, Map<String, Object>>> chiefdomVillage, boolean isCommunity) throws Exception {
-        Class<?> requestClass = null;
-        for (Class<?> declaredClass : VillageServiceImpl.class.getDeclaredClasses()) {
-            if ("HandleVillageRequest".equals(declaredClass.getSimpleName())) {
-                requestClass = declaredClass;
-                break;
-            }
-        }
-        Constructor<?> constructor = requestClass.getDeclaredConstructor(
+        Constructor<?> constructor = declaredClass("HandleVillageRequest").getDeclaredConstructor(
                 String.class, String.class, String.class, String.class,
                 Long.class, Long.class, Long.class, Map.class, boolean.class);
         constructor.setAccessible(true);
@@ -171,15 +164,16 @@ class VillageServiceImplTest {
                 countryId, districtId, chiefdomId, chiefdomVillage, isCommunity);
     }
 
-    private Method handleVillageMethod() throws NoSuchMethodException {
-        for (Class<?> declaredClass : VillageServiceImpl.class.getDeclaredClasses()) {
-            if ("HandleVillageRequest".equals(declaredClass.getSimpleName())) {
-                Method method = VillageServiceImpl.class.getDeclaredMethod("handleVillage", declaredClass);
-                method.setAccessible(true);
-                return method;
-            }
-        }
-        throw new NoSuchMethodException("handleVillage(HandleVillageRequest)");
+    private static Class<?> declaredClass(String simpleName) throws ClassNotFoundException {
+        return Class.forName(VillageServiceImpl.class.getName() + "$" + simpleName);
+    }
+
+    /** handleVillage(HandleVillageRequest, UploadStats, int); invoke with {@code request, null, -1} outside an upload. */
+    private Method handleVillageMethod() throws Exception {
+        Method method = VillageServiceImpl.class.getDeclaredMethod("handleVillage",
+                declaredClass("HandleVillageRequest"), declaredClass("UploadStats"), int.class);
+        method.setAccessible(true);
+        return method;
     }
 
     @Test
@@ -204,7 +198,7 @@ class VillageServiceImplTest {
 
         Object request = newHandleVillageRequest(districtName, chiefdomName, villageName, villageCode,
                 countryId, districtId, chiefdomId, chiefdomVillage, true);
-        Long result = (Long) method.invoke(villageService, request);
+        Long result = (Long) method.invoke(villageService, request, null, -1);
 
         assertEquals(500L, result);
         verify(villageRepository, never()).save(any(Village.class));
@@ -225,7 +219,7 @@ class VillageServiceImplTest {
 
         Object request = newHandleVillageRequest("District1", "Chiefdom1", "Village1", "V002",
                 1L, 10L, 100L, chiefdomVillage, true);
-        Long result = (Long) method.invoke(villageService, request);
+        Long result = (Long) method.invoke(villageService, request, null, -1);
 
         assertNull(result);
         verify(villageRepository, never()).save(any(Village.class));
@@ -252,7 +246,7 @@ class VillageServiceImplTest {
 
         Object request = newHandleVillageRequest("District1", "Chiefdom1", "Village1", "V002",
                 1L, 10L, 100L, chiefdomVillage, true);
-        Long result = (Long) method.invoke(villageService, request);
+        Long result = (Long) method.invoke(villageService, request, null, -1);
 
         assertNull(result);
         verify(villageRepository, never()).save(any(Village.class));
@@ -279,7 +273,7 @@ class VillageServiceImplTest {
 
         Object request = newHandleVillageRequest(districtName, chiefdomName, villageName, villageCode,
                 1L, 10L, chiefdomId, chiefdomVillage, true);
-        Long result = (Long) method.invoke(villageService, request);
+        Long result = (Long) method.invoke(villageService, request, null, -1);
 
         assertEquals(501L, result);
         verify(villageRepository, never()).save(any(Village.class));
@@ -297,7 +291,7 @@ class VillageServiceImplTest {
 
         Object request = newHandleVillageRequest("District1", "Chiefdom1", "Typo Village", "V001",
                 1L, 10L, 100L, new HashMap<>(), true);
-        Long result = (Long) method.invoke(villageService, request);
+        Long result = (Long) method.invoke(villageService, request, null, -1);
 
         assertNull(result);
         verify(villageRepository, never()).save(any(Village.class));
@@ -325,7 +319,7 @@ class VillageServiceImplTest {
 
         Object request = newHandleVillageRequest(districtName, chiefdomName, villageName, villageCode,
                 countryId, districtId, chiefdomId, chiefdomVillage, true);
-        Long result = (Long) method.invoke(villageService, request);
+        Long result = (Long) method.invoke(villageService, request, null, -1);
 
         assertNotNull(result);
         assertEquals(600L, result);
@@ -353,7 +347,7 @@ class VillageServiceImplTest {
 
         Object request = newHandleVillageRequest(districtName, chiefdomName, villageName, villageCode,
                 countryId, districtId, chiefdomId, chiefdomVillage, false);
-        Long result = (Long) method.invoke(villageService, request);
+        Long result = (Long) method.invoke(villageService, request, null, -1);
 
         assertEquals(700L, result);
         verify(villageRepository).save(any(Village.class));
@@ -363,15 +357,24 @@ class VillageServiceImplTest {
 
     private Method handleSubVillageMethod() throws Exception {
         Method method = VillageServiceImpl.class.getDeclaredMethod("handleSubVillage",
-                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class, Map.class);
+                declaredClass("HandleSubVillageRequest"), declaredClass("UploadStats"), int.class);
         method.setAccessible(true);
         return method;
     }
 
+    private Object newHandleSubVillageRequest(String villageName, String subVillageName, String subVillageCode,
+            Long villageId, Long countryId, Long districtId, Long chiefdomId) throws Exception {
+        Constructor<?> constructor = declaredClass("HandleSubVillageRequest").getDeclaredConstructor(
+                String.class, String.class, String.class, Long.class, Long.class, Long.class, Long.class, Map.class);
+        constructor.setAccessible(true);
+        return constructor.newInstance(villageName, subVillageName, subVillageCode, villageId, countryId,
+                districtId, chiefdomId, new HashMap<Long, Object>());
+    }
+
     private void invokeHandleSubVillage(String villageName, String subVillageName, String subVillageCode,
             Long villageId, Long countryId, Long districtId, Long chiefdomId) throws Exception {
-        handleSubVillageMethod().invoke(villageService, villageName, subVillageName, subVillageCode,
-                villageId, countryId, districtId, chiefdomId, new HashMap<Long, Object>());
+        handleSubVillageMethod().invoke(villageService, newHandleSubVillageRequest(villageName, subVillageName,
+                subVillageCode, villageId, countryId, districtId, chiefdomId), null, -1);
     }
 
     @Test

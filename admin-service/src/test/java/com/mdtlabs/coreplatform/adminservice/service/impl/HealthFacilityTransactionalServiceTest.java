@@ -135,7 +135,9 @@ class HealthFacilityTransactionalServiceTest {
 
     @Test
     void detailsThrowsWhenFacilityIsMissing() {
-        assertThrows(DataNotFoundException.class, () -> service.getHealthFacilityDetails(request()));
+        SearchRequestDTO detailsRequest = request();
+
+        assertThrows(DataNotFoundException.class, () -> service.getHealthFacilityDetails(detailsRequest));
     }
 
     @Test

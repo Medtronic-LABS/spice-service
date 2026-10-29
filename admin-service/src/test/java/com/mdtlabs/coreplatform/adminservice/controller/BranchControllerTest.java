@@ -131,6 +131,7 @@ class BranchControllerTest {
     }
 
     @Test
+    @SuppressWarnings("java:S1874") // exercises the deprecated alias on purpose
     void getBranchesByUnions_DeprecatedAlias() {
         BranchByRegionRequest request = new BranchByRegionRequest();
         request.setUnionIds(List.of(1L, 2L));

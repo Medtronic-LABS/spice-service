@@ -190,6 +190,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      * tenantId, isActive) via a JPQL constructor expression, avoiding entity hydration of
      * linkedVillages/clinicalWorkflows/customizedWorkflows.
      */
+    @SuppressWarnings("java:S107") // one @Param per query bind; a parameter object cannot be bound by name
     @Query(value = GET_HEALTH_FACILITIES_LIST_VIEW)
     Page<HealthFacilityListDTO> getHealthFacilityListView(@Param(Constants.SEARCH_TERM_FIELD) String searchTerm, @Param(Constants.COUNTRY_ID) Long countryId,
                 @Param(Constants.TENANT_IDS) Set<Long> tenantIds, Pageable pageable,

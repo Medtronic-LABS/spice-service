@@ -404,18 +404,7 @@ public class SubVillageServiceImpl implements SubVillageService {
             return;
         }
 
-        // Keep the most recent historical assignment per sub-village (by updatedAt)
-        Map<Long, Object[]> latestBySubVillageId = new HashMap<>();
-        for (Object[] row : rows) {
-            Long subVillageId = (Long) row[0];
-            java.util.Date updatedAt = (java.util.Date) row[2];
-            Object[] existing = latestBySubVillageId.get(subVillageId);
-            java.util.Date existingUpdatedAt = existing == null ? null : (java.util.Date) existing[2];
-            if (existing == null || (updatedAt != null
-                    && (existingUpdatedAt == null || updatedAt.after(existingUpdatedAt)))) {
-                latestBySubVillageId.put(subVillageId, row);
-            }
-        }
+        Map<Long, Object[]> latestBySubVillageId = latestAssignmentBySubVillageId(rows);
 
         // Batch fetch the SK users the previous SS belong to (may differ from the current SK,
         // e.g. after a migration reshuffle) so the previous SK can be shown for context
@@ -435,22 +424,55 @@ public class SubVillageServiceImpl implements SubVillageService {
             if (row == null) {
                 return;
             }
-            ShasthyaShebika ss = (ShasthyaShebika) row[1];
-            subVillage.setPreviousShasthyaShebikaId(ss.getId());
-            subVillage.setPreviousShasthyaShebikaSsId(ss.getSsId());
-            subVillage.setPreviousShasthyaShebikaName(ss.getName());
-            subVillage.setPreviousShasthyaShebikaIsActive(ss.isActive());
-            subVillage.setPreviousShasthyaShebikaIsDeleted(ss.isDeleted());
-            subVillage.setPreviousAssignmentUnassignedAt((java.util.Date) row[2]);
-            User previousKormi = ss.getShasthyaKormiId() == null ? null
-                    : previousKormiUserMap.get(ss.getShasthyaKormiId());
-            if (previousKormi != null) {
-                subVillage.setPreviousShasthyaKormiId(previousKormi.getId());
-                subVillage.setPreviousShasthyaKormiName(formatUserDisplayName(previousKormi));
-                subVillage.setPreviousShasthyaKormiIsActive(previousKormi.isActive());
-                subVillage.setPreviousShasthyaKormiIsDeleted(previousKormi.isDeleted());
-            }
+            applyPreviousAssignment(subVillage, row, previousKormiUserMap);
         });
+    }
+
+    /**
+     * Keeps the most recent historical assignment row per sub-village (by updatedAt).
+     *
+     * @param rows raw {@code [subVillageId, ShasthyaShebika, updatedAt]} rows
+     * @return the latest row keyed by sub-village id
+     */
+    private Map<Long, Object[]> latestAssignmentBySubVillageId(List<Object[]> rows) {
+        Map<Long, Object[]> latestBySubVillageId = new HashMap<>();
+        for (Object[] row : rows) {
+            Long subVillageId = (Long) row[0];
+            java.util.Date updatedAt = (java.util.Date) row[2];
+            Object[] existing = latestBySubVillageId.get(subVillageId);
+            java.util.Date existingUpdatedAt = existing == null ? null : (java.util.Date) existing[2];
+            if (existing == null || (updatedAt != null
+                    && (existingUpdatedAt == null || updatedAt.after(existingUpdatedAt)))) {
+                latestBySubVillageId.put(subVillageId, row);
+            }
+        }
+        return latestBySubVillageId;
+    }
+
+    /**
+     * Copies the previous SS (and, when known, the previous SK) details of a historical assignment row
+     * onto the sub-village DTO.
+     *
+     * @param subVillage           the DTO to populate
+     * @param row                  the {@code [subVillageId, ShasthyaShebika, updatedAt]} row
+     * @param previousKormiUserMap the previous SK users keyed by user id
+     */
+    private void applyPreviousAssignment(SubVillageDTO subVillage, Object[] row, Map<Long, User> previousKormiUserMap) {
+        ShasthyaShebika ss = (ShasthyaShebika) row[1];
+        subVillage.setPreviousShasthyaShebikaId(ss.getId());
+        subVillage.setPreviousShasthyaShebikaSsId(ss.getSsId());
+        subVillage.setPreviousShasthyaShebikaName(ss.getName());
+        subVillage.setPreviousShasthyaShebikaIsActive(ss.isActive());
+        subVillage.setPreviousShasthyaShebikaIsDeleted(ss.isDeleted());
+        subVillage.setPreviousAssignmentUnassignedAt((java.util.Date) row[2]);
+        User previousKormi = ss.getShasthyaKormiId() == null ? null
+                : previousKormiUserMap.get(ss.getShasthyaKormiId());
+        if (previousKormi != null) {
+            subVillage.setPreviousShasthyaKormiId(previousKormi.getId());
+            subVillage.setPreviousShasthyaKormiName(formatUserDisplayName(previousKormi));
+            subVillage.setPreviousShasthyaKormiIsActive(previousKormi.isActive());
+            subVillage.setPreviousShasthyaKormiIsDeleted(previousKormi.isDeleted());
+        }
     }
 
     /**

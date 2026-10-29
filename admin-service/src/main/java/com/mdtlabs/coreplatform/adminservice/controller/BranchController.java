@@ -104,6 +104,7 @@ public class BranchController {
      *
      * @deprecated use {@link #getBranchesByRegionFilters(BranchByRegionRequest)} instead.
      */
+    @SuppressWarnings("java:S1133") // intentionally kept for backward compatibility with existing clients
     @Deprecated(since = "2026-02", forRemoval = false)
     @PostMapping("/list-by-unions")
     public SuccessResponse<BranchResponseDTO> getBranchesByUnions(@Valid @RequestBody BranchByRegionRequest request) {

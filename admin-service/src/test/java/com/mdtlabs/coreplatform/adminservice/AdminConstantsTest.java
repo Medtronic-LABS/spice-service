@@ -35,7 +35,7 @@ class AdminConstantsTest {
 
     @Test
     void uploadLimitDefaults_arePositiveAndKeepTheExistingMultipartCeiling() {
-        assertEquals(15 * BYTES_PER_MIB, AdminConstants.DEFAULT_UPLOAD_MAX_FILE_SIZE_BYTES);
+        assertEquals(AdminConstants.DEFAULT_UPLOAD_MAX_FILE_SIZE_BYTES, 15 * BYTES_PER_MIB);
         assertEquals(100_000L, AdminConstants.DEFAULT_UPLOAD_MAX_ROWS);
         assertTrue(AdminConstants.DEFAULT_UPLOAD_MAX_COLUMNS >= AdminConstants.TEN);
         assertTrue(AdminConstants.DEFAULT_UPLOAD_MAX_UNCOMPRESSED_BYTES > AdminConstants.DEFAULT_UPLOAD_MAX_SHARED_STRINGS_BYTES);
