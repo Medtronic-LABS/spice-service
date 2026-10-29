@@ -3,7 +3,10 @@ package com.mdtlabs.coreplatform.adminservice.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+
+import com.mdtlabs.coreplatform.adminservice.model.dto.RegionOptionDTO;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Division;
 
@@ -46,4 +49,21 @@ public interface DivisionRepository extends JpaRepository<Division, Long> {
      * Backstopped by unique index {@code division_code_country_active_uidx}.
      */
     Division findByCountryIdAndCodeAndIsDeletedFalseAndIsActiveTrue(Long countryId, String code);
+
+    /**
+     * All active division options, ordered by name. Not scoped to the caller's assigned region.
+     *
+     * @return id/name options (parentId is null)
+     */
+    @Query("SELECT new com.mdtlabs.coreplatform.adminservice.model.dto.RegionOptionDTO(d.id, d.name) "
+            + "FROM Division d WHERE d.isDeleted = false AND d.isActive = true ORDER BY d.name")
+    List<RegionOptionDTO> findAllRegionOptions();
+
+    /**
+     * Whether an active, non-deleted division exists with the given ID.
+     *
+     * @param id division ID
+     * @return true if present
+     */
+    boolean existsByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 }

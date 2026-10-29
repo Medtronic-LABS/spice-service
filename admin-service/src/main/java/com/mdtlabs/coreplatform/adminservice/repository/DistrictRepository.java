@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.RegionOptionDTO;
+
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 
 /**
@@ -227,4 +229,23 @@ public interface DistrictRepository extends JpaRepository<District, Long> {
      */
     @Query(value = COUNT_BY_COUNTRY_IDS)
     List<Map<String, Object>> getDistrictCountByCountryIds(List<Long> ids, Boolean isActive);
+
+    /**
+     * Active district options under one parent, ordered by name. Not scoped to the caller's assigned region.
+     *
+     * @param parentId parent location ID
+     * @return id/name/parentId options
+     */
+    @Query("SELECT new com.mdtlabs.coreplatform.adminservice.model.dto.RegionOptionDTO(d.id, d.name, d.divisionId) "
+            + "FROM District d WHERE d.divisionId = :parentId AND d.isDeleted = false "
+            + "AND d.isActive = true ORDER BY d.name")
+    List<RegionOptionDTO> findRegionOptionsByParentId(@Param("parentId") Long parentId);
+
+    /**
+     * Whether an active, non-deleted district exists with the given ID.
+     *
+     * @param id district ID
+     * @return true if present
+     */
+    boolean existsByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 }

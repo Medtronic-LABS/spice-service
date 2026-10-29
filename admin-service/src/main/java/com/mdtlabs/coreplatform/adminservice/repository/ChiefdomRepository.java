@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.RegionOptionDTO;
+
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 
@@ -227,4 +229,23 @@ public interface ChiefdomRepository extends JpaRepository<Chiefdom, Long> {
     Chiefdom findByCodeAndDistrictIdAndIsDeletedFalse(String code, Long districtId);
 
     Chiefdom findByNameIgnoreCaseAndDistrictIdAndIsDeletedFalse(String name, Long districtId);
+
+    /**
+     * Active chiefdom (upazila) options under one parent, ordered by name. Not scoped to the caller's assigned region.
+     *
+     * @param parentId parent location ID
+     * @return id/name/parentId options
+     */
+    @Query("SELECT new com.mdtlabs.coreplatform.adminservice.model.dto.RegionOptionDTO(c.id, c.name, c.districtId) "
+            + "FROM Chiefdom c WHERE c.districtId = :parentId AND c.isDeleted = false "
+            + "AND c.isActive = true ORDER BY c.name")
+    List<RegionOptionDTO> findRegionOptionsByParentId(@Param("parentId") Long parentId);
+
+    /**
+     * Whether an active, non-deleted chiefdom (upazila) exists with the given ID.
+     *
+     * @param id chiefdom (upazila) ID
+     * @return true if present
+     */
+    boolean existsByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 }

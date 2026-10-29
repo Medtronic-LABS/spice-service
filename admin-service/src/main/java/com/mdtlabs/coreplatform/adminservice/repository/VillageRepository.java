@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.query.Procedure;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.RegionOptionDTO;
+
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
@@ -444,4 +446,23 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     Village findByCodeAndChiefdomIdAndIsDeletedFalse(String code, Long chiefdomId);
 
     Village findByNameIgnoreCaseAndChiefdomIdAndIsDeletedFalse(String name, Long chiefdomId);
+
+    /**
+     * Active village (union) options under one parent, ordered by name. Not scoped to the caller's assigned region.
+     *
+     * @param parentId parent location ID
+     * @return id/name/parentId options
+     */
+    @Query("SELECT new com.mdtlabs.coreplatform.adminservice.model.dto.RegionOptionDTO(v.id, v.name, v.chiefdomId) "
+            + "FROM Village v WHERE v.chiefdomId = :parentId AND v.isDeleted = false "
+            + "AND v.isActive = true ORDER BY v.name")
+    List<RegionOptionDTO> findRegionOptionsByParentId(@Param("parentId") Long parentId);
+
+    /**
+     * Whether an active, non-deleted village (union) exists with the given ID.
+     *
+     * @param id village (union) ID
+     * @return true if present
+     */
+    boolean existsByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
 }

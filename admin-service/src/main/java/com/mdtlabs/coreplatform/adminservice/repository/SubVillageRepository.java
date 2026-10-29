@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.RegionOptionDTO;
+
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
 
@@ -239,5 +241,23 @@ public interface SubVillageRepository extends JpaRepository<SubVillage, Long> {
      */
     @Query(value = GET_SUB_VILLAGES_BY_VILLAGE_IDS)
     List<SubVillage> getSubVillagesByVillageIds(@Param("villageIds") List<Long> villageIds);
-}
 
+    /**
+     * Active sub-village (village) options under one parent, ordered by name. Not scoped to the caller's assigned region.
+     *
+     * @param parentId parent location ID
+     * @return id/name/parentId options
+     */
+    @Query("SELECT new com.mdtlabs.coreplatform.adminservice.model.dto.RegionOptionDTO(s.id, s.name, s.villageId) "
+            + "FROM SubVillage s WHERE s.villageId = :parentId AND s.isDeleted = false "
+            + "AND s.isActive = true ORDER BY s.name")
+    List<RegionOptionDTO> findRegionOptionsByParentId(@Param("parentId") Long parentId);
+
+    /**
+     * Whether an active, non-deleted sub-village (village) exists with the given ID.
+     *
+     * @param id sub-village (village) ID
+     * @return true if present
+     */
+    boolean existsByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
+}
