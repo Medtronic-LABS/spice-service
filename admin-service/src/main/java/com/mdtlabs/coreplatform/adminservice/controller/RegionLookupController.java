@@ -89,4 +89,19 @@ public class RegionLookupController {
         List<RegionOptionDTO> data = regionLookupService.getVillages(unionId);
         return new SuccessResponse<>(SuccessCode.GET_REGION_VILLAGE_LIST, data, (long) data.size(), HttpStatus.OK);
     }
+
+    /**
+     * Whether the five selected locations form one Division → District → Upazila → Union → Village chain.
+     * Used by spice-service before searching members; returns false instead of an error for a broken chain.
+     *
+     * @return true when every level exists and belongs to its parent
+     */
+    @GetMapping("/validate-hierarchy")
+    public boolean validateHierarchy(@RequestParam(required = false) Long divisionId,
+                                     @RequestParam(required = false) Long districtId,
+                                     @RequestParam(required = false) Long upazilaId,
+                                     @RequestParam(required = false) Long unionId,
+                                     @RequestParam(required = false) Long villageId) {
+        return regionLookupService.isValidHierarchy(divisionId, districtId, upazilaId, unionId, villageId);
+    }
 }

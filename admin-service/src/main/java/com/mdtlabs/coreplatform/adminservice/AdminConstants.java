@@ -164,6 +164,9 @@ public class AdminConstants {
     public static final String UPLOAD_TEMP_FILE_PREFIX = "region-upload-";
     public static final String POSIX_FILE_ATTRIBUTE_VIEW = "posix";
     public static final String OWNER_ONLY_FILE_PERMISSIONS = "rw-------";
+    public static final String USER_HOME_PROPERTY = "user.home";
+    public static final String UPLOAD_SPOOL_PARENT_DIR = ".admin-service";
+    public static final String UPLOAD_SPOOL_DIR = "upload-spool";
     public static final long DEFAULT_UPLOAD_MAX_FILE_SIZE_BYTES = 15L * 1024 * 1024;
     /**
      * Default cap on data rows per upload. The upload is a synchronous request (UHIS-2981 P2-2), so the cap bounds how

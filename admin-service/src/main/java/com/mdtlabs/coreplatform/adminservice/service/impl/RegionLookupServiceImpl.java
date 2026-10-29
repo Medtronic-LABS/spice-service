@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.RegionLookupService;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 
 /**
  * {@inheritDoc}
@@ -83,6 +85,32 @@ public class RegionLookupServiceImpl implements RegionLookupService {
         validateParent(unionId, villageRepository.existsByIdAndIsDeletedFalseAndIsActiveTrue(
                 requireId(unionId, 1313)), 1317);
         return subVillageRepository.findRegionOptionsByParentId(unionId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isValidHierarchy(Long divisionId, Long districtId, Long upazilaId, Long unionId, Long villageId) {
+        requireId(divisionId, 1310);
+        requireId(districtId, 1311);
+        requireId(upazilaId, 1312);
+        requireId(unionId, 1313);
+        requireId(villageId, 1320);
+        return subVillageRepository.findById(villageId).filter(RegionLookupServiceImpl::isLive)
+                .filter(village -> Objects.equals(village.getVillageId(), unionId))
+                .flatMap(village -> villageRepository.findById(unionId).filter(RegionLookupServiceImpl::isLive))
+                .filter(union -> Objects.equals(union.getChiefdomId(), upazilaId))
+                .flatMap(union -> chiefdomRepository.findById(upazilaId).filter(RegionLookupServiceImpl::isLive))
+                .filter(upazila -> Objects.equals(upazila.getDistrictId(), districtId))
+                .flatMap(upazila -> districtRepository.findById(districtId).filter(RegionLookupServiceImpl::isLive))
+                .filter(district -> Objects.equals(district.getDivisionId(), divisionId))
+                .flatMap(district -> divisionRepository.findById(divisionId).filter(RegionLookupServiceImpl::isLive))
+                .isPresent();
+    }
+
+    private static boolean isLive(BaseEntity entity) {
+        return !entity.isDeleted() && entity.isActive();
     }
 
     private static Long requireId(Long id, int missingCode) {

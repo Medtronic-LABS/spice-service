@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -894,12 +893,10 @@ public class VillageServiceImpl implements VillageService {
                     PosixFilePermissions.asFileAttribute(
                             PosixFilePermissions.fromString(AdminConstants.OWNER_ONLY_FILE_PERMISSIONS)));
         }
-        Path tempFile = Files.createTempFile(AdminConstants.UPLOAD_TEMP_FILE_PREFIX, AdminConstants.FILE_EXT_XLSX);
-        File created = tempFile.toFile();
-        created.setReadable(true, true);
-        created.setWritable(true, true);
-        created.setExecutable(false, false);
-        return tempFile;
+        Path spoolDir = Path.of(System.getProperty(AdminConstants.USER_HOME_PROPERTY),
+                AdminConstants.UPLOAD_SPOOL_PARENT_DIR, AdminConstants.UPLOAD_SPOOL_DIR);
+        Files.createDirectories(spoolDir);
+        return Files.createTempFile(spoolDir, AdminConstants.UPLOAD_TEMP_FILE_PREFIX, AdminConstants.FILE_EXT_XLSX);
     }
 
     private static void deleteUploadTempFile(Path tempFile) {

@@ -209,6 +209,17 @@ public class ShasthyaShebikaController {
     }
 
     /**
+     * Shasthya Shebika names for the given ids (used for member cards in Member Transfer search).
+     *
+     * @param ids SS ids
+     * @return map of id to name; unknown ids omitted
+     */
+    @PostMapping("/names-by-ids")
+    public Map<Long, String> getNamesByIds(@RequestBody List<Long> ids) {
+        return shasthyaShebikaService.getNamesByIds(ids);
+    }
+
+    /**
      * Retrieves all Shasthya Shebikas (SS) assigned to the given Shasthya Kormi (SK) user IDs.
      * <p>
      * This endpoint allows batch retrieval of SS records for multiple SK users.

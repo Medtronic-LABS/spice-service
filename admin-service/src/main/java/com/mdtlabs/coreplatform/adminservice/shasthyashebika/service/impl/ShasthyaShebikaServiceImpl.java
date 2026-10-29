@@ -1400,4 +1400,18 @@ public class ShasthyaShebikaServiceImpl implements ShasthyaShebikaService {
             throw new BadRequestException(10225);
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<Long, String> getNamesByIds(List<Long> ids) {
+        if (Objects.isNull(ids) || ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, String> names = new HashMap<>();
+        shasthyaShebikaRepository.findAllById(ids.stream().filter(Objects::nonNull).distinct().toList())
+                .forEach(ss -> names.put(ss.getId(), ss.getName()));
+        return names;
+    }
 }

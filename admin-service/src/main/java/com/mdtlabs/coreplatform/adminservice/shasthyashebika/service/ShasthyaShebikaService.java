@@ -200,5 +200,13 @@ public interface ShasthyaShebikaService {
      * @param tenantId The tenant ID of the health facility being deactivated.
      */
     void clearSubVillageAssignmentsByTenantId(Long tenantId);
-}
 
+    /**
+     * Resolves Shasthya Shebika names by id in one query. Removed (soft-deleted) SS are included so historical
+     * member records still show a name; unknown ids are omitted.
+     *
+     * @param ids Shasthya Shebika ids
+     * @return id to name
+     */
+    Map<Long, String> getNamesByIds(List<Long> ids);
+}

@@ -39,4 +39,12 @@ public interface RegionLookupService {
      * @return active villages (sub-villages) of the union
      */
     List<RegionOptionDTO> getVillages(Long unionId);
+
+    /**
+     * Checks that the five locations exist (active, not deleted) and form one chain:
+     * village belongs to union, union to upazila, upazila to district, district to division.
+     *
+     * @return true only when every level exists and links to the next
+     */
+    boolean isValidHierarchy(Long divisionId, Long districtId, Long upazilaId, Long unionId, Long villageId);
 }

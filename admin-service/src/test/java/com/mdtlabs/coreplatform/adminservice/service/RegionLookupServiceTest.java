@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -9,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,6 +27,11 @@ import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.RegionLookupServiceImpl;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Division;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 @ExtendWith(MockitoExtension.class)
 class RegionLookupServiceTest {
@@ -118,5 +125,55 @@ class RegionLookupServiceTest {
         assertThrows(DataNotFoundException.class, () -> service.getVillages(99L));
         verify(districtRepository, never()).findRegionOptionsByParentId(anyLong());
         verify(subVillageRepository, never()).findRegionOptionsByParentId(anyLong());
+    }
+
+    private void stubChain(Long division, Long district, Long upazila, Long union) {
+        SubVillage village = new SubVillage();
+        village.setVillageId(union);
+        Village unionEntity = new Village();
+        unionEntity.setChiefdomId(upazila);
+        Chiefdom upazilaEntity = new Chiefdom();
+        upazilaEntity.setDistrictId(district);
+        District districtEntity = new District();
+        districtEntity.setDivisionId(division);
+        when(subVillageRepository.findById(5L)).thenReturn(Optional.of(village));
+        when(villageRepository.findById(4L)).thenReturn(Optional.of(unionEntity));
+        when(chiefdomRepository.findById(3L)).thenReturn(Optional.of(upazilaEntity));
+        when(districtRepository.findById(2L)).thenReturn(Optional.of(districtEntity));
+        when(divisionRepository.findById(1L)).thenReturn(Optional.of(new Division()));
+    }
+
+    @Test
+    void hierarchyIsValidWhenEveryLevelLinksToItsParent() {
+        stubChain(1L, 2L, 3L, 4L);
+
+        assertTrue(service.isValidHierarchy(1L, 2L, 3L, 4L, 5L));
+    }
+
+    @Test
+    void hierarchyIsInvalidWhenAnyLinkIsBroken() {
+        SubVillage village = new SubVillage();
+        village.setVillageId(99L);
+        when(subVillageRepository.findById(5L)).thenReturn(Optional.of(village));
+
+        assertFalse(service.isValidHierarchy(1L, 2L, 3L, 4L, 5L));
+    }
+
+    @Test
+    void hierarchyIsInvalidWhenLocationMissingOrInactive() {
+        when(subVillageRepository.findById(5L)).thenReturn(Optional.empty());
+        assertFalse(service.isValidHierarchy(1L, 2L, 3L, 4L, 5L));
+
+        SubVillage inactive = new SubVillage();
+        inactive.setVillageId(4L);
+        inactive.setActive(false);
+        when(subVillageRepository.findById(5L)).thenReturn(Optional.of(inactive));
+        assertFalse(service.isValidHierarchy(1L, 2L, 3L, 4L, 5L));
+    }
+
+    @Test
+    void hierarchyRequiresAllFiveIds() {
+        assertThrows(BadRequestException.class, () -> service.isValidHierarchy(null, 2L, 3L, 4L, 5L));
+        assertThrows(BadRequestException.class, () -> service.isValidHierarchy(1L, 2L, 3L, 4L, null));
     }
 }

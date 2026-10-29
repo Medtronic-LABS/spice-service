@@ -11,6 +11,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.RegionCustomizationDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -490,4 +491,23 @@ public interface AdminServiceApiInterface {
     List<Division> getDivisionByCountryId(@RequestHeader("Authorization") String token,
                                           @RequestHeader("TenantId") Long tenantId, @PathVariable(value = "id") long id);
 
+    /**
+     * True only when the five locations exist and form one Division → District → Upazila → Union → Village chain.
+     */
+    @GetMapping("/regions/validate-hierarchy")
+    Boolean validateRegionHierarchy(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                    @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
+                                    @RequestParam("divisionId") Long divisionId,
+                                    @RequestParam("districtId") Long districtId,
+                                    @RequestParam("upazilaId") Long upazilaId,
+                                    @RequestParam("unionId") Long unionId,
+                                    @RequestParam("villageId") Long villageId);
+
+    /**
+     * Shasthya Shebika names by id in one call (unknown ids omitted).
+     */
+    @PostMapping("/shasthya-shebika/names-by-ids")
+    Map<Long, String> getShasthyaShebikaNamesByIds(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                   @RequestHeader(Constants.HEADER_TENANT_ID) Long tenantId,
+                                                   @RequestBody List<Long> ids);
 }

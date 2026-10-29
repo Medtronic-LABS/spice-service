@@ -6,6 +6,8 @@ import java.util.Map;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferPageDTO;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -2137,4 +2139,20 @@ public interface FhirServiceApiInterface {
     NeonateDTO getBirthDetails(@RequestHeader(Constants.AUTHORIZATION_HEADER) String token,
                                @RequestHeader(Constants.CLIENT) String client,
                                @RequestBody RequestDTO requestDTO) throws FeignException;
+
+    /**
+     * One page of source members for Member Transfer search: SK-registered (incl. external) members in a union and
+     * village, across the whole country, optionally filtered by gender and age bounds (completed years).
+     */
+    @GetMapping("/member-transfer/member-list")
+    MemberTransferPageDTO getMemberTransferMembers(@RequestHeader("Authorization") String authToken,
+                                                   @RequestHeader("client") String client,
+                                                   @RequestParam("unionId") Long unionId,
+                                                   @RequestParam("villageId") Long villageId,
+                                                   @RequestParam("skip") int skip,
+                                                   @RequestParam("limit") int limit,
+                                                   @RequestParam(value = "gender", required = false) String gender,
+                                                   @RequestParam(value = "minAge", required = false) Integer minAge,
+                                                   @RequestParam(value = "maxAge", required = false) Integer maxAge)
+            throws FeignException;
 }
