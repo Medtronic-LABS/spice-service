@@ -134,6 +134,47 @@ public class AdminConstants {
     /** Suffix for code column headers in export (e.g. "District" -> "District code"). */
     public static final String HEADER_CODE_SUFFIX = " code";
 
+    /** Error code (generic {@code {0}} message) for rejected region-upload files. */
+    public static final int UPLOAD_LIMIT_ERROR_CODE = 10006;
+    public static final String MSG_UPLOAD_FILE_TOO_LARGE = "File size exceeds the maximum allowed upload size of %d bytes.";
+    public static final String MSG_UPLOAD_TOO_MANY_ROWS = "File has more than the maximum allowed %d data rows. "
+            + "Split the file into smaller parts (for example one district per file) and upload them one at a time.";
+    public static final String MSG_UPLOAD_TOO_MANY_COLUMNS = "File has more than the maximum allowed %d columns.";
+    public static final String MSG_UPLOAD_CONTENT_TOO_LARGE = "File content is too large to process.";
+    /**
+     * Database connections one region-upload worker can hold at once: its own save transaction plus the
+     * {@code REQUIRES_NEW} audit transaction that common-service's {@code AuditLogWriter} opens in {@code afterCommit}
+     * while the first connection is still bound.
+     */
+    public static final int UPLOAD_CONNECTIONS_PER_WORKER = 2;
+    /** Connections kept free for requests other than the upload (and for open-in-view when it is switched on). */
+    public static final int UPLOAD_RESERVED_CONNECTIONS = 1;
+    public static final String MSG_UPLOAD_DB_POOL_TOO_SMALL =
+            "Region upload needs a database connection pool of at least %d connections but the pool maximum is %d.";
+    /** Rows kept in memory by the streaming workbook used for the region download; older rows are flushed to disk. */
+    public static final int DOWNLOAD_ROW_ACCESS_WINDOW_SIZE = 100;
+    /** Region uploads one application instance (pod) processes at the same time. */
+    public static final int UPLOAD_MAX_CONCURRENT_PER_POD = 1;
+    /** Error code 10005 is the generic {@code {0}} message code also used for a duplicate file upload. */
+    public static final int UPLOAD_BUSY_ERROR_CODE = 10005;
+    public static final String MSG_UPLOAD_POD_BUSY =
+            "Another region upload is already being processed. Please wait for it to complete and try again.";
+    public static final String KEY_DELIMITER = "|";
+    /** Prefix of the temporary file an upload is spooled to while it is read. */
+    public static final String UPLOAD_TEMP_FILE_PREFIX = "region-upload-";
+    public static final long DEFAULT_UPLOAD_MAX_FILE_SIZE_BYTES = 15L * 1024 * 1024;
+    /**
+     * Default cap on data rows per upload. The upload is a synchronous request (UHIS-2981 P2-2), so the cap bounds how
+     * long a client has to wait; measured locally at roughly 1.9 to 2.8 ms per row (72,000 rows in 133 to 201 s), which
+     * puts 100,000 rows at about 3 to 5 minutes and the previous 200,000 at 6 to 9. Keep in sync with
+     * {@code region.upload.max-rows} in application.yml and lower it ({@code REGION_UPLOAD_MAX_ROWS}) if the ingress or
+     * load balancer in front of admin-service times out sooner. Remove or raise it once uploads are asynchronous.
+     */
+    public static final long DEFAULT_UPLOAD_MAX_ROWS = 100_000L;
+    public static final int DEFAULT_UPLOAD_MAX_COLUMNS = 50;
+    public static final long DEFAULT_UPLOAD_MAX_UNCOMPRESSED_BYTES = 512L * 1024 * 1024;
+    public static final long DEFAULT_UPLOAD_MAX_SHARED_STRINGS_BYTES = 32L * 1024 * 1024;
+
     public static final int ZERO = 0;
     public static final int THREE = 3;
     public static final int LAZY_COLLECTION_BATCH_SIZE = 25;

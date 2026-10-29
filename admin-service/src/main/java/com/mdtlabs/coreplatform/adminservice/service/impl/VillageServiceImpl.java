@@ -4,6 +4,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -14,6 +17,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,22 +25,20 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 import com.mdtlabs.coreplatform.commonservice.common.ErrorConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import jakarta.annotation.PostConstruct;
+import javax.sql.DataSource;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFCell;
-import org.apache.poi.xssf.usermodel.XSSFRow;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -45,6 +47,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.xml.sax.SAXException;
 
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionUploadResult;
@@ -58,6 +61,9 @@ import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
+import com.mdtlabs.coreplatform.adminservice.util.OoxmlZipRepacker;
+import com.mdtlabs.coreplatform.adminservice.util.UploadWorkerSizing;
+import com.mdtlabs.coreplatform.adminservice.util.XlsxSheetStreamReader;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
@@ -111,6 +117,15 @@ public class VillageServiceImpl implements VillageService {
     private final StringRedisTemplate stringRedisTemplate;
 
     private final UserServiceApiInterface userServiceApiInterface;
+
+    private final DataSource dataSource;
+
+    /**
+     * Allows {@link AdminConstants#UPLOAD_MAX_CONCURRENT_PER_POD} region upload at a time per application instance.
+     * The service is a singleton, so every request handled by this pod shares this one semaphore. It is not a
+     * deployment-wide limit: with several pods, one upload per pod may run at once.
+     */
+    private final Semaphore uploadPermit = new Semaphore(AdminConstants.UPLOAD_MAX_CONCURRENT_PER_POD);
 
     /** Display value map keys for community hierarchy (region, division, district, chiefdom, village, subVillage). */
     private static final String[] DISPLAY_VALUE_KEYS_COMMUNITY =
@@ -180,14 +195,15 @@ public class VillageServiceImpl implements VillageService {
             Map<String, Map<String, Map<String, Object>>> districtChiefdom,
             Map<String, Map<String, Map<String, Object>>> chiefdomVillage,
             Map<Long, Object> subVillageLocks,
-            UploadStats stats) {}
+            UploadStats stats,
+            Set<String> syncedCountryCodes) {}
 
     public VillageServiceImpl(ChiefdomRepository chiefdomRepository, CountryRepository countryRepository,
             DistrictRepository districtRepository, DivisionRepository divisionRepository,
             OrganizationRepository organizationRepository, SubVillageRepository subVillageRepository,
             VillageRepository villageRepository, SubVillageService subVillageService,
             RedisTemplate<String, Map<Long, List<Long>>> redisTemplate, CountryService countryService, StringRedisTemplate stringRedisTemplate,
-            UserServiceApiInterface userServiceApiInterface) {
+            UserServiceApiInterface userServiceApiInterface, DataSource dataSource) {
         this.chiefdomRepository = chiefdomRepository;
         this.countryRepository = countryRepository;
         this.districtRepository = districtRepository;
@@ -200,6 +216,7 @@ public class VillageServiceImpl implements VillageService {
         this.countryService = countryService;
         this.stringRedisTemplate = stringRedisTemplate;
         this.userServiceApiInterface = userServiceApiInterface;
+        this.dataSource = dataSource;
     }
 
     /** Max number of country display-value entries to cache to avoid repeated getCountryDetails calls. */
@@ -230,7 +247,8 @@ public class VillageServiceImpl implements VillageService {
     private long uploadExecutorAwaitMinutes = 120;
 
     /**
-     * Fixed pool size for parallel region upload.
+     * Upper bound on the fixed pool size for parallel region upload; the effective size is further capped by the
+     * database connection pool (see {@link #effectiveUploadWorkers()}).
      * Override via {@code region.upload.thread-pool-size} (default 10).
      * Field default keeps unit tests (no Spring @Value) behaving like production defaults.
      */
@@ -243,6 +261,35 @@ public class VillageServiceImpl implements VillageService {
      */
     @Value("${region.upload.chunk-size:1000}")
     private int uploadChunkSize = 1000;
+
+    /**
+     * Max compressed size of an uploaded workbook in bytes. Override via {@code region.upload.max-file-size-bytes}
+     * (default 15 MiB, the same as {@code spring.servlet.multipart.max-file-size}).
+     */
+    @Value("${region.upload.max-file-size-bytes:" + AdminConstants.DEFAULT_UPLOAD_MAX_FILE_SIZE_BYTES + "}")
+    private long uploadMaxFileSizeBytes = AdminConstants.DEFAULT_UPLOAD_MAX_FILE_SIZE_BYTES;
+
+    /**
+     * Max non-empty data rows per upload (default 100,000, see {@link AdminConstants#DEFAULT_UPLOAD_MAX_ROWS}). Enforced
+     * server-side while the sheet is scanned, whatever the client sends. Override via {@code region.upload.max-rows}.
+     */
+    @Value("${region.upload.max-rows:" + AdminConstants.DEFAULT_UPLOAD_MAX_ROWS + "}")
+    private long uploadMaxRows = AdminConstants.DEFAULT_UPLOAD_MAX_ROWS;
+
+    /** Max columns in any row. Override via {@code region.upload.max-columns}. */
+    @Value("${region.upload.max-columns:" + AdminConstants.DEFAULT_UPLOAD_MAX_COLUMNS + "}")
+    private int uploadMaxColumns = AdminConstants.DEFAULT_UPLOAD_MAX_COLUMNS;
+
+    /** Max uncompressed size of the worksheet XML. Override via {@code region.upload.max-uncompressed-bytes}. */
+    @Value("${region.upload.max-uncompressed-bytes:" + AdminConstants.DEFAULT_UPLOAD_MAX_UNCOMPRESSED_BYTES + "}")
+    private long uploadMaxUncompressedBytes = AdminConstants.DEFAULT_UPLOAD_MAX_UNCOMPRESSED_BYTES;
+
+    /**
+     * Max uncompressed size of the shared-strings part, the only workbook content held in heap while streaming.
+     * Override via {@code region.upload.max-shared-strings-bytes}.
+     */
+    @Value("${region.upload.max-shared-strings-bytes:" + AdminConstants.DEFAULT_UPLOAD_MAX_SHARED_STRINGS_BYTES + "}")
+    private long uploadMaxSharedStringsBytes = AdminConstants.DEFAULT_UPLOAD_MAX_SHARED_STRINGS_BYTES;
 
     /**
      * Clears the display-values cache. For use in tests to isolate call-count verification; avoid in production code.
@@ -373,6 +420,11 @@ public class VillageServiceImpl implements VillageService {
             Logger.logError(AdminConstants.INVALID_COUNTRY_ID_MESSAGE + ": " + countryId);
             throw new BadRequestException(1001, AdminConstants.INVALID_COUNTRY_ID_MESSAGE);
         }
+        if (file.getSize() > uploadMaxFileSizeBytes) {
+            Logger.logError("Upload rejected: file size " + file.getSize() + " exceeds " + uploadMaxFileSizeBytes);
+            throw new BadRequestException(AdminConstants.UPLOAD_LIMIT_ERROR_CODE,
+                    String.format(AdminConstants.MSG_UPLOAD_FILE_TOO_LARGE, uploadMaxFileSizeBytes));
+        }
         String contentType = file.getContentType();
         String fileName = file.getOriginalFilename();
         boolean isValidContentType = Objects.nonNull(contentType)
@@ -385,20 +437,7 @@ public class VillageServiceImpl implements VillageService {
         }
     }
 
-    private XSSFSheet openFirstSheet(XSSFWorkbook workbook) {
-        if (workbook.getNumberOfSheets() == 0) {
-            Logger.logError(AdminConstants.MSG_EXCEL_NO_SHEETS);
-            throw new DataNotFoundException(10003);
-        }
-        XSSFSheet sheet = workbook.getSheetAt(0);
-        if (Objects.isNull(sheet)) {
-            Logger.logError(AdminConstants.MSG_FIRST_SHEET_NULL);
-            throw new DataNotFoundException(10003);
-        }
-        return sheet;
-    }
-
-    private UploadContext buildUploadContext(List<String> appTypes, XSSFSheet sheet, Long countryId, DataFormatter formatter) {
+    private UploadContext buildUploadContext(List<String> appTypes, List<String> header, Long countryId) {
         Map<String, Long> countryMap = new ConcurrentHashMap<>();
         Map<String, Map<String, Map<String, Object>>> countryDistrict = new ConcurrentHashMap<>();
         Map<String, Map<String, Map<String, Object>>> countryDivision = new ConcurrentHashMap<>();
@@ -407,56 +446,81 @@ public class VillageServiceImpl implements VillageService {
         Map<String, Map<String, Map<String, Object>>> chiefdomVillage = new ConcurrentHashMap<>();
         setMetaData(countryMap, countryDistrict, countryDivision, divisionDistrict, districtChiefdom, chiefdomVillage);
         boolean isCommunity = appTypes.stream().allMatch(Constants.APP_TYPE_COMMUNITY::equals);
-        Map<String, String> headerLabels = validateSheetHeadersAndGetHeaderLabels(sheet, countryId, isCommunity, formatter);
+        Map<String, String> headerLabels = validateSheetHeadersAndGetHeaderLabels(header, countryId, isCommunity);
         // Per-upload map so concurrent uploads never clear each other's per-village locks.
         Map<Long, Object> subVillageLocks = new ConcurrentHashMap<>();
         return new UploadContext(isCommunity, headerLabels, countryMap, countryDistrict, countryDivision,
-                districtChiefdom, chiefdomVillage, subVillageLocks, new UploadStats());
+                districtChiefdom, chiefdomVillage, subVillageLocks, new UploadStats(), ConcurrentHashMap.newKeySet());
     }
 
     private record UploadRowData(int rowNum, Map<String, String> rowMap) {}
 
     /**
-     * Performance: parse the sheet on one thread (Apache POI XSSF is not thread-safe), then process
-     * row chunks in parallel on a fixed thread pool so large uploads (~138k rows) finish faster
-     * without changing validation or persistence rules.
+     * Upload workers to run: the configured {@code region.upload.thread-pool-size} as an upper bound, reduced to what
+     * the database connection pool can feed (see {@link UploadWorkerSizing}). When the pool size cannot be read
+     * (not a Hikari data source) the configured value is used unchanged.
+     *
+     * @throws IllegalStateException when the pool is too small for even one worker
      */
-    private void processUploadRows(XSSFSheet sheet, DataFormatter formatter, UploadContext context) {
-        List<UploadRowData> rows = collectUploadRows(sheet, formatter);
-        if (rows.isEmpty()) {
-            return;
+    private int effectiveUploadWorkers() {
+        int configured = Math.max(1, uploadThreadPoolSize);
+        OptionalInt dbMaxPoolSize = UploadWorkerSizing.maxPoolSize(dataSource);
+        if (dbMaxPoolSize.isEmpty()) {
+            Logger.logWarn("Database pool size unknown; region upload uses the configured " + configured + " worker(s)");
+            return configured;
         }
+        try {
+            int effective = UploadWorkerSizing.effectiveWorkers(configured, dbMaxPoolSize.getAsInt());
+            if (effective < configured) {
+                Logger.logWarn("Region upload workers reduced from " + configured + " to " + effective
+                        + " to fit database pool maximum " + dbMaxPoolSize.getAsInt());
+            }
+            return effective;
+        } catch (IllegalStateException e) {
+            Logger.logError(e.getMessage());
+            throw e;
+        }
+    }
 
-        int poolSize = Math.max(1, uploadThreadPoolSize);
+    /** Logs the effective upload worker count at startup so an undersized pool is visible before the first upload. */
+    @PostConstruct
+    void logUploadWorkerLimit() {
+        try {
+            Logger.logInfo("Region upload will use " + effectiveUploadWorkers() + " worker(s)");
+        } catch (IllegalStateException e) {
+            Logger.logWarn("Region upload is disabled until the database pool maximum is at least "
+                    + UploadWorkerSizing.minimumPoolSize());
+        }
+    }
+
+    /**
+     * Streams the sheet and processes it in bounded batches: the sheet is parsed on this thread (POI's event
+     * reader is not thread-safe) while a fixed pool persists up to {@code chunkSize} rows per batch. At most
+     * {@code poolSize} batches are queued or running, so heap use stays bounded however many rows the file has.
+     * <p>
+     * Transaction behaviour is unchanged from the previous implementation: there is no surrounding
+     * transaction, every repository call commits on its own, a failing row or batch is logged and the upload
+     * continues, and batches run concurrently. Header validation, the row/column limits and XML well-formedness
+     * are verified by {@link XlsxSheetStreamReader#scan()} before the first row is written.
+     * </p>
+     */
+    private void processUploadRows(XlsxSheetStreamReader reader, List<String> header, UploadContext context,
+            int poolSize) throws IOException, OpenXML4JException, SAXException {
         int chunkSize = Math.max(1, uploadChunkSize);
-        int chunkCount = (int) Math.ceil((double) rows.size() / chunkSize);
-        Logger.logInfo("Processing " + rows.size() + " upload rows in " + chunkCount
-                + " chunk(s) of ~" + chunkSize + " using fixed pool of " + poolSize + " thread(s)");
+        Logger.logInfo("Processing upload rows in batches of " + chunkSize
+                + " using fixed pool of " + poolSize + " thread(s)");
 
         // Fixed pool caps DB/connection pressure vs creating one thread per chunk.
         ExecutorService executor = Executors.newFixedThreadPool(poolSize);
+        UploadBatchDispatcher dispatcher = new UploadBatchDispatcher(executor, poolSize, chunkSize,
+                buildHeaderKeys(header), context);
         try {
-            List<Future<?>> futures = new ArrayList<>(chunkCount);
-            for (int i = 0; i < rows.size(); i += chunkSize) {
-                int end = Math.min(i + chunkSize, rows.size());
-                // Copy the subList so workers do not share a live view of the backing list.
-                List<UploadRowData> batch = new ArrayList<>(rows.subList(i, end));
-                futures.add(executor.submit(() -> processUploadRowBatch(batch, context)));
-            }
-            // Wait for every chunk; log failures so one bad chunk does not abort the upload.
-            for (Future<?> future : futures) {
-                try {
-                    future.get();
-                } catch (ExecutionException e) {
-                    Throwable cause = e.getCause();
-                    Logger.logError("Upload chunk failed (continuing remaining chunks): "
-                            + (cause != null ? cause.getMessage() : e.getMessage()));
-                }
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            Logger.logError("Upload processing interrupted: " + e.getMessage());
-            throw new DataNotFoundException(10003);
+            reader.forEachRow(dispatcher);
+            dispatcher.flush();
+            dispatcher.awaitCompletion();
+        } catch (IOException | OpenXML4JException | SAXException | RuntimeException e) {
+            dispatcher.cancel();
+            throw e;
         } finally {
             executor.shutdown();
             try {
@@ -467,27 +531,97 @@ public class VillageServiceImpl implements VillageService {
                 executor.shutdownNow();
                 Thread.currentThread().interrupt();
             }
+            // already terminated (or interrupted by shutdownNow above), so this returns without waiting long
+            executor.close();
         }
     }
 
     /**
-     * Single-threaded POI read: materialize cell values into plain maps before parallel work.
+     * Collects rows into batches of at most {@code chunkSize} and submits each full batch to the pool, blocking the
+     * parsing thread while {@code poolSize} batches are already queued or running.
      */
-    private List<UploadRowData> collectUploadRows(XSSFSheet sheet, DataFormatter formatter) {
-        List<UploadRowData> rows = new ArrayList<>();
-        Row headerRow = sheet.getRow(AdminConstants.ZERO);
-        int numColumns = headerRow != null ? headerRow.getLastCellNum() : 0;
-        for (Row row : sheet) {
-            if (row.getRowNum() == 0 || row.getLastCellNum() == -1) {
-                continue;
-            }
-            rows.add(new UploadRowData(row.getRowNum(), buildRowMap(row, headerRow, numColumns, formatter)));
+    private final class UploadBatchDispatcher implements XlsxSheetStreamReader.RowConsumer {
+
+        private final ExecutorService executor;
+        private final Semaphore inFlight;
+        private final int chunkSize;
+        private final List<String> headerKeys;
+        private final UploadContext context;
+        private final List<Future<?>> futures = new ArrayList<>();
+        private volatile boolean cancelled;
+        private List<UploadRowData> batch;
+
+        UploadBatchDispatcher(ExecutorService executor, int poolSize, int chunkSize, List<String> headerKeys,
+                UploadContext context) {
+            this.executor = executor;
+            this.inFlight = new Semaphore(poolSize);
+            this.chunkSize = chunkSize;
+            this.headerKeys = headerKeys;
+            this.context = context;
+            this.batch = new ArrayList<>(chunkSize);
         }
-        return rows;
+
+        @Override
+        public void accept(int rowNum, List<String> cells) {
+            if (rowNum == AdminConstants.ZERO) {
+                return;
+            }
+            batch.add(new UploadRowData(rowNum, buildRowMap(cells, headerKeys)));
+            if (batch.size() >= chunkSize) {
+                flush();
+            }
+        }
+
+        void flush() {
+            if (batch.isEmpty()) {
+                return;
+            }
+            List<UploadRowData> full = batch;
+            batch = new ArrayList<>(chunkSize);
+            try {
+                inFlight.acquire();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                Logger.logError("Upload processing interrupted: " + e.getMessage());
+                throw new DataNotFoundException(10003);
+            }
+            futures.add(executor.submit(() -> {
+                try {
+                    if (!cancelled) {
+                        processUploadRowBatch(full, context);
+                    }
+                } finally {
+                    inFlight.release();
+                }
+            }));
+        }
+
+        void cancel() {
+            cancelled = true;
+        }
+
+        /** Waits for every batch; a failed batch is logged so it does not abort the upload. */
+        void awaitCompletion() {
+            try {
+                for (Future<?> future : futures) {
+                    try {
+                        future.get();
+                    } catch (ExecutionException e) {
+                        Throwable cause = e.getCause();
+                        Logger.logError("Upload chunk failed (continuing remaining chunks): "
+                                + (cause != null ? cause.getMessage() : e.getMessage()));
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                Logger.logError("Upload processing interrupted: " + e.getMessage());
+                throw new DataNotFoundException(10003);
+            }
+        }
     }
 
     /**
-     * Processes one chunk; per-row errors are logged so a single bad row does not fail the chunk.
+     * Processes one batch; per-row errors are logged so a single bad row does not fail the batch.
      */
     private void processUploadRowBatch(List<UploadRowData> batch, UploadContext context) {
         for (UploadRowData rowData : batch) {
@@ -499,13 +633,19 @@ public class VillageServiceImpl implements VillageService {
         }
     }
 
-    private Map<String, String> buildRowMap(Row row, Row headerRow, int numColumns, DataFormatter formatter) {
+    /** Header names as used to key row maps: trimmed and lower-cased, computed once per upload. */
+    private static List<String> buildHeaderKeys(List<String> header) {
+        List<String> keys = new ArrayList<>(header.size());
+        for (String value : header) {
+            keys.add(value.trim().toLowerCase());
+        }
+        return keys;
+    }
+
+    private static Map<String, String> buildRowMap(List<String> cells, List<String> headerKeys) {
         Map<String, String> rowMap = new HashMap<>();
-        for (int colIndex = 0; colIndex < numColumns; colIndex++) {
-            Cell cell = row.getCell(colIndex);
-            String header = getHeaderFromRowAndColumn(headerRow, colIndex, formatter);
-            String cellValue = cell != null ? formatter.formatCellValue(cell).strip() : "";
-            rowMap.put(header, cellValue);
+        for (int colIndex = 0; colIndex < headerKeys.size(); colIndex++) {
+            rowMap.put(headerKeys.get(colIndex), colIndex < cells.size() ? cells.get(colIndex).strip() : Constants.EMPTY);
         }
         return rowMap;
     }
@@ -531,7 +671,8 @@ public class VillageServiceImpl implements VillageService {
             throw new DataNotFoundException(10001);
         }
         if (context.isCommunity()) {
-            updateCountryRegionCodeFromUpload(resolvedCountryId, parsed.countryName(), parsed.countryCode(), rowNum);
+            updateCountryRegionCodeFromUpload(resolvedCountryId, parsed.countryName(), parsed.countryCode(), rowNum,
+                    context.syncedCountryCodes());
         }
         persistHierarchyFromUploadRow(parsed, context, resolvedCountryId, rowNum);
     }
@@ -630,7 +771,29 @@ public class VillageServiceImpl implements VillageService {
      */
     public RegionUploadResult uploadRegionFile(MultipartFile file, List<String> appTypes, Long countryId) {
         validateUploadFile(file, countryId);
+        // fail before taking the lock if the database pool cannot support an upload worker
+        int uploadWorkers = effectiveUploadWorkers();
 
+        // One upload per pod. Non-blocking, taken before the file is read or any workbook memory is allocated, and
+        // released last (after the fingerprint lock, the executor and the temp file are gone) so the pod is only
+        // "free" once the previous upload has really finished.
+        if (!uploadPermit.tryAcquire()) {
+            Logger.logWarn("Region upload rejected: another upload is being processed by this instance");
+            throw new BadRequestException(AdminConstants.UPLOAD_BUSY_ERROR_CODE, AdminConstants.MSG_UPLOAD_POD_BUSY);
+        }
+        try {
+            return uploadWithFingerprintLock(file, appTypes, countryId, uploadWorkers);
+        } finally {
+            uploadPermit.release();
+        }
+    }
+
+    /**
+     * Runs one upload under the file-and-country fingerprint lock (shared across pods through Redis). Must only be
+     * called while holding {@link #uploadPermit}.
+     */
+    private RegionUploadResult uploadWithFingerprintLock(MultipartFile file, List<String> appTypes, Long countryId,
+            int uploadWorkers) {
         String fingerprint = computeUploadFingerprint(file, countryId);
         String lockKey = "upload:lock:" + fingerprint;
         Duration lockTtl = uploadLockTtl();
@@ -640,21 +803,33 @@ public class VillageServiceImpl implements VillageService {
 
         if (Boolean.FALSE.equals(acquired)) {
             Logger.logWarn("Duplicate upload request detected and ignored for fingerprint: " + fingerprint);
-            throw new BadRequestException(10005, "This file is already being processed. Please wait for it to complete.");
+            throw new BadRequestException(AdminConstants.UPLOAD_BUSY_ERROR_CODE,
+                    "This file is already being processed. Please wait for it to complete.");
         }
 
-        ScheduledExecutorService lockHeartbeat = startUploadLockHeartbeat(lockKey, lockTtl);
-        try (XSSFWorkbook workbook = new XSSFWorkbook(file.getInputStream())) {
-            XSSFSheet sheet = openFirstSheet(workbook);
-            DataFormatter formatter = new DataFormatter();
-            UploadContext context = buildUploadContext(appTypes, sheet, countryId, formatter);
-            processUploadRows(sheet, formatter, context);
-            redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
-            return context.stats().toResult();
-        } catch (DataNotFoundException e) {
-            // Re-throw DataNotFoundException as-is (e.g., from validateHeaders or row validation)
+        ScheduledExecutorService lockHeartbeat = null;
+        Path tempFile = null;
+        try {
+            lockHeartbeat = startUploadLockHeartbeat(lockKey, lockTtl);
+            tempFile = Files.createTempFile(AdminConstants.UPLOAD_TEMP_FILE_PREFIX, AdminConstants.FILE_EXT_XLSX);
+            try (InputStream in = file.getInputStream()) {
+                Files.copy(in, tempFile, StandardCopyOption.REPLACE_EXISTING);
+            }
+            try (XlsxSheetStreamReader reader = XlsxSheetStreamReader.open(tempFile, uploadLimits())) {
+                XlsxSheetStreamReader.ScanResult scan = reader.scan();
+                if (!scan.sheetFound()) {
+                    Logger.logError(AdminConstants.MSG_EXCEL_NO_SHEETS);
+                    throw new DataNotFoundException(10003);
+                }
+                UploadContext context = buildUploadContext(appTypes, scan.header(), countryId);
+                processUploadRows(reader, scan.header(), context, uploadWorkers);
+                redisTemplate.delete(Constants.ORGANIZATION_REDIS_KEY);
+                return context.stats().toResult();
+            }
+        } catch (DataNotFoundException | BadRequestException e) {
+            // Re-throw as-is (e.g. header validation, row/column limits)
             throw e;
-        } catch (IOException ioException) {
+        } catch (IOException | OpenXML4JException | SAXException ioException) {
             Logger.logError("Error reading Excel file: " + ioException.getMessage());
             Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_FILE));
             throw new DataNotFoundException(10003);
@@ -663,8 +838,25 @@ public class VillageServiceImpl implements VillageService {
             Logger.logError(StringUtil.constructString(ErrorConstants.INVALID_FILE));
             throw new DataNotFoundException(10003);
         } finally {
+            deleteUploadTempFile(tempFile);
             stopUploadLockHeartbeat(lockHeartbeat);
             stringRedisTemplate.delete(lockKey);
+        }
+    }
+
+    private XlsxSheetStreamReader.Limits uploadLimits() {
+        return new XlsxSheetStreamReader.Limits(uploadMaxRows, uploadMaxColumns, uploadMaxUncompressedBytes,
+                uploadMaxSharedStringsBytes);
+    }
+
+    private static void deleteUploadTempFile(Path tempFile) {
+        if (Objects.isNull(tempFile)) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(tempFile);
+        } catch (IOException e) {
+            Logger.logWarn("Unable to delete upload temp file: " + e.getMessage());
         }
     }
 
@@ -1931,7 +2123,8 @@ public class VillageServiceImpl implements VillageService {
      * The update runs only when current region_code is null/blank.
      * Country code is normalized (trim + uppercase) before validation and persistence.
      */
-    private void updateCountryRegionCodeFromUpload(Long countryId, String countryName, String countryCode, int rowNum) {
+    private void updateCountryRegionCodeFromUpload(Long countryId, String countryName, String countryCode, int rowNum,
+            Set<String> syncedCountryCodes) {
         if (StringUtils.isBlank(countryCode)) {
             Logger.logWarn("Country code is blank in upload row " + rowNum + " for country: " + countryName);
             return;
@@ -1942,17 +2135,23 @@ public class VillageServiceImpl implements VillageService {
                     + ", code: " + countryCode);
             return;
         }
+        String syncKey = countryId + AdminConstants.KEY_DELIMITER + countryCode;
+        if (syncedCountryCodes.contains(syncKey)) {
+            return;
+        }
         String existingRegionCode = countryRepository.getRegionCodeByCountryId(countryId);
         if (StringUtils.isBlank(existingRegionCode)) {
             int updatedRows = countryRepository.updateRegionCodeIfBlank(countryId, countryCode);
             if (updatedRows > 0) {
+                syncedCountryCodes.add(syncKey);
                 Logger.logInfo("Updated country region_code from upload for countryId: " + countryId + ", code: " + countryCode);
             } else {
                 Logger.logWarn("Unable to update country region_code from upload for countryId: " + countryId);
             }
             return;
         }
-        if (StringUtils.isNotBlank(existingRegionCode) && !StringUtils.equalsIgnoreCase(existingRegionCode, countryCode)) {
+        syncedCountryCodes.add(syncKey);
+        if (!StringUtils.equalsIgnoreCase(existingRegionCode, countryCode)) {
             Logger.logWarn("Upload country code mismatch for countryId: " + countryId + ". Existing region_code: "
                     + existingRegionCode + ", uploaded: " + countryCode);
         }
@@ -2156,31 +2355,31 @@ public class VillageServiceImpl implements VillageService {
      * When countryId is provided and the country has display values, validates against those and returns a map of logical key -> sheet header (lowercase).
      * Otherwise validates against fixed header names and returns null.
      */
-    private Map<String, String> validateSheetHeadersAndGetHeaderLabels(XSSFSheet sheet, Long countryId, boolean isCommunity, DataFormatter formatter) {
+    private Map<String, String> validateSheetHeadersAndGetHeaderLabels(List<String> header, Long countryId, boolean isCommunity) {
         Map<String, Object> displayValues = Objects.nonNull(countryId) ? getDisplayValuesForCountry(countryId) : Map.of();
         boolean useDisplayValues = !displayValues.isEmpty()
-                && validateHeadersAgainstDisplayValuesWithMap(sheet, displayValues, isCommunity, formatter);
+                && validateHeadersAgainstDisplayValuesWithMap(header, displayValues, isCommunity);
 
         if (useDisplayValues) {
             return buildHeaderLabelsFromDisplayValues(displayValues, isCommunity);
         }
-        validateFixedSheetHeaders(sheet, isCommunity);
+        validateFixedSheetHeaders(header, isCommunity);
         return Map.of();
     }
 
-    private void validateFixedSheetHeaders(XSSFSheet sheet, boolean isCommunity) {
+    private void validateFixedSheetHeaders(List<String> header, boolean isCommunity) {
         if (isCommunity) {
             Set<String> requiredHeaders = Set.of(
                     AdminConstants.COUNTRY, AdminConstants.COUNTRY_CODE, AdminConstants.DISTRICT, AdminConstants.DISTRICT_CODE,
                     AdminConstants.CHIEFDOM, AdminConstants.CHIEFDOM_CODE, AdminConstants.VILLAGE, AdminConstants.VILLAGE_CODE,
                     AdminConstants.SUB_VILLAGE
             );
-            validateHeaders(sheet, requiredHeaders, AdminConstants.TEN);
+            validateHeaders(header, requiredHeaders, AdminConstants.TEN);
         } else {
             Set<String> requiredHeaders = Set.of(
                     AdminConstants.COUNTRY, AdminConstants.COUNTY, AdminConstants.SUB_COUNTY, AdminConstants.VILLAGE
             );
-            validateHeaders(sheet, requiredHeaders, AdminConstants.FOUR);
+            validateHeaders(header, requiredHeaders, AdminConstants.FOUR);
         }
     }
 
@@ -2188,13 +2387,13 @@ public class VillageServiceImpl implements VillageService {
      * Validates that all required display-value "s" labels are present in the sheet headers. Throws if invalid.
      */
     @SuppressWarnings("unchecked")
-    private boolean validateHeadersAgainstDisplayValuesWithMap(XSSFSheet sheet, Map<String, Object> displayValues,
-            boolean isCommunity, DataFormatter formatter) {
+    private boolean validateHeadersAgainstDisplayValuesWithMap(List<String> header, Map<String, Object> displayValues,
+            boolean isCommunity) {
         List<String> requiredLabels = collectRequiredDisplayLabels(displayValues, isCommunity);
         if (requiredLabels.isEmpty()) {
             return false;
         }
-        Set<String> headersFound = collectSheetHeaderLabels(sheet, formatter);
+        Set<String> headersFound = collectSheetHeaderLabels(header);
         assertRequiredLabelsPresent(requiredLabels, headersFound);
         return true;
     }
@@ -2215,19 +2414,15 @@ public class VillageServiceImpl implements VillageService {
         return requiredLabels;
     }
 
-    private Set<String> collectSheetHeaderLabels(XSSFSheet sheet, DataFormatter formatter) {
-        XSSFRow headerRow = sheet.getRow(AdminConstants.ZERO);
-        if (headerRow == null) {
+    private Set<String> collectSheetHeaderLabels(List<String> header) {
+        if (Objects.isNull(header)) {
             throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
         }
         Set<String> headersFound = new HashSet<>();
-        for (int i = 0; i < headerRow.getLastCellNum(); i++) {
-            XSSFCell cell = headerRow.getCell(i);
-            if (cell != null) {
-                String v = formatter.formatCellValue(cell).trim().toLowerCase();
-                if (!v.isEmpty()) {
-                    headersFound.add(v);
-                }
+        for (String cell : header) {
+            String v = cell.trim().toLowerCase();
+            if (!v.isEmpty()) {
+                headersFound.add(v);
             }
         }
         return headersFound;
@@ -2297,17 +2492,6 @@ public class VillageServiceImpl implements VillageService {
     }
 
     /**
-     * Returns the lowercase header string for the given column index from the header row.
-     */
-    private String getHeaderFromRowAndColumn(Row headerRow, int columnIndex, DataFormatter formatter) {
-        if (headerRow == null) {
-            return "";
-        }
-        Cell cell = headerRow.getCell(columnIndex);
-        return cell != null ? formatter.formatCellValue(cell).trim().toLowerCase() : "";
-    }
-
-    /**
      * Returns display values for the country, using a cache to avoid repeated getCountryDetails calls on frequent uploads.
      * Cache is bounded and shared across uploads to reduce service calls.
      */
@@ -2347,66 +2531,24 @@ public class VillageServiceImpl implements VillageService {
     }
 
     /**
-     * Calls display value API for the country (with caching) and checks that all "s" field values are present in the sheet headers.
-     * E.g. displayValues may be {"region": {"p": "Countries", "s": "Country"}} — we require "Country" (case-insensitive) in headers.
-     *
-     * @return true if the country has display values and all required labels were found in sheet headers; false if country has no display values (caller should use fixed header validation).
-     */
-    private boolean validateHeadersAgainstDisplayValues(XSSFSheet sheet, Long countryId, boolean isCommunity, DataFormatter formatter) {
-        try {
-            return validateDisplayValueHeadersOrFalse(sheet, countryId, isCommunity, formatter);
-        } catch (DataNotFoundException e) {
-            throw e;
-        } catch (Exception e) {
-            Logger.logError("Error validating headers against display values for countryId: " + countryId, e);
-            return false;
-        }
-    }
-
-    private boolean validateDisplayValueHeadersOrFalse(XSSFSheet sheet, Long countryId, boolean isCommunity, DataFormatter formatter) {
-        Map<String, Object> displayValues = getDisplayValuesForCountry(countryId);
-        if (displayValues.isEmpty()) {
-            return false;
-        }
-        List<String> requiredLabels = collectRequiredDisplayLabels(displayValues, isCommunity);
-        if (requiredLabels.isEmpty()) {
-            return false;
-        }
-        Set<String> headersFound = collectSheetHeaderLabels(sheet, formatter);
-        for (String label : requiredLabels) {
-            if (!headersFound.contains(label)) {
-                Logger.logError("Invalid hierarchy: required column from display values not found in file: " + label);
-                throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
-            }
-        }
-        return true;
-    }
-
-    /**
      * <p>
      * This method is used to validate the headers in sheet and its count.
      * </p>
      *
-     * @param sheet The Excel sheet to validate headers in.
+     * @param header The cells of the first row of the sheet, or {@code null} when the sheet has no header row.
      * @param requiredHeaders The set of required header names (case-insensitive). All must be present.
      * @param expectedHeaderCount The expected number of headers (including optional ones).
      * @throws DataNotFoundException throws when the header row is not found or does not match the expected headers.
      */
-    private void validateHeaders(XSSFSheet sheet, Set<String> requiredHeaders, int expectedHeaderCount) throws DataNotFoundException {
-        XSSFRow headerRow = sheet.getRow(AdminConstants.ZERO);
-        if (Objects.isNull(headerRow)) {
+    private void validateHeaders(List<String> header, Set<String> requiredHeaders, int expectedHeaderCount) throws DataNotFoundException {
+        if (Objects.isNull(header)) {
             Logger.logError("Header row is null or missing in Excel file");
             throw new DataNotFoundException(10003, AdminConstants.INVALID_HIERARCHY_MESSAGE);
         }
         Set<String> headersFound = new HashSet<>();
         int headerCount = AdminConstants.ZERO;
-        DataFormatter formatter = new DataFormatter();
-        for (int cellIndex = AdminConstants.ZERO; cellIndex < headerRow.getLastCellNum(); cellIndex++) {
-            XSSFCell cell = headerRow.getCell(cellIndex);
-            if (Objects.isNull(cell)) {
-                continue;
-            }
-            String cellValue = formatter.formatCellValue(cell).trim().toLowerCase();
+        for (String cell : header) {
+            String cellValue = cell.trim().toLowerCase();
             if (!cellValue.isEmpty()) {
                 headersFound.add(cellValue);
                 headerCount++;
@@ -2464,8 +2606,11 @@ public class VillageServiceImpl implements VillageService {
         List<Map<String, Object>> regionDetails = getRegionDetailsForDownload(countryId, searchTerm, divisionIds,
                 districtIds, chiefdomIds, villageIds);
 
-        try (Workbook workbook = new XSSFWorkbook();
-             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+        // Streaming workbook: only the last DOWNLOAD_ROW_ACCESS_WINDOW_SIZE rows are kept in memory, older rows are
+        // flushed to a temp file. Strings are written inline (no shared-strings table, which would stay in heap).
+        // The export only appends rows in order and never reads cells back, so it needs no random row access.
+        SXSSFWorkbook workbook = new SXSSFWorkbook(AdminConstants.DOWNLOAD_ROW_ACCESS_WINDOW_SIZE);
+        try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet(AdminConstants.WORKSHEET);
             boolean isCommunity = appTypes.stream().allMatch(Constants.APP_TYPE_COMMUNITY :: equals);
             Map<String, Object> displayValues = getDisplayValuesByCountryId(countryId);
@@ -2489,10 +2634,26 @@ public class VillageServiceImpl implements VillageService {
             }
             workbook.write(byteArrayOutputStream);
             Logger.logInfo("Excel file generated successfully.");
-            return byteArrayOutputStream.toByteArray();
+            // POI's streaming writer produces a zip layout strict readers (e.g. LibreOffice) reject; see the class doc
+            return OoxmlZipRepacker.repack(byteArrayOutputStream.toByteArray());
 
         } catch (IOException _) {
             throw new SpiceValidation(10004);
+        } finally {
+            disposeWorkbook(workbook);
+        }
+    }
+
+    /**
+     * Deletes the temp files behind a streaming workbook and releases it. Always runs, including when row population
+     * or writing fails; cleanup problems are logged and never mask the original outcome.
+     */
+    private static void disposeWorkbook(SXSSFWorkbook workbook) {
+        try {
+            workbook.dispose();
+            workbook.close();
+        } catch (IOException e) {
+            Logger.logWarn("Unable to close region export workbook: " + e.getMessage());
         }
     }
 

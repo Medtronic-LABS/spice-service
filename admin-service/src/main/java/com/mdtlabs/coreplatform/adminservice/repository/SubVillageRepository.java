@@ -200,14 +200,30 @@ public interface SubVillageRepository extends JpaRepository<SubVillage, Long> {
      * This method is used to validate code uniqueness within a village before creating or updating a sub village.
      * </p>
      *
-     * @param code     The code to check for uniqueness.
+     * <p>
+     * The {@code TRIM(sv.code) <> ''} predicate is redundant for a non-blank {@code code} but repeats the predicate of
+     * the partial unique index {@code sub_village_code_village_active_uidx}, which PostgreSQL needs in order to prove
+     * the index applies; without it every call is a sequential scan. Callers must therefore pass a non-blank code.
+     * </p>
+     *
+     * @param code     The non-blank code to check for uniqueness.
      * @param villageId The ID of the parent village.
      * @return true if the code exists, false otherwise.
      */
-    @Query("SELECT COUNT(sv) > 0 FROM SubVillage sv WHERE sv.code = :code AND sv.villageId = :villageId AND sv.isDeleted = false")
+    @Query("SELECT COUNT(sv) > 0 FROM SubVillage sv WHERE sv.code = :code AND sv.villageId = :villageId AND sv.isDeleted = false AND TRIM(sv.code) <> ''")
     boolean existsByCodeAndVillageId(@Param("code") String code, @Param(Constants.VILLAGE_ID) Long villageId);
 
-    SubVillage findByCodeAndVillageIdAndIsDeletedFalse(String code, Long villageId);
+    /**
+     * Finds the non-deleted sub village with the given non-blank code under a village. Carries the
+     * {@code TRIM(sv.code) <> ''} predicate of the partial unique index so that index is used (see
+     * {@link #existsByCodeAndVillageId}).
+     *
+     * @param code      The non-blank sub village code.
+     * @param villageId The ID of the parent village.
+     * @return the matching sub village, or null.
+     */
+    @Query("SELECT sv FROM SubVillage sv WHERE sv.code = :code AND sv.villageId = :villageId AND sv.isDeleted = false AND TRIM(sv.code) <> ''")
+    SubVillage findByCodeAndVillageIdAndIsDeletedFalse(@Param("code") String code, @Param(Constants.VILLAGE_ID) Long villageId);
 
     SubVillage findByNameIgnoreCaseAndVillageIdAndIsDeletedFalse(String name, Long villageId);
 

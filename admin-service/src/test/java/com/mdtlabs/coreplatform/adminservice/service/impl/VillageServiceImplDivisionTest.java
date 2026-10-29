@@ -62,7 +62,7 @@ class VillageServiceImplDivisionTest {
     void buildHeaderLabelsFromDisplayValues_includesDivisionKeysForCommunity() throws Exception {
         VillageServiceImpl service = new VillageServiceImpl(chiefdomRepository, countryRepository, districtRepository,
                 divisionRepository, organizationRepository, subVillageRepository, villageRepository, subVillageService,
-                redisTemplate, countryService, stringRedisTemplate, userServiceApiInterface);
+                redisTemplate, countryService, stringRedisTemplate, userServiceApiInterface, null);
         Method method = VillageServiceImpl.class.getDeclaredMethod("buildHeaderLabelsFromDisplayValues", Map.class, boolean.class);
         method.setAccessible(true);
 

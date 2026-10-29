@@ -90,6 +90,18 @@ app:
    # ES256 public key (base64-encoded X.509 DER) used to verify an inbound X-Internal-Assertion.
    internal-assertion-public-key: ${INTERNAL_ASSERTION_PUBLIC_KEY:}
 
+# Region Excel upload (POST /region-details/upload-file) limits. Files over a limit are rejected with HTTP 400.
+# The upload is synchronous: keep max-rows low enough that the slowest proxy/ingress timeout in front of this service
+# outlasts it (about 2 to 3 ms per row measured locally, so 100000 rows is roughly 3 to 5 minutes). Default must match
+# AdminConstants.DEFAULT_UPLOAD_MAX_ROWS.
+region:
+   upload:
+      max-file-size-bytes: ${REGION_UPLOAD_MAX_FILE_SIZE_BYTES:15728640}
+      max-rows: ${REGION_UPLOAD_MAX_ROWS:100000}
+      max-columns: ${REGION_UPLOAD_MAX_COLUMNS:50}
+      max-uncompressed-bytes: ${REGION_UPLOAD_MAX_UNCOMPRESSED_BYTES:536870912}
+      max-shared-strings-bytes: ${REGION_UPLOAD_MAX_SHARED_STRINGS_BYTES:33554432}
+
 cloud:
    aws:
      environment: ${AWS_ENVIRONMENT}

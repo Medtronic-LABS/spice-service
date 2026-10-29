@@ -490,4 +490,25 @@ class SubVillageRepositoryTest {
         assertEquals(1, result.size());
         assertEquals(30L, result.get(0).getId());
     }
+
+    /**
+     * The partial unique index {@code sub_village_code_village_active_uidx} only applies to queries that repeat its
+     * {@code btrim(code) <> ''} predicate; without it the upload path falls back to sequential scans.
+     */
+    @Test
+    void codeLookupQueries_repeatThePartialIndexPredicate() throws NoSuchMethodException {
+        String predicate = "TRIM(sv.code) <> ''";
+
+        String existsQuery = SubVillageRepository.class
+                .getMethod("existsByCodeAndVillageId", String.class, Long.class)
+                .getAnnotation(org.springframework.data.jpa.repository.Query.class).value();
+        String findQuery = SubVillageRepository.class
+                .getMethod("findByCodeAndVillageIdAndIsDeletedFalse", String.class, Long.class)
+                .getAnnotation(org.springframework.data.jpa.repository.Query.class).value();
+
+        assertTrue(existsQuery.contains(predicate));
+        assertTrue(existsQuery.contains("sv.isDeleted = false"));
+        assertTrue(findQuery.contains(predicate));
+        assertTrue(findQuery.contains("sv.isDeleted = false"));
+    }
 }
