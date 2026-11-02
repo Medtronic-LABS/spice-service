@@ -789,8 +789,20 @@ public class PatientServiceImpl implements PatientService {
         if (filtered.size() == response.getData().size()) {
             return;
         }
+        int removed = response.getData().size() - filtered.size();
         response.setData(filtered);
-        response.setTotalCount((long) filtered.size());
+        subtractRemovedFromFollowUpTotal(response, removed);
+    }
+
+    /**
+     * Drops only the rows removed from this page off the full-list total. Replacing the total
+     * with the filtered page size made a list of 52 look like 13 after one finished call.
+     */
+    private void subtractRemovedFromFollowUpTotal(ResponseListDTO<FollowUpListDTO> response, int removed) {
+        long currentTotal = Objects.nonNull(response.getTotalCount())
+                ? response.getTotalCount()
+                : (long) response.getData().size() + removed;
+        response.setTotalCount(Math.max(0L, currentTotal - removed));
     }
 
     private CallRegister pickBestCallRegister(FollowUpListDTO followUp, List<CallRegister> candidates) {
@@ -907,8 +919,11 @@ public class PatientServiceImpl implements PatientService {
                 .filter(followUp -> matchesRemainingAttemptsFilter(followUp, patientRequestDTO.getRemainingAttempts()))
                 .filter(followUp -> matchesDaysSinceLastCallFilter(followUp, daysSinceLastCallFilter))
                 .toList();
+        int removed = response.getData().size() - filtered.size();
         response.setData(filtered);
-        response.setTotalCount((long) filtered.size());
+        if (removed > 0) {
+            subtractRemovedFromFollowUpTotal(response, removed);
+        }
     }
 
     private void enrichFollowUpListWithLatestCallStatus(List<FollowUpListDTO> followUpList) {
