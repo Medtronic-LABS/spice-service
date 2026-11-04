@@ -430,12 +430,51 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     /**
      * {@inheritDoc}
      */
+    @Transactional(readOnly = true)
     public HealthFacilityRequestDTO getHealthFacilityByFhirId(RequestDTO requestDTO) {
         HealthFacility healthFacility = healthFacilityRepository.findByFhirIdAndIsDeletedFalseAndIsActiveTrue(requestDTO.getFhirId());
         if (Objects.isNull(healthFacility)) {
             throw new DataNotFoundException(27007);
         }
-        return new ModelMapper().map(healthFacility, HealthFacilityRequestDTO.class);
+        return mapToFacilityDetails(healthFacility);
+    }
+
+    /**
+     * Maps only the scalar fields and the eager geography of a facility. The linked villages and workflows
+     * are left out on purpose: mapping the whole entity loads health_facility_village on every call, and
+     * the callers (fhir-mapper patient id and registration) only need the chiefdom and district.
+     *
+     * @param healthFacility the facility entity
+     * @return the facility details without linked villages or workflows
+     */
+    private HealthFacilityRequestDTO mapToFacilityDetails(HealthFacility healthFacility) {
+        HealthFacilityRequestDTO facilityDetails = new HealthFacilityRequestDTO();
+        facilityDetails.setId(healthFacility.getId());
+        facilityDetails.setTenantId(healthFacility.getTenantId());
+        facilityDetails.setFhirId(healthFacility.getFhirId());
+        facilityDetails.setName(healthFacility.getName());
+        facilityDetails.setType(healthFacility.getType());
+        facilityDetails.setPhuFocalPersonName(healthFacility.getPhuFocalPersonName());
+        facilityDetails.setPhuFocalPersonNumber(healthFacility.getPhuFocalPersonNumber());
+        facilityDetails.setAddress(healthFacility.getAddress());
+        facilityDetails.setCityName(healthFacility.getCityName());
+        facilityDetails.setLatitude(healthFacility.getLatitude());
+        facilityDetails.setLongitude(healthFacility.getLongitude());
+        facilityDetails.setPostalCode(healthFacility.getPostalCode());
+        facilityDetails.setLanguage(healthFacility.getLanguage());
+        facilityDetails.setCountry(healthFacility.getCountry());
+        facilityDetails.setDistrict(healthFacility.getDistrict());
+        facilityDetails.setChiefdom(healthFacility.getChiefdom());
+        if (Objects.nonNull(healthFacility.getCulture())) {
+            // Copied so a lazy proxy is never handed to the JSON serialiser.
+            Culture culture = new Culture();
+            culture.setId(healthFacility.getCulture().getId());
+            culture.setName(healthFacility.getCulture().getName());
+            culture.setCode(healthFacility.getCulture().getCode());
+            culture.setAppTypes(healthFacility.getCulture().getAppTypes());
+            facilityDetails.setCultureId(culture);
+        }
+        return facilityDetails;
     }
 
     /**

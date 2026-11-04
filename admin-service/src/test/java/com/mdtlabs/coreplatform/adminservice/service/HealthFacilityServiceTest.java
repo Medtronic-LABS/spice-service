@@ -29,6 +29,7 @@ import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -897,10 +898,13 @@ class HealthFacilityServiceTest {
             HealthFacility healthFacility = TestDataProvider.getHealthFacility();
             
             when(healthFacilityRepository.findByFhirIdAndIsDeletedFalseAndIsActiveTrue(anyString())).thenReturn(healthFacility);
-            when(modelMapper.map(any(HealthFacility.class), eq(HealthFacilityRequestDTO.class))).thenReturn(new HealthFacilityRequestDTO());
 
             HealthFacilityRequestDTO result = healthFacilityService.getHealthFacilityByFhirId(requestDTO);
             assertNotNull(result);
+            assertEquals(healthFacility.getChiefdom(), result.getChiefdom());
+            assertEquals(healthFacility.getDistrict(), result.getDistrict());
+            assertEquals(healthFacility.getFhirId(), result.getFhirId());
+            assertNull(result.getLinkedVillageIds());
 
             // Test Case 2: Null health facility
             when(healthFacilityRepository.findByFhirIdAndIsDeletedFalseAndIsActiveTrue(anyString())).thenReturn(null);

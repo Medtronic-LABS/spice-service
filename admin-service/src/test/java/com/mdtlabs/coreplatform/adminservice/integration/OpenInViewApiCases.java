@@ -506,4 +506,43 @@ abstract class OpenInViewApiCases extends OpenInViewItBase {
         long eight = statementsFor("/medication/list", largeRequest);
         assertTrue(eight <= one + 1, "statements for 8 rows (" + eight + ") must not grow per row vs 1 row (" + one + ")");
     }
+
+    @Test
+    void facilityByFhirIdDoesNotLoadLinkedVillages() throws Exception {
+        HealthFacility facility = createFacility(createGeo(LINKED_VILLAGES), true);
+        String fhirId = uniqueName("fhir");
+        inTransaction(() -> {
+            entityManager.find(HealthFacility.class, facility.getId()).setFhirId(fhirId);
+            return null;
+        });
+        org.hibernate.stat.Statistics statistics = entityManager.getEntityManagerFactory()
+                .unwrap(org.hibernate.SessionFactory.class).getStatistics();
+        statistics.clear();
+        JsonNode body = okJson(post("/healthfacility/details-by-fhir-id", java.util.Map.of("fhirId", fhirId)));
+        assertFalse(body.get("chiefdom").isNull(), "chiefdom");
+        assertFalse(body.get("district").isNull(), "district");
+        assertEquals(0, statistics.getCollectionStatistics(HealthFacility.class.getName() + ".linkedVillages")
+                .getLoadCount(), "health_facility_village must not be read");
+    }
+
+    @Test
+    void facilityListFullStatementsDoNotGrowPerRow() throws Exception {
+        Geo small = createGeo(LINKED_VILLAGES);
+        createFacility(small, true);
+        Geo large = createGeo(LINKED_VILLAGES);
+        for (int i = 0; i < 8; i++) {
+            createFacility(large, true);
+        }
+        SearchRequestDTO smallRequest = new SearchRequestDTO();
+        smallRequest.setCountryId(small.country.getId());
+        smallRequest.setSearchTerm("");
+        smallRequest.setLimit(20);
+        SearchRequestDTO largeRequest = new SearchRequestDTO();
+        largeRequest.setCountryId(large.country.getId());
+        largeRequest.setSearchTerm("");
+        largeRequest.setLimit(20);
+        long one = statementsFor("/healthfacility/list-full", smallRequest);
+        long eight = statementsFor("/healthfacility/list-full", largeRequest);
+        assertTrue(eight <= one + 1, "statements for 8 rows (" + eight + ") must not grow per row vs 1 row (" + one + ")");
+    }
 }
