@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferPageDTO;
+import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferSearchDTO;
 import com.mdtlabs.coreplatform.spiceservice.membertransfer.service.MemberTransferService;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
@@ -47,8 +48,10 @@ public class MemberTransferController {
             @RequestParam(required = false) Long villageId, @RequestParam(defaultValue = "0") int skip,
             @RequestParam(defaultValue = "20") int limit, @RequestParam(required = false) String gender,
             @RequestParam(required = false) String ageRange, @RequestParam(required = false) String search) {
-        MemberTransferPageDTO page = memberTransferService.getMemberList(divisionId, districtId, upazilaId,
-                unionId, villageId, skip, limit, gender, ageRange, search);
+        MemberTransferPageDTO page = memberTransferService.getMemberList(MemberTransferSearchDTO.builder()
+                .divisionId(divisionId).districtId(districtId).upazilaId(upazilaId).unionId(unionId)
+                .villageId(villageId).skip(skip).limit(limit).gender(gender).ageRange(ageRange).search(search)
+                .build());
         return new SuccessResponse<>(SuccessCode.MEMBER_TRANSFER_MEMBER_LIST, page.getMembers(),
                 page.getTotalCount(), HttpStatus.OK);
     }

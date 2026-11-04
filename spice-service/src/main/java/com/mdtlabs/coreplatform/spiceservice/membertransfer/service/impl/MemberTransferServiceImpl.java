@@ -22,6 +22,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferAgeRange;
 import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferPageDTO;
+import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferSearchDTO;
 import com.mdtlabs.coreplatform.spiceservice.membertransfer.service.MemberTransferService;
 
 /**
@@ -56,33 +57,21 @@ public class MemberTransferServiceImpl implements MemberTransferService {
      * {@inheritDoc}
      */
     @Override
-    public MemberTransferPageDTO getMemberList(Long divisionId, Long districtId, Long upazilaId, Long unionId,
-                                               Long villageId, int skip, int limit, String gender,
-                                               String ageRange, String search) {
-        for (Long id : new Long[] {divisionId, districtId, upazilaId, unionId, villageId}) {
-            if (Objects.isNull(id) || id <= 0) {
-                throw new BadRequestException(ID_REQUIRED_CODE);
-            }
-        }
+    public MemberTransferPageDTO getMemberList(MemberTransferSearchDTO request) {
+        Long divisionId = request.getDivisionId();
+        Long districtId = request.getDistrictId();
+        Long upazilaId = request.getUpazilaId();
+        Long unionId = request.getUnionId();
+        Long villageId = request.getVillageId();
+        int skip = request.getSkip();
+        int limit = request.getLimit();
+        validateLocationIds(divisionId, districtId, upazilaId, unionId, villageId);
         if (skip < 0 || limit < 1 || limit > MAX_PAGE_SIZE) {
             throw new BadRequestException(INVALID_PAGING_CODE);
         }
-        String searchText = StringUtils.trimToNull(search);
-        if (Objects.nonNull(searchText) && searchText.length() > MAX_SEARCH_LENGTH) {
-            throw new BadRequestException(INVALID_SEARCH_CODE);
-        }
-        String genderCode = null;
-        if (StringUtils.isNotBlank(gender)) {
-            genderCode = gender.trim().toLowerCase(Locale.ROOT);
-            if (!GENDERS.contains(genderCode)) {
-                throw new BadRequestException(INVALID_GENDER_CODE);
-            }
-        }
-        MemberTransferAgeRange range = null;
-        if (StringUtils.isNotBlank(ageRange)) {
-            range = MemberTransferAgeRange.fromCode(ageRange)
-                    .orElseThrow(() -> new BadRequestException(INVALID_AGE_RANGE_CODE));
-        }
+        String searchText = toSearchText(request.getSearch());
+        String genderCode = toGenderCode(request.getGender());
+        MemberTransferAgeRange range = toAgeRange(request.getAgeRange());
         String token = CommonUtil.getAuthToken();
         Long tenantId = UserContextHolder.getUserDto().getTenantId();
         if (!Boolean.TRUE.equals(adminServiceApiInterface.validateRegionHierarchy(token, tenantId, divisionId,
@@ -99,6 +88,41 @@ public class MemberTransferServiceImpl implements MemberTransferService {
         populateShasthyaShebikaNames(page.getMembers(), token, tenantId);
         populateShasthyaKormiNames(page.getMembers(), token);
         return page;
+    }
+
+    private void validateLocationIds(Long... ids) {
+        for (Long id : ids) {
+            if (Objects.isNull(id) || id <= 0) {
+                throw new BadRequestException(ID_REQUIRED_CODE);
+            }
+        }
+    }
+
+    private String toSearchText(String search) {
+        String searchText = StringUtils.trimToNull(search);
+        if (Objects.nonNull(searchText) && searchText.length() > MAX_SEARCH_LENGTH) {
+            throw new BadRequestException(INVALID_SEARCH_CODE);
+        }
+        return searchText;
+    }
+
+    private String toGenderCode(String gender) {
+        if (StringUtils.isBlank(gender)) {
+            return null;
+        }
+        String genderCode = gender.trim().toLowerCase(Locale.ROOT);
+        if (!GENDERS.contains(genderCode)) {
+            throw new BadRequestException(INVALID_GENDER_CODE);
+        }
+        return genderCode;
+    }
+
+    private MemberTransferAgeRange toAgeRange(String ageRange) {
+        if (StringUtils.isBlank(ageRange)) {
+            return null;
+        }
+        return MemberTransferAgeRange.fromCode(ageRange)
+                .orElseThrow(() -> new BadRequestException(INVALID_AGE_RANGE_CODE));
     }
 
     private void populateShasthyaShebikaNames(List<MemberTransferMemberDTO> members, String token, Long tenantId) {

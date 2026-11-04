@@ -37,6 +37,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferMemberDTO;
 import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferPageDTO;
+import com.mdtlabs.coreplatform.spiceservice.membertransfer.dto.MemberTransferSearchDTO;
 import com.mdtlabs.coreplatform.spiceservice.membertransfer.service.impl.MemberTransferServiceImpl;
 
 @ExtendWith(MockitoExtension.class)
@@ -81,6 +82,11 @@ class MemberTransferServiceImplTest {
         return dto;
     }
 
+    private static MemberTransferSearchDTO.MemberTransferSearchDTOBuilder request() {
+        return MemberTransferSearchDTO.builder().divisionId(1L).districtId(2L).upazilaId(3L).unionId(4L).villageId(6L)
+                .skip(0).limit(20);
+    }
+
     private void hierarchyIsValid() {
         when(adminServiceApiInterface.validateRegionHierarchy(anyString(), anyLong(), anyLong(), anyLong(),
                 anyLong(), anyLong(), anyLong())).thenReturn(true);
@@ -100,7 +106,7 @@ class MemberTransferServiceImplTest {
         when(userServiceApiInterface.getUsersByIds("Bearer t", "mob", List.of(99L)))
                 .thenReturn(ResponseEntity.ok(List.of(sk)));
 
-        MemberTransferPageDTO result = service.getMemberList(1L, 2L, 3L, 4L, 6L, 20, 10, null, null, null);
+        MemberTransferPageDTO result = service.getMemberList(request().skip(20).limit(10).build());
 
         assertEquals(57, result.getTotalCount());
         assertEquals(2, result.getMembers().size());
@@ -115,13 +121,13 @@ class MemberTransferServiceImplTest {
         when(fhirServiceApiInterface.getMemberTransferMembers(anyString(), anyString(), anyLong(), anyLong(), anyLong(),
                 anyInt(), anyInt(), any(), any(), any(), any())).thenReturn(new MemberTransferPageDTO(List.of(), 0));
 
-        service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 20, " Female ", "19-35", null);
+        service.getMemberList(request().gender(" Female ").ageRange("19-35").build());
         verify(fhirServiceApiInterface).getMemberTransferMembers("Bearer t", "mob", 2L, 4L, 6L, 0, 20, "female", 19, 35, null);
 
-        service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 20, null, "61 ", null);
+        service.getMemberList(request().ageRange("61 ").build());
         verify(fhirServiceApiInterface).getMemberTransferMembers("Bearer t", "mob", 2L, 4L, 6L, 0, 20, null, 61, null, null);
 
-        service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 20, "other", "0-18", null);
+        service.getMemberList(request().gender("other").ageRange("0-18").build());
         verify(fhirServiceApiInterface).getMemberTransferMembers("Bearer t", "mob", 2L, 4L, 6L, 0, 20, "other", null, 18, null);
     }
 
@@ -131,18 +137,18 @@ class MemberTransferServiceImplTest {
         when(fhirServiceApiInterface.getMemberTransferMembers(anyString(), anyString(), anyLong(), anyLong(), anyLong(),
                 anyInt(), anyInt(), any(), any(), any(), any())).thenReturn(new MemberTransferPageDTO(List.of(), 0));
 
-        service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 20, null, null, "  Amina ");
+        service.getMemberList(request().search("  Amina ").build());
         verify(fhirServiceApiInterface).getMemberTransferMembers("Bearer t", "mob", 2L, 4L, 6L, 0, 20, null, null, null,
                 "Amina");
-        service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 20, null, null, "   ");
+        service.getMemberList(request().search("   ").build());
         verify(fhirServiceApiInterface).getMemberTransferMembers("Bearer t", "mob", 2L, 4L, 6L, 0, 20, null, null, null,
                 null);
     }
 
     @Test
     void tooLongSearchIsBadRequest() {
-        assertThrows(BadRequestException.class, () -> service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 20, null, null,
-                "x".repeat(101)));
+        MemberTransferSearchDTO request1 = request().search("x".repeat(101)).build();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request1));
     }
 
     @Test
@@ -151,7 +157,7 @@ class MemberTransferServiceImplTest {
         when(fhirServiceApiInterface.getMemberTransferMembers(anyString(), anyString(), anyLong(), anyLong(), anyLong(),
                 anyInt(), anyInt(), any(), any(), any(), any())).thenReturn(new MemberTransferPageDTO(List.of(), 40));
 
-        MemberTransferPageDTO result = service.getMemberList(1L, 2L, 3L, 4L, 6L, 100, 20, null, null, null);
+        MemberTransferPageDTO result = service.getMemberList(request().skip(100).build());
         assertTrue(result.getMembers().isEmpty());
         assertEquals(40, result.getTotalCount());
         verify(userServiceApiInterface, never()).getUsersByIds(any(), any(), anyList());
@@ -162,27 +168,36 @@ class MemberTransferServiceImplTest {
         when(adminServiceApiInterface.validateRegionHierarchy(anyString(), anyLong(), eq(1L), eq(2L), eq(3L),
                 eq(4L), eq(6L))).thenReturn(false);
 
-        assertThrows(BadRequestException.class, () -> service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 20, null, null, null));
+        MemberTransferSearchDTO request1 = request().build();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request1));
         verify(fhirServiceApiInterface, never()).getMemberTransferMembers(any(), any(), anyLong(), anyLong(), anyLong(),
                 anyInt(), anyInt(), any(), any(), any(), any());
     }
 
     @Test
     void anyMissingLocationIdIsBadRequest() {
-        assertThrows(BadRequestException.class, () -> service.getMemberList(null, 2L, 3L, 4L, 6L, 0, 20, null, null, null));
-        assertThrows(BadRequestException.class, () -> service.getMemberList(1L, 2L, 3L, 4L, null, 0, 20, null, null, null));
-        assertThrows(BadRequestException.class, () -> service.getMemberList(1L, 2L, 3L, 4L, 0L, 0, 20, null, null, null));
+        MemberTransferSearchDTO request1 = request().divisionId(null).build();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request1));
+        MemberTransferSearchDTO request2 = request().villageId(null).build();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request2));
+        MemberTransferSearchDTO request3 = request().villageId(0L).build();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request3));
         verify(adminServiceApiInterface, never()).validateRegionHierarchy(any(), any(), any(), any(), any(), any(),
                 any());
     }
 
     @Test
     void invalidPagingGenderOrAgeRangeIsBadRequest() {
-        assertThrows(BadRequestException.class, () -> service.getMemberList(1L, 2L, 3L, 4L, 6L, -1, 20, null, null, null));
-        assertThrows(BadRequestException.class, () -> service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 0, null, null, null));
-        assertThrows(BadRequestException.class, () -> service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 101, null, null, null));
-        assertThrows(BadRequestException.class, () -> service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 20, "x", null, null));
-        assertThrows(BadRequestException.class, () -> service.getMemberList(1L, 2L, 3L, 4L, 6L, 0, 20, null, "5-9", null));
+        MemberTransferSearchDTO request1 = request().skip(-1).build();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request1));
+        MemberTransferSearchDTO request2 = request().limit(0).build();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request2));
+        MemberTransferSearchDTO request3 = request().limit(101).build();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request3));
+        MemberTransferSearchDTO request4 = request().gender("x").build();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request4));
+        MemberTransferSearchDTO request5 = request().ageRange("5-9").build();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request5));
         verify(adminServiceApiInterface, never()).validateRegionHierarchy(any(), any(), any(), any(), any(), any(),
                 any());
     }

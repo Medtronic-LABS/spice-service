@@ -1781,7 +1781,9 @@ public class FollowUpServiceImpl implements FollowUpService {
         if (Objects.isNull(followUpDetail.getVillageName())) {
             followUpDetail.setVillageName(stringOrNull(callRegister, FieldConstants.VILLAGE_NAME));
         }
-        followUpDetail.setIsWrongNumber(booleanOrNull(callRegister, FieldConstants.IS_WRONG_NUMBER));
+        Object isWrongNumber = callRegister.get(FieldConstants.IS_WRONG_NUMBER);
+        followUpDetail.setIsWrongNumber(Objects.isNull(isWrongNumber) ? null
+                : Boolean.valueOf(isWrongNumber.toString()));
     }
 
     private String stringOrNull(Map<String, Object> callRegister, String field) {
@@ -1790,14 +1792,6 @@ public class FollowUpServiceImpl implements FollowUpService {
             return null;
         }
         return value.toString();
-    }
-
-    private Boolean booleanOrNull(Map<String, Object> callRegister, String field) {
-        Object value = callRegister.get(field);
-        if (Objects.isNull(value)) {
-            return null;
-        }
-        return Boolean.parseBoolean(value.toString());
     }
 
     /**
