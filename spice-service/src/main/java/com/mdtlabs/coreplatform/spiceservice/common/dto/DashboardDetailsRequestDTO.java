@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import lombok.Data;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -49,4 +50,12 @@ public class DashboardDetailsRequestDTO {
      * valid only together with {@link #skId}.
      */
     private Long ssId;
+
+    /**
+     * Chiefdom village ids that scope the diagnosis counts on {@code /screening/dashboard-count}.
+     * This is an internal hand-off to fhir-mapper, not a client input: the screening service
+     * overwrites whatever the client sent, so a caller cannot widen the patient scope. Null or empty
+     * means no community scope and the diagnosis counts stay zero.
+     */
+    private List<Long> villageIds;
 }

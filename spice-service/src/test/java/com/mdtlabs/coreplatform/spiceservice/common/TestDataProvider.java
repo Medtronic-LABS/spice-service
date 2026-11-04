@@ -126,6 +126,7 @@ public class TestDataProvider {
         userContextDTO.setRoles(List.of(role));
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         commonUtil.when(CommonUtil::getClient).thenReturn("mob");
+        commonUtil.when(CommonUtil::getTenantId).thenReturn(userContextDTO.getTenantId());
         userSelectedTenantContextHolder.when(UserSelectedTenantContextHolder::get).thenReturn(1L);
         userTenantsContextHolder.when(UserTenantsContextHolder::get).thenReturn(List.of(1L));
         userContextHolder.when(UserContextHolder::getUserDto).thenReturn(userContextDTO);

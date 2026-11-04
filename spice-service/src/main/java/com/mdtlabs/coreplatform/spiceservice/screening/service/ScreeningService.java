@@ -23,6 +23,11 @@ public interface ScreeningService {
      * Method used to get the patient count for user using fhir id.
      * <p/>
      *
+     * <p>
+     * For the NURSE role the result also carries the Hypertension Only, Diabetes Only and Both counts
+     * of patients registered in the request's date range, scoped to the tenant's facility chiefdom.
+     * <p/>
+     *
      * @param request Patient request DTO
      * @return {@link DashboardDetails} Patient count like screened, enrolled and assessed information.
      */

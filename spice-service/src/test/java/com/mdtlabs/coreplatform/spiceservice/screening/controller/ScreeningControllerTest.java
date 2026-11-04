@@ -1,11 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 
+import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.spiceservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.spiceservice.screening.service.ScreeningService;
 
-import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -46,6 +46,30 @@ class ScreeningControllerTest {
         //then
         SuccessResponse<DashboardDetails> response = screeningController.getCountOfUser(request);
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void getCountOfUserReturnsTheEncounterAndDiagnosisCountsFromOneResponse() {
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        DashboardDetails details = new DashboardDetails();
+        details.setRegistered(12);
+        details.setMedicalReview(4);
+        details.setHypertensionOnly(3L);
+        details.setDiabetesOnly(2L);
+        details.setHypertensionAndDiabetes(2L);
+        when(screeningService.getPatientCountOfUsers(request)).thenReturn(details);
+
+        SuccessResponse<DashboardDetails> response = screeningController.getCountOfUser(request);
+
+        SuccessMessage<?> body = (SuccessMessage<?>) response.getBody();
+        DashboardDetails entity = (DashboardDetails) body.getEntity();
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertEquals(12, entity.getRegistered());
+        Assertions.assertEquals(4, entity.getMedicalReview());
+        Assertions.assertEquals(3L, entity.getHypertensionOnly());
+        Assertions.assertEquals(2L, entity.getDiabetesOnly());
+        Assertions.assertEquals(2L, entity.getHypertensionAndDiabetes());
+        Assertions.assertEquals(6005, SuccessCode.PATIENTS_COUNT_FETCHED.getKey());
     }
 
     @Test

@@ -58,6 +58,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.impl.PatientServiceImpl;
 
 /**
@@ -80,6 +81,9 @@ class PatientServiceTest {
 
     @Mock
     private AdminServiceApiInterface adminServiceApiInterface;
+
+    @Mock
+    private CommunityChiefdomVillageResolver communityChiefdomVillageResolver;
 
     @Mock
     private FollowUpService followUpService;
@@ -238,23 +242,61 @@ class PatientServiceTest {
     void getPatientList() {
         //given
         TestDataProvider.init();
+        SelectedAppTypeContextHolder.clear();
         PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
         patientRequestDTO.setTenantId(TestConstants.ONE);
-        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
-        healthFacility.getChiefdom().setId(TestConstants.ONE);
-        Long chiefdomId = healthFacility.getChiefdom().getId();
         TestDataProvider.getStaticMock();
 
         //when
-        when(adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), TestConstants.ONE)).thenReturn(healthFacility);
-        when(adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                Map.of(Constants.CHIEFDOM_ID, chiefdomId))).thenReturn(List.of(TestDataProvider.getVillage()));
-        when(fhirServiceApiInterface.getPatientDetails(CommonUtil.getAuthToken(), CommonUtil.getClient(), new PatientDTO())).thenReturn(new PatientDetailsDTO());
+        when(communityChiefdomVillageResolver.resolveVillageIds(TestConstants.ONE))
+                .thenReturn(List.of(TestDataProvider.getVillage().getId()));
+        when(fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO))
+                .thenReturn(new HashMap<>());
 
         //then
         Map<String, Object> response = patientService.getPatientList(patientRequestDTO);
         Assertions.assertNotNull(response);
+        Assertions.assertEquals(List.of(TestDataProvider.getVillage().getId()), patientRequestDTO.getVillageIds());
+        verify(fhirServiceApiInterface).getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
         TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getPatientListDoesNotSearchWhenChiefdomScopeIsEmpty() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        SelectedAppTypeContextHolder.clear();
+        PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setTenantId(TestConstants.ONE);
+        when(communityChiefdomVillageResolver.resolveVillageIds(TestConstants.ONE)).thenReturn(List.of());
+
+        SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
+                () -> patientService.getPatientList(patientRequestDTO));
+
+        Assertions.assertEquals(1007, exception.getCode());
+        verify(fhirServiceApiInterface, never()).getPatientList(anyString(), anyString(), any());
+        verify(fhirServiceApiInterface, never()).getPatientNcdList(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getPatientListForNonCommunityDoesNotUseTheCommunityVillageScope() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        PatientRequestDTO patientRequestDTO = new PatientRequestDTO();
+        patientRequestDTO.setTenantId(TestConstants.ONE);
+        SelectedAppTypeContextHolder.set(Constants.NON_COMMUNITY);
+        when(fhirServiceApiInterface.getPatientNcdList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO))
+                .thenReturn(new HashMap<>());
+        try {
+            Map<String, Object> response = patientService.getPatientList(patientRequestDTO);
+            Assertions.assertNotNull(response);
+            verify(communityChiefdomVillageResolver, never()).resolveVillageIds(any());
+            verify(fhirServiceApiInterface, never()).getPatientList(anyString(), anyString(), any());
+        } finally {
+            SelectedAppTypeContextHolder.clear();
+            TestDataProvider.cleanUp();
+        }
     }
 
     @Test

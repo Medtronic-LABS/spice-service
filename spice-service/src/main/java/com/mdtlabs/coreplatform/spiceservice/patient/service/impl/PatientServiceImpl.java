@@ -78,6 +78,7 @@ import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterDet
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patient.repository.WgsDataRepository;
+import com.mdtlabs.coreplatform.spiceservice.patient.service.CommunityChiefdomVillageResolver;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
@@ -124,6 +125,8 @@ public class PatientServiceImpl implements PatientService {
 
     private final StaticDataService staticDataService;
 
+    private final CommunityChiefdomVillageResolver communityChiefdomVillageResolver;
+
     @Value("${app.followup-call-attempts:5}")
     private int followUpCallAttempts;
 
@@ -145,7 +148,8 @@ public class PatientServiceImpl implements PatientService {
     public PatientServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, AdminServiceApiInterface adminServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository, CallRegisterDetailRepository callRegisterDetailRepository, WgsDataRepository wgsDataRepository,
                               PatientTransferRepository patientTransferRepository, PatientStatusService patientStatusService,
                               RxBuddyServiceImpl rxBuddyService, UserServiceApiInterface userServiceApiInterface,
-                              StaticDataService staticDataService) {
+                              StaticDataService staticDataService,
+                              CommunityChiefdomVillageResolver communityChiefdomVillageResolver) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.adminServiceApiInterface = adminServiceApiInterface;
         this.followUpService = followUpService;
@@ -157,6 +161,7 @@ public class PatientServiceImpl implements PatientService {
         this.patientStatusService = patientStatusService;
         this.userServiceApiInterface = userServiceApiInterface;
         this.staticDataService = staticDataService;
+        this.communityChiefdomVillageResolver = communityChiefdomVillageResolver;
     }
 
     /**
@@ -314,16 +319,11 @@ public class PatientServiceImpl implements PatientService {
         if (Constants.NON_COMMUNITY.equalsIgnoreCase(SelectedAppTypeContextHolder.get())) {
             return fhirServiceApiInterface.getPatientNcdList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
         }
-        Long chiefdomId = null;
-        if (Objects.nonNull(patientRequestDTO.getTenantId())) {
-            HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), patientRequestDTO.getTenantId());
-            if (Objects.nonNull(healthFacility)) {
-                chiefdomId = healthFacility.getChiefdom().getId();
-            }
+        List<Long> villageIds = communityChiefdomVillageResolver.resolveVillageIds(patientRequestDTO.getTenantId());
+        if (villageIds.isEmpty()) {
+            throw new SpiceValidation(1007);
         }
-        List<VillageDTO> villages = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                Map.of(Constants.CHIEFDOM_ID, chiefdomId));
-        patientRequestDTO.setVillageIds(villages.stream().map(VillageDTO::getId).toList());
+        patientRequestDTO.setVillageIds(villageIds);
         return fhirServiceApiInterface.getPatientList(CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
     }
 

@@ -79,6 +79,10 @@ app:
    auth-service: ${AUTH_SERVICE}
    admin-service: ${ADMIN_SERVICE}
    user-service: ${USER_SERVICE}
+   # In-process cache of the facility -> chiefdom -> villages lookups made through admin-service (Nurse
+   # Dashboard diagnosis KPIs and My Patient). 0 disables it. A facility or chiefdom change is seen after the TTL.
+   community-village-scope-cache-ttl-seconds: ${COMMUNITY_VILLAGE_SCOPE_CACHE_TTL_SECONDS:300}
+   community-village-scope-cache-max-entries: ${COMMUNITY_VILLAGE_SCOPE_CACHE_MAX_ENTRIES:500}
    # ES256 public key (base64-encoded X.509 DER) used to verify an inbound X-Internal-Assertion.
    internal-assertion-public-key: ${INTERNAL_ASSERTION_PUBLIC_KEY:}
    successful-call-attempts: ${SUCCESSFUL_CALL_ATTEMPTS:3}
