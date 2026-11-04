@@ -22,11 +22,14 @@ public interface DeviceDetailsService {
      * </p>
      *
      * @param deviceDetails The {@link DeviceDetails} object to be validated.
+     * @param appVersion    Value of the {@code App-Version} request header, may be null.
+     * @param headerDeviceId Value of the {@code X-Device-Id} (or legacy {@code deviceId}) request header.
      * @return A {@link Map} with validation results. The map keys are validation criteria
      *         (such as field names), and the values represent validation error codes or
      *         success indicators (such as error counts or flags).
      */
-    public Map<String, Long> validateDeviceDetails(DeviceDetails deviceDetails);
+    public Map<String, Long> validateDeviceDetails(DeviceDetails deviceDetails, String appVersion,
+            String headerDeviceId);
 
     /**
      * <p>

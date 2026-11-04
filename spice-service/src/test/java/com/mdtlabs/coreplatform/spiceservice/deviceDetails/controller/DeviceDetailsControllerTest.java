@@ -18,6 +18,7 @@ import org.modelmapper.ModelMapper;
 
 import java.util.Map;
 
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -36,8 +37,20 @@ class DeviceDetailsControllerTest {
     @Test
     void validateDeviceDetails() {
         DeviceDetailsDTO deviceDetailsDTO = new DeviceDetailsDTO();
-        when(deviceDetailsService.validateDeviceDetails(modelMapper.map(deviceDetailsDTO, DeviceDetails.class))).thenReturn(Map.of());
-        deviceDetailsController.validateDeviceDetails(deviceDetailsDTO);
+        DeviceDetails entity = new DeviceDetails();
+        when(modelMapper.map(deviceDetailsDTO, DeviceDetails.class)).thenReturn(entity);
+        when(deviceDetailsService.validateDeviceDetails(entity, "2.4.1", "dev-1")).thenReturn(Map.of("id", 1L));
+        deviceDetailsController.validateDeviceDetails(deviceDetailsDTO, "2.4.1", "dev-1", null);
+        verify(deviceDetailsService).validateDeviceDetails(entity, "2.4.1", "dev-1");
+    }
+
+    @Test
+    void validateDeviceDetailsFallsBackToLegacyDeviceIdHeader() {
+        DeviceDetailsDTO deviceDetailsDTO = new DeviceDetailsDTO();
+        DeviceDetails entity = new DeviceDetails();
+        when(modelMapper.map(deviceDetailsDTO, DeviceDetails.class)).thenReturn(entity);
+        deviceDetailsController.validateDeviceDetails(deviceDetailsDTO, null, " ", "legacy-1");
+        verify(deviceDetailsService).validateDeviceDetails(entity, null, "legacy-1");
     }
 
     @Test

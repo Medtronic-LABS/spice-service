@@ -1,6 +1,11 @@
 package com.mdtlabs.coreplatform.spiceservice.devicedetails.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.DeviceDetails;
@@ -20,28 +25,34 @@ public interface DeviceDetailsRepository extends JpaRepository<DeviceDetails, Lo
 
 
     /**
-     * <p>
-     * Finds a device's details based on the specified user ID, tenant ID, device ID,
-     * and ensures the device is not deleted and is active.
-     * </p>
-     *
-     * @param userId The ID of the user associated with the device.
-     * @param tenantId The ID of the tenant associated with the device.
-     * @param deviceId The unique identifier of the device.
-     * @return A {@link DeviceDetails} object containing the details of the device
-     *         if found, or null if no matching device is found.
-     */
-    DeviceDetails findByUserIdAndTenantIdAndDeviceIdAndIsDeletedFalseAndIsActiveTrue(Long userId, Long tenantId, String deviceId);
-
-    /**
-     * <p>
-     * Retrieves the device details based on the specified reference ID,
-     * ensuring the device is not deleted and is currently active.
-     * </p>
+     * Retrieves the latest device details row for the reference ID. Rows are inserted on every login and
+     * older ones are deactivated, so the row is looked up regardless of its active flag: data encrypted
+     * under an older reference ID must stay readable.
      *
      * @param refId The reference ID associated with the device.
-     * @return A {@link DeviceDetails} object containing the details of the device
-     *         if found, or null if no matching device is found.
+     * @return the latest matching {@link DeviceDetails}, or null if none exists.
      */
-    DeviceDetails findByRefIdAndIsDeletedFalseAndIsActiveTrue(String refId);
+    DeviceDetails findFirstByRefIdAndIsDeletedFalseOrderByIdDesc(String refId);
+
+    /**
+     * Marks every active row of the user inactive (device binding keeps one active row per user).
+     *
+     * @param userId The user whose rows are retired.
+     * @return the number of rows deactivated
+     */
+    @Modifying
+    @Query("UPDATE DeviceDetails d SET d.isActive = false, d.updatedAt = CURRENT_TIMESTAMP "
+            + "WHERE d.userId = :userId AND d.isActive = true AND d.isDeleted = false")
+    int deactivateActiveByUserId(@Param("userId") Long userId);
+
+    /**
+     * The user's active, non-deleted device rows (at most one, enforced by a unique index).
+     */
+    List<DeviceDetails> findByUserIdAndIsActiveTrueAndIsDeletedFalse(Long userId);
+
+    /**
+     * Whether the device is active for a user other than the given one. The device id is compared
+     * case-insensitively.
+     */
+    boolean existsByDeviceIdIgnoreCaseAndIsActiveTrueAndIsDeletedFalseAndUserIdNot(String deviceId, Long userId);
 }

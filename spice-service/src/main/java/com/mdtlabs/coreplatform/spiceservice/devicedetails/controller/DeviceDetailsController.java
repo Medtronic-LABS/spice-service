@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.devicedetails.controller;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,9 +11,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.annotations.TenantValidation;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.DeviceDetailsDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.DeviceDetails;
@@ -43,13 +46,21 @@ public class DeviceDetailsController {
      * This method is used to validate device details.
      *
      * @param deviceDetailsDto - device details entity
+     * @param appVersion - App-Version request header, stored to identify the app build
+     * @param deviceIdHeader - X-Device-Id header the user logged in with; the body device id must match it
      * @return deviseDetails Entity.
      */
     @PostMapping
     @TenantValidation
-    public SuccessResponse<Map<String, Long>> validateDeviceDetails(@RequestBody DeviceDetailsDTO deviceDetailsDto) {
+    public SuccessResponse<Map<String, Long>> validateDeviceDetails(@RequestBody DeviceDetailsDTO deviceDetailsDto,
+            @RequestHeader(value = Constants.APP_VERSION, required = false) String appVersion,
+            @RequestHeader(value = Constants.HEADER_DEVICE_ID, required = false) String deviceIdHeader,
+            @RequestHeader(value = Constants.HEADER_DEVICE_ID_LEGACY, required = false) String legacyDeviceIdHeader) {
+        String headerDeviceId = Objects.isNull(deviceIdHeader) || deviceIdHeader.isBlank()
+                ? legacyDeviceIdHeader : deviceIdHeader;
         return new SuccessResponse<>(SuccessCode.DEVICE_DETAILS_SAVE,
-                deviceDetailsService.validateDeviceDetails(modelMapper.map(deviceDetailsDto, DeviceDetails.class)),
+                deviceDetailsService.validateDeviceDetails(modelMapper.map(deviceDetailsDto, DeviceDetails.class),
+                        appVersion, headerDeviceId),
                 HttpStatus.CREATED);
     }
 
