@@ -24,13 +24,15 @@ public class SkDashboardServiceCountDTO {
 
     private long ancServices;
 
-    private long pregnancyWomenIdentifiedLessThan4MonthsAndGotAnc;
+    private long pwRegisteredWithIn3AndReceivedAnc;
 
     private long threeOrMoreAncServices;
 
     private long pregnancyOutcome;
 
-    private long pncServices;
+    private long pncWithin72Hours;
+
+    private long pncAfter72Hours;
 
     private long highriskPregnantWomen;
 
