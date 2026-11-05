@@ -50,6 +50,24 @@ public interface UserServiceApiInterface {
             @RequestHeader(Constants.CLIENT) String client, @PathVariable(Constants.ID) Long userId);
 
     /**
+     * <p>
+     * Fetches a user by their ID, optionally skipping user-service's Shasthya Shebika enrichment
+     * (which calls back into admin-service).
+     * </p>
+     *
+     * @param authorization           The authorization token required to access the user-service.
+     * @param client                  The client identifier making the request.
+     * @param userId                  The ID of the user to be fetched.
+     * @param includeShasthyaShebikas Whether user-service should populate Shasthya Shebikas for SK users.
+     * @return A SuccessResponse containing the UserResponseDTO of the fetched user and the HTTP status.
+     */
+    @PostMapping("user/details/{id}")
+    public ResponseEntity<SuccessMessage<UserResponseDTO>> getUserById(
+            @RequestHeader(Constants.AUTHORIZATION) String authorization,
+            @RequestHeader(Constants.CLIENT) String client, @PathVariable(Constants.ID) Long userId,
+            @RequestParam("includeShasthyaShebikas") boolean includeShasthyaShebikas);
+
+    /**
      * Adds a new administrator user.
      * <p>
      * This method sends a POST request to the user-service to add a new administrator user with the provided details.
@@ -69,6 +87,24 @@ public interface UserServiceApiInterface {
                                                     @RequestHeader(Constants.CLIENT) String client, @RequestBody UserRequestDTO request);
 
     /**
+     * Adds a new administrator user, optionally skipping user-service's Shasthya Shebika enrichment of the
+     * response (which calls back into admin-service).
+     *
+     * @param authorization           The authorization token required to access the user-service.
+     * @param cookie                  The authorization cookie required to access the user-service.
+     * @param client                  The client identifier making the request.
+     * @param includeShasthyaShebikas Whether user-service should populate Shasthya Shebikas in the response.
+     * @param request                 The details of the administrator user to be added.
+     * @return A {@link ResponseEntity} containing the added {@link UserResponseDTO} with the user's details.
+     */
+    @PostMapping("/organization/add-user")
+    public ResponseEntity<UserResponseDTO> addAdmin(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                    @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
+                                                    @RequestHeader(Constants.CLIENT) String client,
+                                                    @RequestParam("includeShasthyaShebikas") boolean includeShasthyaShebikas,
+                                                    @RequestBody UserRequestDTO request);
+
+    /**
      * Updates an existing administrator user's details.
      * <p>
      * This method sends a POST request to the user-service to update an existing administrator user with the provided details.
@@ -85,6 +121,24 @@ public interface UserServiceApiInterface {
     public ResponseEntity<UserResponseDTO> updateAdmin(@RequestHeader(Constants.AUTHORIZATION) String authorization,
                                                        @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
                                                        @RequestHeader(Constants.CLIENT) String client, @RequestBody UserRequestDTO request);
+
+    /**
+     * Updates an existing administrator user's details, optionally skipping user-service's Shasthya Shebika
+     * enrichment of the response (which calls back into admin-service).
+     *
+     * @param authorization           The authorization token required to access the user-service.
+     * @param cookie                  The authorization cookie required to access the user-service.
+     * @param client                  The client identifier making the request.
+     * @param includeShasthyaShebikas Whether user-service should populate Shasthya Shebikas in the response.
+     * @param request                 The updated details of the administrator user.
+     * @return A {@link ResponseEntity} containing the updated {@link UserResponseDTO} with the user's details.
+     */
+    @PostMapping("/organization/update-user")
+    public ResponseEntity<UserResponseDTO> updateAdmin(@RequestHeader(Constants.AUTHORIZATION) String authorization,
+                                                       @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
+                                                       @RequestHeader(Constants.CLIENT) String client,
+                                                       @RequestParam("includeShasthyaShebikas") boolean includeShasthyaShebikas,
+                                                       @RequestBody UserRequestDTO request);
 
     /**
      * Removes an administrator user.
