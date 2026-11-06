@@ -4,10 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 
@@ -15,18 +12,13 @@ import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.rest.client.api.IGenericClient;
 import ca.uhn.fhir.rest.client.interceptor.SimpleRequestHeaderInterceptor;
-import org.cqframework.cql.cql2elm.CqlTranslatorOptions;
+import org.cqframework.cql.cql2elm.CqlCompilerOptions;
+import org.cqframework.cql.cql2elm.LibraryManager;
 import org.cqframework.cql.cql2elm.ModelManager;
-import org.cqframework.cql.cql2elm.model.Model;
-import org.hl7.elm.r1.VersionedIdentifier;
+import org.cqframework.cql.cql2elm.StringLibrarySourceProvider;
+import org.cqframework.cql.cql2elm.quick.FhirLibrarySourceProvider;
 import org.hl7.fhir.r4.model.Bundle;
-import org.opencds.cqf.cql.engine.execution.LibraryLoader;
-import org.opencds.cqf.cql.evaluator.cql2elm.content.InMemoryLibraryContentProvider;
-import org.opencds.cqf.cql.evaluator.cql2elm.content.LibraryContentProvider;
-import org.opencds.cqf.cql.evaluator.cql2elm.content.fhir.EmbeddedFhirLibraryContentProvider;
-import org.opencds.cqf.cql.evaluator.cql2elm.model.CacheAwareModelManager;
-import org.opencds.cqf.cql.evaluator.engine.execution.TranslatingLibraryLoader;
-import org.opencds.cqf.cql.evaluator.fhir.DirectoryBundler;
+import org.opencds.cqf.fhir.utility.DirectoryBundler;
 import org.springframework.stereotype.Component;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -161,20 +153,19 @@ public class CqlUtils {
 
     /**
      * <p>
-     * This method is used to create a LibraryLoader for the given libraries.
+     * This method is used to create a LibraryManager that translates the given CQL libraries.
+     * Compiled libraries are cached by the manager, so it should be reused across evaluations.
      * </p>
      *
-     * @param libraries the libraries to build the library loader.
-     * @return the library loader.
+     * @param libraries the CQL source of the libraries to load.
+     * @return the library manager.
      */
-    public static LibraryLoader buildLibraryLoader(List<String> libraries) {
-        // Set up LibraryLoader that translates from CQL
-        Map<VersionedIdentifier, Model> modelCache = new HashMap<>();
-        ModelManager modelManager = new CacheAwareModelManager(modelCache);
-        List<LibraryContentProvider> contentProviders = new ArrayList<>();
-        contentProviders.add(new InMemoryLibraryContentProvider(libraries));
-        contentProviders.add(new EmbeddedFhirLibraryContentProvider());
-        return new TranslatingLibraryLoader(modelManager, contentProviders, CqlTranslatorOptions.defaultOptions());
+    public static LibraryManager buildLibraryManager(List<String> libraries) {
+        LibraryManager libraryManager = new LibraryManager(new ModelManager(), CqlCompilerOptions.defaultOptions());
+        libraryManager.getLibrarySourceLoader().registerProvider(new StringLibrarySourceProvider(libraries));
+        // Fallback for FHIRHelpers and other libraries shipped with the translator
+        libraryManager.getLibrarySourceLoader().registerProvider(new FhirLibrarySourceProvider());
+        return libraryManager;
     }
 
     /**

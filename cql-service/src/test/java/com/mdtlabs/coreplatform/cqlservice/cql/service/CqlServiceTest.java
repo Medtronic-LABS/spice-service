@@ -30,7 +30,7 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.opencds.cqf.cql.engine.execution.InMemoryLibraryLoader;
+import org.cqframework.cql.cql2elm.LibraryManager;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -65,13 +65,13 @@ class CqlServiceTest {
         ReflectionTestUtils.setField(cqlService, "cqlPath", TestConstants.FILE_PATH);
         ReflectionTestUtils.setField(cqlService, "valuesetPath", TestConstants.FILE_PATH);
         cqlUtilsMockedStatic = Mockito.mockStatic(CqlUtils.class);
-        InMemoryLibraryLoader inMemoryLibraryLoader = Mockito.mock(InMemoryLibraryLoader.class);
+        LibraryManager libraryManager = Mockito.mock(LibraryManager.class);
 
         //when
         cqlUtilsMockedStatic.when(CqlUtils::getFhirContext).thenReturn(FhirContext.forCached(FhirVersionEnum.R4));
         cqlUtilsMockedStatic.when(() -> CqlUtils.getCqlFiles(TestConstants.FILE_PATH)).thenReturn(new ArrayList<>());
-        cqlUtilsMockedStatic.when(() -> CqlUtils.buildLibraryLoader(new ArrayList<>()))
-                .thenReturn(inMemoryLibraryLoader);
+        cqlUtilsMockedStatic.when(() -> CqlUtils.buildLibraryManager(new ArrayList<>()))
+                .thenReturn(libraryManager);
         cqlUtilsMockedStatic.when(() -> CqlUtils.getTerminologyResourceBundle(TestConstants.FILE_PATH))
                 .thenReturn(new Bundle());
         cqlUtilsMockedStatic.when(() -> CqlUtils.getIdFromHistoryUrl(any(String.class))).thenReturn(TestConstants.ONE);

@@ -15,7 +15,7 @@ import ca.uhn.fhir.rest.client.api.IGenericClient;
 import ca.uhn.fhir.util.BundleUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.cqframework.cql.elm.execution.VersionedIdentifier;
+import org.cqframework.cql.cql2elm.LibraryManager;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.DateTimeType;
@@ -25,18 +25,25 @@ import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.r4.model.ResourceType;
-import org.opencds.cqf.cql.engine.execution.EvaluationResult;
-import org.opencds.cqf.cql.engine.execution.LibraryLoader;
+import org.opencds.cqf.cql.engine.data.CompositeDataProvider;
+import org.opencds.cqf.cql.engine.execution.CqlEngine;
+import org.opencds.cqf.cql.engine.execution.Environment;
+import org.opencds.cqf.cql.engine.execution.EvaluationExpressionRef;
+import org.opencds.cqf.cql.engine.execution.EvaluationParams;
+import org.opencds.cqf.cql.engine.execution.EvaluationResults;
+import org.opencds.cqf.cql.engine.execution.ExpressionResult;
 import org.opencds.cqf.cql.engine.fhir.model.R4FhirModelResolver;
+import org.opencds.cqf.cql.engine.model.CachingModelResolverDecorator;
 import org.opencds.cqf.cql.engine.model.ModelResolver;
+import org.opencds.cqf.cql.engine.runtime.BaseTemporal;
+import org.opencds.cqf.cql.engine.runtime.ClassInstance;
+import org.opencds.cqf.cql.engine.runtime.SimpleValueKt;
 import org.opencds.cqf.cql.engine.terminology.TerminologyProvider;
-import org.opencds.cqf.cql.evaluator.CqlEvaluator;
-import org.opencds.cqf.cql.evaluator.builder.CqlEvaluatorBuilder;
-import org.opencds.cqf.cql.evaluator.builder.RetrieveProviderConfig;
-import org.opencds.cqf.cql.evaluator.builder.data.RetrieveProviderConfigurer;
-import org.opencds.cqf.cql.evaluator.engine.model.CachingModelResolverDecorator;
-import org.opencds.cqf.cql.evaluator.engine.retrieve.BundleRetrieveProvider;
-import org.opencds.cqf.cql.evaluator.engine.terminology.BundleTerminologyProvider;
+import org.opencds.cqf.fhir.cql.ClassInstanceHelper;
+import org.opencds.cqf.fhir.cql.engine.retrieve.RepositoryRetrieveProvider;
+import org.opencds.cqf.fhir.cql.engine.retrieve.RetrieveSettings;
+import org.opencds.cqf.fhir.cql.engine.terminology.RepositoryTerminologyProvider;
+import org.opencds.cqf.fhir.utility.repository.InMemoryFhirRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -66,7 +73,7 @@ public class CqlServiceImpl implements CqlService {
 
     private final CqlResultRepository cqlResultRepository;
 
-    private LibraryLoader libraryLoader;
+    private LibraryManager libraryManager;
 
     private TerminologyProvider terminologyProvider;
 
@@ -180,22 +187,27 @@ public class CqlServiceImpl implements CqlService {
         Map<String, Object> parameters = getParameters(resourceBundle);
 
         // Evaluate the expression
-        CqlEvaluator cqlEvaluator = buildCqlEvaluator(fhirContext, resourceBundle);
+        CqlEngine cqlEngine = buildCqlEngine(fhirContext, resourceBundle);
         Logger.logInfo("Evaluate the expressions");
         IParser parser = fhirContext.newJsonParser();
         Map<String, Object> evaluatedResults = new LinkedHashMap<>();
         Map<String, Object> parsedResults = new LinkedHashMap<>();
-        EvaluationResult evalResult;
-        if (Objects.nonNull(expressions) && !expressions.isEmpty()) {
-            for (String libraryId : libraryIds) {
-                evalResult =
-                        cqlEvaluator.evaluate(new VersionedIdentifier().withId(libraryId), expressions, parameters);
-                evaluatedResults.putAll(evalResult.expressionResults);
+        Map<String, org.opencds.cqf.cql.engine.runtime.Value> cqlParameters = toCqlParameters(parameters);
+        // null evaluates every expression in the library
+        List<EvaluationExpressionRef> expressionRefs = Objects.nonNull(expressions) && !expressions.isEmpty()
+                ? expressions.stream().map(EvaluationExpressionRef::new).toList() : null;
+        for (String libraryId : libraryIds) {
+            EvaluationParams.Builder evaluationParams = new EvaluationParams.Builder();
+            evaluationParams.setParameters(cqlParameters);
+            evaluationParams.library(libraryId, new EvaluationParams.LibraryParams(expressionRefs));
+            EvaluationResults evalResults = cqlEngine.evaluate(evaluationParams.build());
+            if (evalResults.hasExceptions()) {
+                throw evalResults.getExceptions().values().iterator().next();
             }
-        } else {
-            for (String libraryId : libraryIds) {
-                evalResult = cqlEvaluator.evaluate(new VersionedIdentifier().withId(libraryId), parameters);
-                evaluatedResults.putAll(evalResult.expressionResults);
+            for (Map.Entry<String, ExpressionResult> entry
+                    : evalResults.getOnlyResultOrThrow().getExpressionResults().entrySet()) {
+                evaluatedResults.put(entry.getKey(),
+                        Objects.isNull(entry.getValue()) ? null : toJavaValue(entry.getValue().getValue()));
             }
         }
         Logger.logInfo("Parsing the results");
@@ -299,39 +311,83 @@ public class CqlServiceImpl implements CqlService {
 
     /**
      * <p>
-     * This method builds the CqlEvaluator with given fhir context and resource bundle.
+     * This method converts the evaluation parameters to CQL values.
      * </p>
      *
-     * @param fhirContext    the fhir context to build the CqlEvaluator.
-     * @param resourceBundle the resource bundle to build the CqlEvaluator.
-     * @return the CqlEvaluator.
+     * @param parameters the parameters to convert.
+     * @return the parameters as CQL values.
      */
-    private CqlEvaluator buildCqlEvaluator(FhirContext fhirContext, Bundle resourceBundle) {
-        //Build the CqlEvaluator
-        BundleRetrieveProvider bundleRetrieveProvider = new BundleRetrieveProvider(fhirContext, resourceBundle);
-        CqlEvaluatorBuilder builder =
-                new CqlEvaluatorBuilder(new RetrieveProviderConfigurer(RetrieveProviderConfig.defaultConfig()));
-        builder.withLibraryLoader(getLibraryLoader());
-        builder.withTerminologyProvider(getTerminologyProvider(fhirContext));
-        builder.withModelResolverAndRetrieveProvider(CqlConstants.HL7_URL, getModelResolver(), bundleRetrieveProvider);
-        return builder.build();
+    private Map<String, org.opencds.cqf.cql.engine.runtime.Value> toCqlParameters(Map<String, Object> parameters) {
+        Map<String, org.opencds.cqf.cql.engine.runtime.Value> cqlParameters = new HashMap<>();
+        parameters.forEach((name, value) -> cqlParameters.put(name, SimpleValueKt.toCqlString(value.toString())));
+        return cqlParameters;
     }
 
     /**
      * <p>
-     * This method returns the built library loader.
+     * This method converts a CQL engine value to its Java form: CQL booleans, strings and lists become
+     * {@link Boolean}, {@link String} and {@link ArrayList}, FHIR model instances become HAPI FHIR types,
+     * dates and times become their literal without the CQL '@' prefix (e.g. 2026-12-06),
+     * and other CQL values (integers, decimals) are returned as is, since their toString() already
+     * gives the plain value. A CQL string's does not - it renders the quoted literal 'value' - so it
+     * is unwrapped here to keep the result identical to what the previous engine returned.
      * </p>
      *
-     * @return the built library loader.
+     * @param value the CQL value to convert.
+     * @return the converted value.
      */
-    private LibraryLoader getLibraryLoader() {
-        // Set up LibraryLoader that translates from CQL
-        if (Objects.isNull(libraryLoader)) {
-            Logger.logInfo("Start to build LibraryLoader");
-            libraryLoader = CqlUtils.buildLibraryLoader(CqlUtils.getCqlFiles(cqlPath));
+    private Object toJavaValue(org.opencds.cqf.cql.engine.runtime.Value value) {
+        return switch (value) {
+            case null -> null;
+            case org.opencds.cqf.cql.engine.runtime.Boolean cqlBoolean -> cqlBoolean.getValue();
+            case org.opencds.cqf.cql.engine.runtime.String cqlString -> cqlString.getValue();
+            case org.opencds.cqf.cql.engine.runtime.List cqlList -> {
+                List<Object> list = new ArrayList<>();
+                cqlList.forEach(element -> list.add(toJavaValue(element)));
+                yield list;
+            }
+            case BaseTemporal temporal -> temporal.toStringInner();
+            case ClassInstance classInstance -> ClassInstanceHelper.convertToFhirR4(classInstance);
+            default -> value;
+        };
+    }
+
+    /**
+     * <p>
+     * This method builds the CqlEngine with given fhir context and resource bundle.
+     * </p>
+     *
+     * @param fhirContext    the fhir context to build the CqlEngine.
+     * @param resourceBundle the resource bundle to build the CqlEngine.
+     * @return the CqlEngine.
+     */
+    private CqlEngine buildCqlEngine(FhirContext fhirContext, Bundle resourceBundle) {
+        //Build the CqlEngine
+        TerminologyProvider bundleTerminologyProvider = getTerminologyProvider(fhirContext);
+        RepositoryRetrieveProvider bundleRetrieveProvider = new RepositoryRetrieveProvider(
+                new InMemoryFhirRepository(fhirContext, resourceBundle), bundleTerminologyProvider,
+                new RetrieveSettings());
+        Environment environment = new Environment(getLibraryManager(),
+                Map.of(CqlConstants.HL7_URL, new CompositeDataProvider(getModelResolver(), bundleRetrieveProvider)),
+                bundleTerminologyProvider);
+        return new CqlEngine(environment);
+    }
+
+    /**
+     * <p>
+     * This method returns the built library manager.
+     * </p>
+     *
+     * @return the built library manager.
+     */
+    private LibraryManager getLibraryManager() {
+        // Set up LibraryManager that translates from CQL
+        if (Objects.isNull(libraryManager)) {
+            Logger.logInfo("Start to build LibraryManager");
+            libraryManager = CqlUtils.buildLibraryManager(CqlUtils.getCqlFiles(cqlPath));
         }
-        Logger.logInfo("Return built LibraryLoader");
-        return libraryLoader;
+        Logger.logInfo("Return built LibraryManager");
+        return libraryManager;
     }
 
     /**
@@ -346,8 +402,8 @@ public class CqlServiceImpl implements CqlService {
         // Set up a terminology provider that reads from a bundle
         if (Objects.isNull(terminologyProvider)) {
             Logger.logInfo("Start to build TerminologyProvider");
-            terminologyProvider =
-                    new BundleTerminologyProvider(fhirContext, CqlUtils.getTerminologyResourceBundle(valuesetPath));
+            terminologyProvider = new RepositoryTerminologyProvider(
+                    new InMemoryFhirRepository(fhirContext, CqlUtils.getTerminologyResourceBundle(valuesetPath)));
         }
         Logger.logInfo("Return built TerminologyProvider");
         return terminologyProvider;

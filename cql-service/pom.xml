@@ -18,10 +18,13 @@
     <properties>
         <java.version>25</java.version>
         <lombok.version>1.18.46</lombok.version>
-        <hapi.version>6.2.2</hapi.version>
-        <cql-engine.version>1.5.1</cql-engine.version>
-        <cql-evaluator.version>1.2.0</cql-evaluator.version>
-        <cql-translator.version>1.5.2</cql-translator.version>
+        <!-- Keep HAPI / clinical-reasoning aligned with fhir-server. CQL 1.5.x shipped ANTLR 4.9 (ATN v3), which
+             breaks Spring Data JPA's HQL parser (ANTLR 4.13, ATN v4) at startup. -->
+        <hapi.version>8.10.0</hapi.version>
+        <clinical-reasoning.version>4.9.0</clinical-reasoning.version>
+        <!-- CQL 5.x is Kotlin; override Spring Boot's managed Kotlin versions (1.9.x / 1.6.x) with what it needs. -->
+        <kotlin.version>2.3.10</kotlin.version>
+        <kotlin-serialization.version>1.9.0</kotlin-serialization.version>
         <jacoco.version>0.8.15</jacoco.version>
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
         <sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
@@ -88,45 +91,22 @@
             <artifactId>hapi-fhir-client</artifactId>
             <version>${hapi.version}</version>
         </dependency>
-        <!-- CQL Translator -->
+        <!-- Needed at runtime by HAPI's R4 FHIRPath engine (ValidationSupportChain), used by the CQL terminology provider -->
         <dependency>
-            <groupId>info.cqframework</groupId>
-            <artifactId>cql-to-elm</artifactId>
-            <version>${cql-translator.version}</version>
-        </dependency>
-
-        <!-- CQL Engine-->
-        <dependency>
-            <groupId>org.opencds.cqf.cql</groupId>
-            <artifactId>engine</artifactId>
-            <version>${cql-engine.version}</version>
+            <groupId>ca.uhn.hapi.fhir</groupId>
+            <artifactId>hapi-fhir-validation</artifactId>
+            <version>${hapi.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.opencds.cqf.cql</groupId>
-            <artifactId>engine.fhir</artifactId>
-            <version>${cql-engine.version}</version>
+            <groupId>ca.uhn.hapi.fhir</groupId>
+            <artifactId>hapi-fhir-caching-caffeine</artifactId>
+            <version>${hapi.version}</version>
         </dependency>
-
-        <!-- CQL Evaluator -->
+        <!-- CQL translator + engine (CQL 5.x via clinical-reasoning; replaces the retired cql-evaluator) -->
         <dependency>
-            <groupId>org.opencds.cqf.cql</groupId>
-            <artifactId>evaluator</artifactId>
-            <version>${cql-evaluator.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.opencds.cqf.cql</groupId>
-            <artifactId>evaluator.engine</artifactId>
-            <version>${cql-evaluator.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.opencds.cqf.cql</groupId>
-            <artifactId>evaluator.cql2elm</artifactId>
-            <version>${cql-evaluator.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.opencds.cqf.cql</groupId>
-            <artifactId>evaluator.builder</artifactId>
-            <version>${cql-evaluator.version}</version>
+            <groupId>org.opencds.cqf.fhir</groupId>
+            <artifactId>cqf-fhir-cql</artifactId>
+            <version>${clinical-reasoning.version}</version>
         </dependency>
 
         <dependency>
