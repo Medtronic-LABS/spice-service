@@ -51,6 +51,7 @@ public class Constants {
     public static final String TOTAL_COUNT = "totalCount";
     public static final String META_VALUE_PREGNANT = "pregnant";
     public static final String PATIENT_LIST = "patientList";
+    public static final String REFERENCE_PATIENT_ID = "referencePatientId";
     public static final String PATIENT_STATUS = "patient_status";
     public static final String WEIGHT = "Weight";
     public static final String VITAL_INFORMATION = "VitalInformation";
@@ -355,6 +356,7 @@ public class Constants {
     public static final String GLUCOSE_MODERATE = "Glucose Moderate";
     public static final String CULTURE_VALUE_MESSAGE = "Messages";
     public static final String ENROLLED = "ENROLLED";
+    public static final String NOT_ENROLLED = "NOT_ENROLLED";
     public static final String NO_SYMPTOMS = "No symptoms";
     public static final String AFRICA = "AFRICA";
     public static final String NCD_REGISTER ="NCD Register";

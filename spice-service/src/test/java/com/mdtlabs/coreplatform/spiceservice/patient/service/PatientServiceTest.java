@@ -222,6 +222,356 @@ class PatientServiceTest {
         TestDataProvider.cleanUp();
     }
 
+    // ---- UHIS-3524: Nurse My Patient search across upazilas of the same district ----
+
+    private static final long OWN_UPAZILA_ID = 1L;
+    private static final long OTHER_UPAZILA_ID = 2L;
+    private static final long DISTRICT_ID = 10L;
+    private static final long OWN_UNION_ID = 100L;
+    private static final long OTHER_UNION_ID = 200L;
+
+    /** Snapshot of the fields sent to fhir-mapper on one call (the request object is reused across calls). */
+    private record FhirSearchCall(List<Long> villageIds, String status, PatientFilterRequestDTO patientFilter,
+            PatientFilterDTO filter) {
+    }
+
+    private void mockNurseContext() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE);
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        healthFacility.getChiefdom().setId(OWN_UPAZILA_ID);
+        healthFacility.getChiefdom().setDistrictId(DISTRICT_ID);
+        healthFacility.getChiefdom().setCountryId(TestConstants.ONE);
+        when(adminServiceApiInterface.getHealthFacilitiy(any(), any(), eq(TestConstants.ONE))).thenReturn(healthFacility);
+        when(adminServiceApiInterface.getVillageByDistrict(any(), any(), eq(Map.of(Constants.CHIEFDOM_ID, OWN_UPAZILA_ID))))
+                .thenReturn(List.of(union(OWN_UNION_ID, OWN_UPAZILA_ID)));
+        when(adminServiceApiInterface.getVillageByDistrict(any(), any(), eq(Map.of(Constants.CHIEFDOM_ID, OTHER_UPAZILA_ID))))
+                .thenReturn(List.of(union(OTHER_UNION_ID, OTHER_UPAZILA_ID)));
+        when(adminServiceApiInterface.getVillageByDistrict(any(), any(), eq(Map.of(Constants.DISTRICT_ID, DISTRICT_ID))))
+                .thenReturn(List.of(union(OWN_UNION_ID, OWN_UPAZILA_ID), union(OTHER_UNION_ID, OTHER_UPAZILA_ID)));
+        when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), eq(TestConstants.ONE), eq(List.of(OTHER_UPAZILA_ID))))
+                .thenReturn(List.of(chiefdomDTO(OTHER_UPAZILA_ID, DISTRICT_ID)));
+    }
+
+    private static VillageDTO union(long id, long chiefdomId) {
+        VillageDTO village = new VillageDTO();
+        village.setId(id);
+        village.setChiefdomId(chiefdomId);
+        village.setDistrictId(DISTRICT_ID);
+        return village;
+    }
+
+    private static HealthFacilityDTO.ChiefdomDTO chiefdomDTO(long id, long districtId) {
+        HealthFacilityDTO.ChiefdomDTO chiefdom = new HealthFacilityDTO.ChiefdomDTO();
+        chiefdom.setId(id);
+        chiefdom.setDistrictId(districtId);
+        return chiefdom;
+    }
+
+    private static PatientRequestDTO nurseSearchRequest(Long... upazilaIds) {
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setTenantId(TestConstants.ONE);
+        request.setSearchText("rahim");
+        if (upazilaIds.length > 0) {
+            PatientFilterRequestDTO filter = new PatientFilterRequestDTO();
+            filter.setUpazilaIds(List.of(upazilaIds));
+            request.setPatientFilter(filter);
+        }
+        return request;
+    }
+
+    /** Records every fhir-mapper search call and answers each with the next queued response (or an empty map). */
+    private List<FhirSearchCall> recordFhirSearchCalls(List<Map<String, Object>> responses) {
+        List<FhirSearchCall> calls = new ArrayList<>();
+        when(fhirServiceApiInterface.searchPatient(any(), any(), any())).thenAnswer(invocation -> {
+            PatientRequestDTO sent = invocation.getArgument(2);
+            PatientFilterRequestDTO filterCopy = null;
+            if (Objects.nonNull(sent.getPatientFilter())) {
+                filterCopy = new PatientFilterRequestDTO();
+                filterCopy.setUpazilaIds(sent.getPatientFilter().getUpazilaIds());
+                filterCopy.setVillageId(sent.getPatientFilter().getVillageId());
+                filterCopy.setPatientStatus(sent.getPatientFilter().getPatientStatus());
+            }
+            calls.add(new FhirSearchCall(sent.getVillageIds() == null ? null : new ArrayList<>(sent.getVillageIds()),
+                    sent.getStatus(), filterCopy, sent.getFilter()));
+            return calls.size() <= responses.size() ? responses.get(calls.size() - 1) : new HashMap<>();
+        });
+        return calls;
+    }
+
+    private static Map<String, Object> searchResponse(String referenceId, int totalCount, Object... patients) {
+        Map<String, Object> response = new HashMap<>();
+        response.put(Constants.TOTAL_COUNT, totalCount);
+        response.put(Constants.PATIENT_LIST, List.of(patients));
+        response.put(Constants.REFERENCE_PATIENT_ID, referenceId);
+        return response;
+    }
+
+    @Test
+    void nurseSearchWithoutUpazilaSearchesOwnUpazilaAsBefore() {
+        mockNurseContext();
+        List<FhirSearchCall> calls = recordFhirSearchCalls(List.of());
+
+        patientService.searchPatient(nurseSearchRequest());
+
+        Assertions.assertEquals(1, calls.size());
+        Assertions.assertEquals(List.of(OWN_UNION_ID), calls.getFirst().villageIds());
+        Assertions.assertNull(calls.getFirst().status());
+        Assertions.assertNull(calls.getFirst().patientFilter());
+        verify(adminServiceApiInterface, never()).getChiefdomsByIds(any(), any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseSearchOwnUpazilaDropsUpazilaOnlyFilterSoAllMembersAreSearched() {
+        mockNurseContext();
+        List<FhirSearchCall> calls = recordFhirSearchCalls(List.of());
+
+        patientService.searchPatient(nurseSearchRequest(OWN_UPAZILA_ID));
+
+        Assertions.assertEquals(1, calls.size());
+        Assertions.assertEquals(List.of(OWN_UNION_ID), calls.getFirst().villageIds());
+        Assertions.assertNull(calls.getFirst().status());
+        Assertions.assertNull(calls.getFirst().patientFilter(), "upazila-only filter must not switch fhir-mapper to the Patient-only search");
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseSearchOwnUpazilaKeepsOtherFilterCriteriaWithoutForcingStatus() {
+        mockNurseContext();
+        List<FhirSearchCall> calls = recordFhirSearchCalls(List.of());
+        PatientRequestDTO request = nurseSearchRequest(OWN_UPAZILA_ID);
+        request.getPatientFilter().setVillageId(OWN_UNION_ID);
+
+        patientService.searchPatient(request);
+
+        Assertions.assertNotNull(calls.getFirst().patientFilter());
+        Assertions.assertNull(calls.getFirst().patientFilter().getUpazilaIds());
+        Assertions.assertEquals(OWN_UNION_ID, calls.getFirst().patientFilter().getVillageId());
+        Assertions.assertNull(calls.getFirst().patientFilter().getPatientStatus());
+        Assertions.assertNull(calls.getFirst().status());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseSearchOtherUpazilaReturnsEnrolledOnlyEvenWhenNotEnrolledRequested() {
+        mockNurseContext();
+        List<FhirSearchCall> calls = recordFhirSearchCalls(List.of());
+        PatientRequestDTO request = nurseSearchRequest(OTHER_UPAZILA_ID);
+        request.setStatus(Constants.NOT_ENROLLED);
+
+        patientService.searchPatient(request);
+
+        Assertions.assertEquals(1, calls.size());
+        Assertions.assertEquals(List.of(OTHER_UNION_ID), calls.getFirst().villageIds());
+        Assertions.assertEquals(Constants.ENROLLED, calls.getFirst().status());
+        Assertions.assertNull(calls.getFirst().patientFilter());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseSearchOtherUpazilaWithUnionFilterForcesEnrolledOnPatientOnlySearch() {
+        mockNurseContext();
+        List<FhirSearchCall> calls = recordFhirSearchCalls(List.of());
+        PatientRequestDTO request = nurseSearchRequest(OTHER_UPAZILA_ID);
+        request.getPatientFilter().setVillageId(OTHER_UNION_ID);
+        request.getPatientFilter().setPatientStatus(Constants.NOT_ENROLLED);
+
+        patientService.searchPatient(request);
+
+        Assertions.assertEquals(Constants.ENROLLED, calls.getFirst().status());
+        Assertions.assertEquals(Constants.ENROLLED, calls.getFirst().patientFilter().getPatientStatus());
+        Assertions.assertEquals(OTHER_UNION_ID, calls.getFirst().patientFilter().getVillageId());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseSearchOtherUpazilaWithLegacyFilterAddsEnrolledPatientFilter() {
+        mockNurseContext();
+        List<FhirSearchCall> calls = recordFhirSearchCalls(List.of());
+        PatientRequestDTO request = nurseSearchRequest(OTHER_UPAZILA_ID);
+        request.setFilter(new PatientFilterDTO());
+
+        patientService.searchPatient(request);
+
+        Assertions.assertNotNull(calls.getFirst().filter());
+        Assertions.assertEquals(Constants.ENROLLED, calls.getFirst().patientFilter().getPatientStatus());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseSearchUpazilaOfAnotherDistrictIsRejected() {
+        mockNurseContext();
+        when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), eq(TestConstants.ONE), eq(List.of(OTHER_UPAZILA_ID))))
+                .thenReturn(List.of(chiefdomDTO(OTHER_UPAZILA_ID, 99L)));
+
+        SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
+                () -> patientService.searchPatient(nurseSearchRequest(OTHER_UPAZILA_ID)));
+
+        Assertions.assertEquals(1016, exception.getCode());
+        verify(fhirServiceApiInterface, never()).searchPatient(any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseSearchUnknownUpazilaIsRejected() {
+        mockNurseContext();
+        when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), any(), any())).thenReturn(List.of());
+
+        SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
+                () -> patientService.searchPatient(nurseSearchRequest(OTHER_UPAZILA_ID)));
+
+        Assertions.assertEquals(1016, exception.getCode());
+        verify(fhirServiceApiInterface, never()).searchPatient(any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseSearchUnionOutsideSelectedUpazilaIsRejected() {
+        mockNurseContext();
+        PatientRequestDTO request = nurseSearchRequest(OTHER_UPAZILA_ID);
+        request.getPatientFilter().setVillageId(OWN_UNION_ID);
+
+        SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
+                () -> patientService.searchPatient(request));
+
+        Assertions.assertEquals(1017, exception.getCode());
+        verify(fhirServiceApiInterface, never()).searchPatient(any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseSearchOtherUpazilaWithoutUnionsReturnsEmptyWithoutUnscopedSearch() {
+        mockNurseContext();
+        when(adminServiceApiInterface.getVillageByDistrict(any(), any(), eq(Map.of(Constants.CHIEFDOM_ID, OTHER_UPAZILA_ID))))
+                .thenReturn(List.of());
+
+        Map<String, Object> response = patientService.searchPatient(nurseSearchRequest(OTHER_UPAZILA_ID));
+
+        Assertions.assertEquals(0, response.get(Constants.TOTAL_COUNT));
+        Assertions.assertEquals(List.of(), response.get(Constants.PATIENT_LIST));
+        verify(fhirServiceApiInterface, never()).searchPatient(any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseQrSearchCoversWholeDistrictIgnoringSelectorAndFilters() {
+        mockNurseContext();
+        List<FhirSearchCall> calls = recordFhirSearchCalls(List.of(
+                searchResponse("own-member", 1, "own-patient"),
+                searchResponse("other-member", 1, "other-patient")));
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setTenantId(TestConstants.ONE);
+        request.setSearchQRValue("https://example.com");
+        PatientFilterRequestDTO filter = new PatientFilterRequestDTO();
+        filter.setUpazilaIds(List.of(OTHER_UPAZILA_ID));
+        filter.setVillageId(OTHER_UNION_ID);
+        request.setPatientFilter(filter);
+
+        Map<String, Object> response = patientService.searchPatient(request);
+
+        Assertions.assertEquals(2, calls.size());
+        Assertions.assertEquals(List.of(OWN_UNION_ID), calls.get(0).villageIds());
+        Assertions.assertNull(calls.get(0).status());
+        Assertions.assertNull(calls.get(0).patientFilter());
+        Assertions.assertEquals(List.of(OTHER_UNION_ID), calls.get(1).villageIds());
+        Assertions.assertEquals(Constants.ENROLLED, calls.get(1).status());
+        Assertions.assertNull(calls.get(1).patientFilter());
+        Assertions.assertEquals(2L, response.get(Constants.TOTAL_COUNT));
+        Assertions.assertEquals(List.of("own-patient", "other-patient"), response.get(Constants.PATIENT_LIST));
+        Assertions.assertEquals("other-member", response.get(Constants.REFERENCE_PATIENT_ID));
+        verify(adminServiceApiInterface, never()).getChiefdomsByIds(any(), any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseQrSearchKeepsOwnResultReferenceWhenOtherUpazilasHaveNoMatch() {
+        mockNurseContext();
+        recordFhirSearchCalls(List.of(searchResponse("own-member", 1, "own-patient"), searchResponse(null, 0)));
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setTenantId(TestConstants.ONE);
+        request.setSearchQRValue("https://example.com");
+
+        Map<String, Object> response = patientService.searchPatient(request);
+
+        Assertions.assertEquals(1L, response.get(Constants.TOTAL_COUNT));
+        Assertions.assertEquals(List.of("own-patient"), response.get(Constants.PATIENT_LIST));
+        Assertions.assertEquals("own-member", response.get(Constants.REFERENCE_PATIENT_ID));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nurseQrSearchForNotEnrolledSkipsOtherUpazilas() {
+        mockNurseContext();
+        List<FhirSearchCall> calls = recordFhirSearchCalls(List.of());
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setTenantId(TestConstants.ONE);
+        request.setSearchQRValue("https://example.com");
+        request.setStatus(Constants.NOT_ENROLLED);
+
+        patientService.searchPatient(request);
+
+        Assertions.assertEquals(1, calls.size());
+        Assertions.assertEquals(List.of(OWN_UNION_ID), calls.getFirst().villageIds());
+        Assertions.assertEquals(Constants.NOT_ENROLLED, calls.getFirst().status());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void nonNurseNonCommunitySearchIgnoresUpazilaSelection() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        healthFacility.getChiefdom().setId(OWN_UPAZILA_ID);
+        healthFacility.getChiefdom().setDistrictId(DISTRICT_ID);
+        when(adminServiceApiInterface.getHealthFacilitiy(any(), any(), eq(TestConstants.ONE))).thenReturn(healthFacility);
+        when(adminServiceApiInterface.getVillageByDistrict(any(), any(), eq(Map.of(Constants.CHIEFDOM_ID, OWN_UPAZILA_ID))))
+                .thenReturn(List.of(union(OWN_UNION_ID, OWN_UPAZILA_ID)));
+        List<FhirSearchCall> calls = recordFhirSearchCalls(List.of());
+        PatientRequestDTO request = nurseSearchRequest(OTHER_UPAZILA_ID);
+        request.setAppType(Constants.NON_COMMUNITY);
+
+        patientService.searchPatient(request);
+
+        Assertions.assertEquals(List.of(OWN_UNION_ID), calls.getFirst().villageIds());
+        Assertions.assertEquals(List.of(OTHER_UPAZILA_ID), calls.getFirst().patientFilter().getUpazilaIds());
+        Assertions.assertNull(calls.getFirst().status());
+        verify(adminServiceApiInterface, never()).getChiefdomsByIds(any(), any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void patientFilterHasNoCriteriaOnlyWhenEveryFieldIsUnset() {
+        Assertions.assertTrue(new PatientFilterRequestDTO().hasNoCriteria());
+        PatientFilterRequestDTO withBlankStrings = new PatientFilterRequestDTO();
+        withBlankStrings.setPatientStatus(" ");
+        withBlankStrings.setUpazilaIds(List.of());
+        Assertions.assertTrue(withBlankStrings.hasNoCriteria());
+
+        List<java.util.function.Consumer<PatientFilterRequestDTO>> setters = List.of(
+                f -> f.setDefaultPcFilter(true),
+                f -> f.setPatientStatus(Constants.ENROLLED),
+                f -> f.setSubVillageId(1L),
+                f -> f.setVillageId(1L),
+                f -> f.setUpazilaIds(List.of(1L)),
+                f -> f.setHealthCondition("x"),
+                f -> f.setCustomRegistrationDate(Map.of("startDate", new Date())),
+                f -> f.setRegistrationDate("today"),
+                f -> f.setCvdRisk("x"),
+                f -> f.setDiagnosisType("x"),
+                f -> f.setRiskStatus("x"),
+                f -> f.setPatientType("x"),
+                f -> f.setDaysSinceLastCall("EQ_1"));
+        for (java.util.function.Consumer<PatientFilterRequestDTO> setter : setters) {
+            PatientFilterRequestDTO filter = new PatientFilterRequestDTO();
+            setter.accept(filter);
+            Assertions.assertFalse(filter.hasNoCriteria());
+        }
+        // Every declared field must be covered by hasNoCriteria (guards against new fields being silently dropped).
+        Assertions.assertEquals(setters.size(), java.util.Arrays.stream(PatientFilterRequestDTO.class.getDeclaredFields())
+                .filter(field -> !field.isSynthetic()).count());
+    }
+
     @Test
     void getPatientDetails() {
         //given
