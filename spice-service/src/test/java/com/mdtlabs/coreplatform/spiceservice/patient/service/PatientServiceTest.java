@@ -405,8 +405,10 @@ class PatientServiceTest {
         when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), eq(TestConstants.ONE), eq(List.of(OTHER_UPAZILA_ID))))
                 .thenReturn(List.of(chiefdomDTO(OTHER_UPAZILA_ID, 99L)));
 
+        PatientRequestDTO request = nurseSearchRequest(OTHER_UPAZILA_ID);
+
         SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
-                () -> patientService.searchPatient(nurseSearchRequest(OTHER_UPAZILA_ID)));
+                () -> patientService.searchPatient(request));
 
         Assertions.assertEquals(1016, exception.getCode());
         verify(fhirServiceApiInterface, never()).searchPatient(any(), any(), any());
@@ -418,8 +420,10 @@ class PatientServiceTest {
         mockNurseContext();
         when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), any(), any())).thenReturn(List.of());
 
+        PatientRequestDTO request = nurseSearchRequest(OTHER_UPAZILA_ID);
+
         SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
-                () -> patientService.searchPatient(nurseSearchRequest(OTHER_UPAZILA_ID)));
+                () -> patientService.searchPatient(request));
 
         Assertions.assertEquals(1016, exception.getCode());
         verify(fhirServiceApiInterface, never()).searchPatient(any(), any(), any());

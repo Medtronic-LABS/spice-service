@@ -66,23 +66,14 @@ public class DeviceDetailsServiceImpl implements DeviceDetailsService {
         boolean enforce = deviceBindingService.isEnforcementEnabled();
         String deviceId = DeviceBindingService.normalizeDeviceId(deviceDetails.getDeviceId());
         boolean validDeviceId = DeviceBindingService.isValidDeviceId(deviceId);
-        if (enforce && (!validDeviceId
-                || !deviceId.equals(DeviceBindingService.normalizeDeviceId(headerDeviceId)))) {
-            Logger.logWarn(String.format("[DeviceBinding] /devicedetails rejected userId=%s: device id missing, "
-                    + "invalid or different from the login header", userDto.getId()));
-            throw new BadRequestException(INVALID_DEVICE_REQUEST);
-        }
+        rejectUnusableDeviceId(enforce, validDeviceId, deviceId, headerDeviceId, userDto.getId());
         if (enforce && deviceBindingService.isWhitelisted(deviceId)) {
             // Whitelisted devices are shared: no mapping row for them.
             return Map.of();
         }
         boolean activeForOtherUser = validDeviceId && deviceDetailsRepository
                 .existsByDeviceIdIgnoreCaseAndIsActiveTrueAndIsDeletedFalseAndUserIdNot(deviceId, userDto.getId());
-        if (enforce && activeForOtherUser) {
-            Logger.logWarn(String.format("[DeviceBinding] /devicedetails rejected userId=%s: device is active for "
-                    + "another user", userDto.getId()));
-            throw new BadRequestException(INVALID_DEVICE_REQUEST);
-        }
+        rejectDeviceBoundToAnotherUser(enforce, activeForOtherUser, userDto.getId());
         List<DeviceDetails> activeRows = deviceDetailsRepository
                 .findByUserIdAndIsActiveTrueAndIsDeletedFalse(userDto.getId());
         DeviceDetails current = validDeviceId ? activeRows.stream()
@@ -111,6 +102,32 @@ public class DeviceDetailsServiceImpl implements DeviceDetailsService {
         } catch (DataIntegrityViolationException _) {
             Logger.logWarn(String.format("[DeviceBinding] /devicedetails unique violation userId=%s deviceId=%s",
                     userDto.getId(), deviceId));
+            throw new BadRequestException(INVALID_DEVICE_REQUEST);
+        }
+    }
+
+    /**
+     * Rejects the call when enforcement is on and the device id is missing, malformed, or different from the one
+     * presented at login. Extracted from {@link #validateDeviceDetails} so that method stays within the allowed
+     * cognitive complexity; the condition and the message are unchanged.
+     */
+    private void rejectUnusableDeviceId(boolean enforce, boolean validDeviceId, String deviceId,
+            String headerDeviceId, Long userId) {
+        if (enforce && (!validDeviceId
+                || !deviceId.equals(DeviceBindingService.normalizeDeviceId(headerDeviceId)))) {
+            Logger.logWarn(String.format("[DeviceBinding] /devicedetails rejected userId=%s: device id missing, "
+                    + "invalid or different from the login header", userId));
+            throw new BadRequestException(INVALID_DEVICE_REQUEST);
+        }
+    }
+
+    /**
+     * Rejects the call when enforcement is on and the device is already the active device of another user.
+     */
+    private void rejectDeviceBoundToAnotherUser(boolean enforce, boolean activeForOtherUser, Long userId) {
+        if (enforce && activeForOtherUser) {
+            Logger.logWarn(String.format("[DeviceBinding] /devicedetails rejected userId=%s: device is active for "
+                    + "another user", userId));
             throw new BadRequestException(INVALID_DEVICE_REQUEST);
         }
     }

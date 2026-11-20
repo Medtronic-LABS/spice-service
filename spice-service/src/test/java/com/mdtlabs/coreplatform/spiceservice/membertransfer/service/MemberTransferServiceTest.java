@@ -30,6 +30,7 @@ class MemberTransferServiceTest {
 
     @Test
     void missingLocationIdsAreRejectedBeforeAnySearch() {
-        assertThrows(BadRequestException.class, () -> service.getMemberList(new MemberTransferSearchDTO()));
+        MemberTransferSearchDTO request = new MemberTransferSearchDTO();
+        assertThrows(BadRequestException.class, () -> service.getMemberList(request));
     }
 }
