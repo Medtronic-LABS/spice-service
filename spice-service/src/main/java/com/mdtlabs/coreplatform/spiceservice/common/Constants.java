@@ -17,6 +17,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 public class Constants {
 
     public static final String SPACE = " ";
+
+    /** Internal header carrying a TeleCounsellor request's Upazila id to fhir-mapper (see UpazilaScopeContextHolder). */
+    public static final String HEADER_UPAZILA_ID = "X-Upazila-Id";
     public static final String START_DATE = "startDate";
     public static final String END_DATE = "endDate";
     public static final Integer FOUR = 4;

@@ -86,4 +86,28 @@ class FeignConfigTest {
 
         assertTrue(requestTemplate.headers().isEmpty());
     }
+
+    @Test
+    void upazilaIdHeaderInterceptor_holderSet_attachesHeader() {
+        com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder.set(4L);
+        try {
+            RequestTemplate requestTemplate = new RequestTemplate();
+
+            feignConfig.upazilaIdHeaderInterceptor().apply(requestTemplate);
+
+            assertEquals("4", requestTemplate.headers()
+                    .get(com.mdtlabs.coreplatform.spiceservice.common.Constants.HEADER_UPAZILA_ID).iterator().next());
+        } finally {
+            com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder.clear();
+        }
+    }
+
+    @Test
+    void upazilaIdHeaderInterceptor_noUpazila_addsNothing() {
+        RequestTemplate requestTemplate = new RequestTemplate();
+
+        feignConfig.upazilaIdHeaderInterceptor().apply(requestTemplate);
+
+        assertTrue(requestTemplate.headers().isEmpty());
+    }
 }

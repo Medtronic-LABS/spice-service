@@ -1754,6 +1754,48 @@ class PatientServiceTest {
         TestDataProvider.cleanUp();
     }
 
+    private ResponseListDTO<FollowUpListDTO> followUpListForUpazilas(List<Long> upazilaIds) {
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.SCREENED);
+        PatientFilterRequestDTO patientFilter = new PatientFilterRequestDTO();
+        patientFilter.setUpazilaIds(upazilaIds);
+        request.setPatientFilter(patientFilter);
+        VillageDTO village = new VillageDTO();
+        village.setId(41L);
+        when(adminServiceApiInterface.getVillagesByChiefdomIds(anyString(), eq(TestConstants.ONE), eq(1L),
+                eq(upazilaIds))).thenReturn(List.of(village));
+        FollowUpListDTO first = new FollowUpListDTO();
+        first.setMemberId("884925");
+        FollowUpListDTO second = new FollowUpListDTO();
+        second.setMemberId("884926");
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                .thenReturn(new ResponseListDTO<>(new ArrayList<>(List.of(first, second)), 2L));
+        return patientService.getFollowUpListByUnionIds(request);
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_singleUpazila_stampsItOnEveryRow() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        ResponseListDTO<FollowUpListDTO> response = followUpListForUpazilas(List.of(4L));
+
+        Assertions.assertEquals(2, response.getData().size());
+        response.getData().forEach(row -> Assertions.assertEquals(4L, row.getUpazilaId()));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_severalUpazilas_leavesRowUpazilaEmpty() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+
+        ResponseListDTO<FollowUpListDTO> response = followUpListForUpazilas(List.of(4L, 5L));
+
+        response.getData().forEach(row -> Assertions.assertNull(row.getUpazilaId()));
+        TestDataProvider.cleanUp();
+    }
+
     @Test
     void getFollowUpListByUnionIds_screened_throwsWhenUpazilaHasNoVillages() {
         TestDataProvider.init();

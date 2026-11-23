@@ -63,12 +63,25 @@ class TeleSupportControllerTest {
         RequestDTO request = new RequestDTO();
         request.setPatientTrackId(PATIENT_TRACK_ID);
         request.setType("OVERDUE");
-        when(teleSupportService.getPatientRecord(PATIENT_TRACK_ID, "OVERDUE")).thenReturn(patientRecord);
+        when(teleSupportService.getPatientRecord(PATIENT_TRACK_ID, "OVERDUE", null)).thenReturn(patientRecord);
 
         SuccessResponse<TeleSupportPatientRecordDTO> response = teleSupportController.getPatientRecord(request);
 
         Assertions.assertNotNull(response);
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(teleSupportService).getPatientRecord(PATIENT_TRACK_ID, "OVERDUE");
+        verify(teleSupportService).getPatientRecord(PATIENT_TRACK_ID, "OVERDUE", null);
+    }
+
+    @Test
+    void getPatientRecord_passesPayloadUpazilaIdToService() {
+        RequestDTO request = new RequestDTO();
+        request.setPatientTrackId(PATIENT_TRACK_ID);
+        request.setType("OVERDUE");
+        request.setUpazilaId(4L);
+        when(teleSupportService.getPatientRecord(PATIENT_TRACK_ID, "OVERDUE", 4L)).thenReturn(patientRecord);
+
+        teleSupportController.getPatientRecord(request);
+
+        verify(teleSupportService).getPatientRecord(PATIENT_TRACK_ID, "OVERDUE", 4L);
     }
 }

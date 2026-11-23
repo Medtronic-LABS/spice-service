@@ -160,4 +160,9 @@ public class RequestDTO {
         this.patientId = patientId;
     }
 
+    /**
+     * Upazila (chiefdom) id a TeleCounsellor request is scoped to, so its FHIR reads search only that
+     * Upazila's district partition. Required for TeleCounsellors on {@code /tele-support/patient-record}.
+     */
+    private Long upazilaId;
 }

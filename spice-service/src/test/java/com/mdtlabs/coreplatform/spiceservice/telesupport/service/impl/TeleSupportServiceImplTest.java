@@ -70,7 +70,7 @@ class TeleSupportServiceImplTest {
 
     @Test
     void getPatientRecord_nullPatientTrackId_throwsBadRequest() {
-        Assertions.assertThrows(BadRequestException.class, () -> teleSupportService.getPatientRecord(null, null));
+        Assertions.assertThrows(BadRequestException.class, () -> teleSupportService.getPatientRecord(null, null, null));
     }
 
     @Test
@@ -139,7 +139,7 @@ class TeleSupportServiceImplTest {
             when(prescriptionService.getPrescriptions(any())).thenReturn(List.of(prescription));
             when(adminServiceApiInterface.getHealthFacilitiy(anyString(), any(), any())).thenReturn(healthFacility);
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(PATIENT_TRACK_ID, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(PATIENT_TRACK_ID, Constants.OVERDUE, null);
 
             ArgumentCaptor<PatientDTO> patientCaptor = ArgumentCaptor.forClass(PatientDTO.class);
             verify(fhirServiceApiInterface).searchPatientDetails(anyString(), anyString(), patientCaptor.capture());
@@ -166,6 +166,58 @@ class TeleSupportServiceImplTest {
         }
     }
 
+    // ---- TeleCounsellor: patient record scoped to the payload Upazila's district partition ----
+
+    @Test
+    void getPatientRecord_telecounselorWithoutUpazila_isRejectedWithoutFhirCall() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_TECHNICAL_TELECOUNSELOR);
+        try {
+            Assertions.assertThrows(BadRequestException.class,
+                    () -> teleSupportService.getPatientRecord(145L, Constants.OVERDUE, null));
+            org.mockito.Mockito.verifyNoInteractions(fhirServiceApiInterface);
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getPatientRecord_telecounselorWithUpazila_everyFhirCallIncludingAsyncCarriesIt() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR);
+        try {
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("145");
+            member.setName("Screened Patient");
+            List<Long> upazilaSeen = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenAnswer(invocation -> {
+                        upazilaSeen.add(com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder.get());
+                        return member;
+                    });
+            when(fhirServiceApiInterface.searchPatientDetails(anyString(), anyString(), any()))
+                    .thenAnswer(invocation -> {
+                        upazilaSeen.add(com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder.get());
+                        return null;
+                    });
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenAnswer(invocation -> {
+                        upazilaSeen.add(com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder.get());
+                        return List.of();
+                    });
+            when(followUpService.getFollowUpsByMemberId("145")).thenReturn(List.of());
+
+            teleSupportService.getPatientRecord(145L, Constants.SCREENED, 4L);
+
+            // main-thread member lookup + async search details + async assessment history
+            Assertions.assertTrue(upazilaSeen.size() >= 3, upazilaSeen.toString());
+            Assertions.assertTrue(upazilaSeen.stream().allMatch(id -> Long.valueOf(4L).equals(id)), upazilaSeen.toString());
+            Assertions.assertNull(com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder.get());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
     @Test
     void getPatientRecord_searchPatientDetailsFails_fallsBackToMemberBio() {
         TestDataProvider.init();
@@ -186,7 +238,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of());
             when(followUpService.getFollowUpsByMemberId("145")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(145L, Constants.SCREENED);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(145L, Constants.SCREENED, null);
 
             Assertions.assertNotNull(patientRecord.getBioData());
             Assertions.assertEquals("Screened", patientRecord.getBioData().getFirstName());
@@ -241,7 +293,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(communityVisit));
             when(followUpService.getFollowUpsByMemberId("102")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(102L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(102L, Constants.OVERDUE, null);
 
             Assertions.assertEquals(24.22, patientRecord.getBioData().getBmi());
             Assertions.assertEquals(155.0, patientRecord.getBioData().getHeight());
@@ -275,7 +327,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of());
             when(followUpService.getFollowUpsByMemberId("103")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(103L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(103L, Constants.OVERDUE, null);
 
             Assertions.assertEquals(25.0, patientRecord.getBioData().getBmi());
         } finally {
@@ -320,7 +372,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(visitShell, medicalReview));
             when(followUpService.getFollowUpsByMemberId("104")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(104L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(104L, Constants.OVERDUE, null);
 
             Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
             Assertions.assertEquals("Sonia Nurse",
@@ -374,7 +426,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(firstReview, secondReview));
             when(followUpService.getFollowUpsByMemberId("107")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(107L, Constants.MISSED_VISIT);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(107L, Constants.MISSED_VISIT, null);
 
             Assertions.assertEquals(latestFollowUp, patientRecord.getBioData().getLastVisitDate());
             Assertions.assertEquals(2, patientRecord.getLastTenClinicalInformation().size());
@@ -438,7 +490,7 @@ class TeleSupportServiceImplTest {
             when(adminServiceApiInterface.getSubVillagesByVillageIds(anyString(), anyString(), any()))
                     .thenReturn(Map.of(42L, List.of(subVillage)));
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(106L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(106L, Constants.OVERDUE, null);
 
             Assertions.assertEquals("Hypertension", patientRecord.getBioData().getDiagnosis());
             Assertions.assertEquals(List.of("Hypertension"),
@@ -474,7 +526,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of());
             when(followUpService.getFollowUpsByMemberId("107")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(107L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(107L, Constants.OVERDUE, null);
 
             Assertions.assertEquals("Hasan", patientRecord.getBioData().getFirstName());
             Assertions.assertEquals("Zalil", patientRecord.getBioData().getLastName());
@@ -544,7 +596,7 @@ class TeleSupportServiceImplTest {
             when(adminServiceApiInterface.getSubVillagesByVillageIds(anyString(), anyString(), any()))
                     .thenReturn(Map.of(5L, List.of(subVillage)));
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(830L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(830L, Constants.OVERDUE, null);
 
             Assertions.assertEquals("Hypertension", patientRecord.getBioData().getDiagnosis());
             Assertions.assertEquals(List.of("Hypertension"),
@@ -604,7 +656,7 @@ class TeleSupportServiceImplTest {
             when(adminServiceApiInterface.getSubVillagesByVillageIds(anyString(), anyString(), any()))
                     .thenReturn(Map.of(42L, List.of(subVillage)));
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(830L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(830L, Constants.OVERDUE, null);
 
             Assertions.assertEquals("DAKADUKA-00", patientRecord.getBioData().getVillageName());
             Assertions.assertEquals("DURGAPUR", patientRecord.getBioData().getUnionName());
@@ -655,7 +707,7 @@ class TeleSupportServiceImplTest {
             when(adminServiceApiInterface.getChiefdomsByIds(anyString(), any(), any(), any()))
                     .thenReturn(List.of(upazila));
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(378L, Constants.SCREENED);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(378L, Constants.SCREENED, null);
 
             Assertions.assertNull(patientRecord.getBioData().getLastVisitDate());
             Assertions.assertEquals("DAKADUKA-00", patientRecord.getBioData().getVillageName());
@@ -690,7 +742,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(visitShell));
             when(followUpService.getFollowUpsByMemberId("105")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(105L, Constants.SCREENED);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(105L, Constants.SCREENED, null);
 
             Assertions.assertTrue(patientRecord.getLastTenClinicalInformation().isEmpty());
         } finally {
@@ -720,7 +772,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of());
             when(followUpService.getFollowUpsByMemberId("201")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(201L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(201L, Constants.OVERDUE, null);
 
             Assertions.assertEquals("AFRUZA", patientRecord.getBioData().getFirstName());
             Assertions.assertEquals(Constants.EMPTY, patientRecord.getBioData().getLastName());
@@ -773,7 +825,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(org.springframework.http.ResponseEntity.ok(List.of(userSummary)));
             when(followUpService.getFollowUpsByMemberId("200")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(200L, Constants.SCREENED);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(200L, Constants.SCREENED, null);
 
             Assertions.assertEquals(2, patientRecord.getLastTenClinicalInformation().size());
             Assertions.assertEquals(List.of("Headache", "Dizziness"),
@@ -824,7 +876,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(medicalReview, enrollment, visitShell, ncdRecent, ncdOlder));
             when(followUpService.getFollowUpsByMemberId("843502")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(843502L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(843502L, Constants.OVERDUE, null);
 
             // enrollment (confirm-diagnosis from /patient/register) and visit shells are excluded
             Assertions.assertEquals(3, patientRecord.getLastTenClinicalInformation().size());
@@ -870,7 +922,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(referralDate));
             when(followUpService.getFollowUpsByMemberId("819281")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819281L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819281L, Constants.OVERDUE, null);
 
             Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
             Assertions.assertEquals(Boolean.TRUE,
@@ -910,7 +962,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(referralDate));
             when(followUpService.getFollowUpsByMemberId("819282")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819282L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819282L, Constants.OVERDUE, null);
 
             Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
             Assertions.assertEquals(Boolean.FALSE,
@@ -951,7 +1003,7 @@ class TeleSupportServiceImplTest {
                     .thenReturn(List.of(referralDate));
             when(followUpService.getFollowUpsByMemberId("819283")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819283L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819283L, Constants.OVERDUE, null);
 
             // Non-NURSE records keep formatReferralStatus's static referralFacilityType-based value,
             // regardless of any same-date down-referral event.
@@ -988,7 +1040,7 @@ class TeleSupportServiceImplTest {
                     .thenThrow(new RuntimeException("fhir-mapper unavailable"));
             when(followUpService.getFollowUpsByMemberId("819284")).thenReturn(List.of());
 
-            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819284L, Constants.OVERDUE);
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(819284L, Constants.OVERDUE, null);
 
             Assertions.assertEquals(1, patientRecord.getLastTenClinicalInformation().size());
             Assertions.assertEquals(Boolean.FALSE,

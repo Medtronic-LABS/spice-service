@@ -11,6 +11,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.InternalAssertionContextHolder;
+import com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder;
 
 /**
  * Configuration class for Feign client settings.
@@ -53,6 +54,22 @@ public class FeignConfig {
                 if (StringUtils.isNotBlank(spiceUserId)) {
                     requestTemplate.header(Constants.HEADER_SPICE_USER_ID, spiceUserId);
                 }
+            }
+        };
+    }
+
+    /**
+     * Attaches the TeleCounsellor request's Upazila id (from {@link UpazilaScopeContextHolder}) to outbound
+     * Feign calls, so fhir-mapper scopes their FHIR reads to the Upazila's district partition instead of
+     * {@code _ALL}. Nothing is attached when no Upazila is set, so every other flow is unchanged.
+     */
+    @Bean
+    public RequestInterceptor upazilaIdHeaderInterceptor() {
+        return requestTemplate -> {
+            Long upazilaId = UpazilaScopeContextHolder.get();
+            if (upazilaId != null) {
+                requestTemplate.header(com.mdtlabs.coreplatform.spiceservice.common.Constants.HEADER_UPAZILA_ID,
+                        String.valueOf(upazilaId));
             }
         };
     }

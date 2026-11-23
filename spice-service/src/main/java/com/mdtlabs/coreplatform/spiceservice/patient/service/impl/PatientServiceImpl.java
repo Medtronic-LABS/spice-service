@@ -545,8 +545,24 @@ public class PatientServiceImpl implements PatientService {
             enrichFollowUpListWithCallRegister(response, patientRequestDTO.getFollowUpType());
             applyCallRegisterFilters(response, patientRequestDTO);
             applyReferredDateSince(response.getData(), patientRequestDTO.getFollowUpType());
+            applyListedUpazilaId(response.getData(), patientRequestDTO);
         }
         return response;
+    }
+
+    /**
+     * Stamps each row with the single Upazila the list was requested for, so the client can pass it on to
+     * {@code /tele-support/patient-record}. Deliberately the request's Upazila, not the patient's home
+     * village: FHIR data is partitioned by the district of the facility that wrote it, and that is the
+     * district this list was scoped to.
+     */
+    private void applyListedUpazilaId(List<FollowUpListDTO> followUpList, PatientRequestDTO patientRequestDTO) {
+        List<Long> upazilaIds = extractUpazilaIds(patientRequestDTO);
+        if (upazilaIds.size() != 1) {
+            return;
+        }
+        Long upazilaId = upazilaIds.getFirst();
+        followUpList.forEach(followUp -> followUp.setUpazilaId(upazilaId));
     }
 
     /**

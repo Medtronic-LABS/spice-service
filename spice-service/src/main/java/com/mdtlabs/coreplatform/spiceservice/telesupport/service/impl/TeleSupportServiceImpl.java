@@ -30,6 +30,8 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterfa
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiagnosisDTO;
@@ -56,6 +58,10 @@ import com.mdtlabs.coreplatform.spiceservice.telesupport.service.TeleSupportServ
  */
 @Service
 public class TeleSupportServiceImpl implements TeleSupportService {
+
+    /** "Upazila id is required for TeleCounsellor requests." */
+    private static final int UPAZILA_REQUIRED_CODE = 20501;
+
 
     private static final int CLINICAL_HISTORY_LIMIT = 10;
 
@@ -108,10 +114,37 @@ public class TeleSupportServiceImpl implements TeleSupportService {
     }
 
     @Override
-    public TeleSupportPatientRecordDTO getPatientRecord(Long patientTrackId, String followUpType) {
+    public TeleSupportPatientRecordDTO getPatientRecord(Long patientTrackId, String followUpType, Long upazilaId) {
         if (Objects.isNull(patientTrackId)) {
             throw new BadRequestException(3000);
         }
+        if (Objects.isNull(upazilaId)) {
+            if (isTelecounselor(UserContextHolder.getUserDto())) {
+                // TeleCounsellor reads must be scoped to one Upazila's district partition - never _ALL.
+                throw new BadRequestException(UPAZILA_REQUIRED_CODE);
+            }
+            return buildPatientRecord(patientTrackId, followUpType);
+        }
+        UpazilaScopeContextHolder.set(upazilaId);
+        try {
+            return buildPatientRecord(patientTrackId, followUpType);
+        } finally {
+            UpazilaScopeContextHolder.clear();
+        }
+    }
+
+    /**
+     * True for Technical/Non-Technical TeleCounsellor roles.
+     */
+    private boolean isTelecounselor(UserContextDTO userDto) {
+        return Objects.nonNull(userDto) && userDto.getRoles().stream()
+                .filter(Objects::nonNull)
+                .map(RoleDTO::getName)
+                .filter(Objects::nonNull)
+                .anyMatch(com.mdtlabs.coreplatform.commonservice.common.Constants.TELECOUNSELOR_ROLES::contains);
+    }
+
+    private TeleSupportPatientRecordDTO buildPatientRecord(Long patientTrackId, String followUpType) {
         String memberId = String.valueOf(patientTrackId);
         String authToken = CommonUtil.getAuthToken();
         String client = CommonUtil.getClient();
@@ -119,18 +152,18 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         HouseholdMemberDTO member = fetchMemberById(memberId, authToken, client);
 
         CompletableFuture<PatientDetailsDTO> patientDetailsFuture = CompletableFuture.supplyAsync(
-                () -> fetchPatientDetails(memberId, authToken, client));
+                UpazilaScopeContextHolder.wrap(() -> fetchPatientDetails(memberId, authToken, client)));
         // Same source as /patient/patientDetails — includes patient-status confirm diagnosis + vitals.
         CompletableFuture<PatientDetailsDTO> enrolledDetailsFuture = CompletableFuture.supplyAsync(
-                () -> fetchEnrolledPatientDetails(member, null, authToken, client));
+                UpazilaScopeContextHolder.wrap(() -> fetchEnrolledPatientDetails(member, null, authToken, client)));
         CompletableFuture<List<AssessmentHistoryItemDTO>> assessmentHistoryFuture = CompletableFuture.supplyAsync(
-                () -> fetchAssessmentHistory(memberId, authToken, client));
+                UpazilaScopeContextHolder.wrap(() -> fetchAssessmentHistory(memberId, authToken, client)));
         CompletableFuture<List<Date>> prescribedFacilityDatesFuture = CompletableFuture.supplyAsync(
-                () -> fetchPrescribedFacilityUpdateDates(memberId, authToken, client));
+                UpazilaScopeContextHolder.wrap(() -> fetchPrescribedFacilityUpdateDates(memberId, authToken, client)));
         // buildLastTenCalls → FollowUpService resolves callers via CommonUtil (ThreadLocal).
         // Propagate UserContextHolder onto the worker thread so calledBy / calledByRole enrich.
         UserContextDTO userContext = UserContextHolder.getUserDto();
-        CompletableFuture<List<TeleSupportCallInfoDTO>> callsFuture = CompletableFuture.supplyAsync(() -> {
+        CompletableFuture<List<TeleSupportCallInfoDTO>> callsFuture = CompletableFuture.supplyAsync(UpazilaScopeContextHolder.wrap(() -> {
             UserContextDTO previous = UserContextHolder.getUserDto();
             try {
                 if (Objects.nonNull(userContext)) {
@@ -144,7 +177,7 @@ public class TeleSupportServiceImpl implements TeleSupportService {
                     UserContextHolder.setUserDto(previous);
                 }
             }
-        });
+        }));
 
         PatientDetailsDTO searchDetails = patientDetailsFuture.join();
         PatientDetailsDTO enrolledDetails = enrolledDetailsFuture.join();
