@@ -24,6 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
@@ -404,7 +405,7 @@ public class AssessmentServiceImpl implements AssessmentService {
             checkAndCloseRmnchDetails(assessmentDTO);
         }
         if (Constants.CHILDHOOD_VISIT.equals(assessmentDTO.getReferralTicketType())) {
-            HouseholdMemberDTO householdMemberDTO = getHouseholdMemberById(assessmentDTO.getEncounter().getMemberId());
+            HouseholdMemberDTO householdMemberDTO = requireHouseholdMember(assessmentDTO.getEncounter().getMemberId());
             if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
                     Constants.PNC_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
                 closeFollowUps(assessmentDTO, List.of(Constants.RMNCH), List.of(AppointmentType.HH_VISIT,
@@ -878,7 +879,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param assessmentDTO Assessment Details
      */
     public void checkAndCloseRmnchDetails(AssessmentDTO assessmentDTO) {
-        HouseholdMemberDTO householdMemberDTO = getHouseholdMemberById(assessmentDTO.getEncounter().getMemberId());
+        HouseholdMemberDTO householdMemberDTO = requireHouseholdMember(assessmentDTO.getEncounter().getMemberId());
         PregnancyInfo pregnancyInfo = getPatientVitals(assessmentDTO.getEncounter().getMemberId());
         if (Objects.nonNull(householdMemberDTO.getDateOfBirth()) &&
                 Constants.CHILD_VISIT_CLOSE_DAYS < DateUtil.daysSincePast(householdMemberDTO.getDateOfBirth())) {
@@ -919,6 +920,27 @@ public class AssessmentServiceImpl implements AssessmentService {
         requestDTO.setMemberId(memberId);
         return fhirServiceApiInterface.getHouseholdMemberById(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), requestDTO);
+    }
+
+    /**
+     * Resolves the household member used by the post-assessment follow-up checks (childhood/PNC
+     * visit closing), instead of letting a missing member reach the caller as a NullPointerException
+     * (UHIS-3604). A blank memberId (seen from offline-synced childhood/PNC visit assessments whose
+     * encounter never carried one) is a bad request; a memberId that does not resolve to any
+     * household member is a not-found.
+     *
+     * @param memberId - member Id from the assessment encounter
+     * @return the resolved household member; never null
+     */
+    private HouseholdMemberDTO requireHouseholdMember(String memberId) {
+        if (StringUtil.isBlank(memberId)) {
+            throw new BadRequestException(8002);
+        }
+        HouseholdMemberDTO householdMemberDTO = getHouseholdMemberById(memberId);
+        if (Objects.isNull(householdMemberDTO)) {
+            throw new DataNotFoundException(8003);
+        }
+        return householdMemberDTO;
     }
 
     /**
