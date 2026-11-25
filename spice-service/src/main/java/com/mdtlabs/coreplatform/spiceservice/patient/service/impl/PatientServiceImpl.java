@@ -35,6 +35,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.PatientTransfer;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.WgsData;
@@ -53,6 +54,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.GeneralMedicalReviewSumm
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientDetailsDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientFilterRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PatientRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MemberDetailsResponseDTO;
@@ -176,8 +178,9 @@ public class PatientServiceImpl implements PatientService {
             patientRequestDTO.setAppType(isNonCommunityRole() ? Constants.NON_COMMUNITY : Constants.COMMUNITY);
         }
         if (Constants.NON_COMMUNITY.equalsIgnoreCase(patientRequestDTO.getAppType())) {
-            setNonCommunityVillageIds(patientRequestDTO);
-        } else if (isUserLinkedVillageRole()) {
+            return searchNonCommunityPatient(patientRequestDTO);
+        }
+        if (isUserLinkedVillageRole()) {
             // PO/FO are scoped to the villages they themselves are individually linked to (user_village).
             // Fail closed: an empty scope must not reach FHIR (empty villageIds drops the filter).
             List<Long> userLinkedVillageIds = getUserLinkedVillageIds();
@@ -204,26 +207,227 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
-     * Resolves the chiefdom (from the request tenant's health facility when present) and scopes
-     * the search to every village in that chiefdom for facility (non-community) users.
+     * Facility (non-community) search, scoped by upazila (chiefdom).
+     * <p>
+     * The request tenant's health-facility chiefdom is the user's own upazila. For a Nurse
+     * (UHIS-3524):
+     * <ul>
+     *     <li>QR search ({@code searchQRValue}) ignores the selected upazila and any other filter and
+     *     searches the whole district: own upazila with the requested status, other upazilas
+     *     enrolled-only.</li>
+     *     <li>No selected upazila ({@code patientFilter.upazilaIds}, first element) or the own upazila:
+     *     own upazila, enrolled and non-enrolled, as before.</li>
+     *     <li>Another upazila: must be in the same district; searched enrolled-only, and a union filter
+     *     ({@code patientFilter.villageId}) must belong to it.</li>
+     * </ul>
+     * Any other user sending {@code appType=NON_COMMUNITY} keeps the original own-upazila scope.
+     * </p>
      *
-     * @param patientRequestDTO the search request to populate with chiefdom-scoped village ids
-     * @throws SpiceValidation when the chiefdom cannot be determined
+     * @param request the search request
+     * @return the fhir-mapper search response
+     * @throws SpiceValidation 1007 when the own upazila cannot be determined, 1016 when the selected
+     *                         upazila is not in the user's district, 1017 when the union filter is
+     *                         outside the selected upazila
      */
-    private void setNonCommunityVillageIds(PatientRequestDTO patientRequestDTO) {
-        Long chiefdomId = null;
-        if (Objects.nonNull(patientRequestDTO.getTenantId())) {
-            HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), CommonUtil.getTenantId(), patientRequestDTO.getTenantId());
-            if (Objects.nonNull(healthFacility) && Objects.nonNull(healthFacility.getChiefdom())) {
-                chiefdomId = healthFacility.getChiefdom().getId();
+    private Map<String, Object> searchNonCommunityPatient(PatientRequestDTO request) {
+        Chiefdom ownChiefdom = getRequestTenantChiefdom(request);
+        if (!isNonCommunityRole()) {
+            request.setVillageIds(getChiefdomUnionIds(ownChiefdom.getId()));
+            return searchPatientInFhir(request);
+        }
+        Long selectedUpazilaId = extractSelectedUpazilaId(request);
+        if (StringUtils.isNotBlank(request.getSearchQRValue())) {
+            return searchPatientByQrInDistrict(request, ownChiefdom);
+        }
+        if (Objects.isNull(selectedUpazilaId) || selectedUpazilaId.equals(ownChiefdom.getId())) {
+            request.setVillageIds(getChiefdomUnionIds(ownChiefdom.getId()));
+            return searchPatientInFhir(request);
+        }
+        validateUpazilaInSameDistrict(selectedUpazilaId, ownChiefdom);
+        List<Long> unionIds = getChiefdomUnionIds(selectedUpazilaId);
+        validateUnionFilterInUpazila(request, unionIds);
+        if (unionIds.isEmpty()) {
+            // An empty union list would drop the scope filter in fhir-mapper and search the whole partition.
+            return emptySearchResult();
+        }
+        request.setVillageIds(unionIds);
+        forceEnrolledOnly(request);
+        return searchPatientInFhir(request);
+    }
+
+    /**
+     * Resolves the chiefdom (upazila) of the request tenant's health facility.
+     *
+     * @throws SpiceValidation 1007 when it cannot be determined
+     */
+    private Chiefdom getRequestTenantChiefdom(PatientRequestDTO request) {
+        if (Objects.nonNull(request.getTenantId())) {
+            HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(),
+                    CommonUtil.getTenantId(), request.getTenantId());
+            if (Objects.nonNull(healthFacility) && Objects.nonNull(healthFacility.getChiefdom())
+                    && Objects.nonNull(healthFacility.getChiefdom().getId())) {
+                return healthFacility.getChiefdom();
             }
         }
-        if (Objects.isNull(chiefdomId)) {
-            throw new SpiceValidation(1007);
+        throw new SpiceValidation(1007);
+    }
+
+    private List<Long> getChiefdomUnionIds(Long chiefdomId) {
+        return toVillageIds(adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), Map.of(Constants.CHIEFDOM_ID, chiefdomId)));
+    }
+
+    private List<Long> toVillageIds(List<VillageDTO> villages) {
+        return Objects.isNull(villages) ? List.of() : villages.stream()
+                .filter(Objects::nonNull)
+                .map(VillageDTO::getId)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    /**
+     * Reads the selected upazila (first non-null {@code patientFilter.upazilaIds} entry) and removes
+     * it from the request. When the filter carried nothing but the upazila, the whole
+     * {@code patientFilter} is dropped so fhir-mapper keeps using the all-members search instead of
+     * switching to the Patient-only search. A filter without {@code upazilaIds} is left untouched.
+     *
+     * @return the selected upazila id, or {@code null} when none was sent
+     */
+    private Long extractSelectedUpazilaId(PatientRequestDTO request) {
+        PatientFilterRequestDTO filter = request.getPatientFilter();
+        if (Objects.isNull(filter) || Objects.isNull(filter.getUpazilaIds()) || filter.getUpazilaIds().isEmpty()) {
+            return null;
         }
-        List<VillageDTO> villages = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(), CommonUtil.getClient(),
-                Map.of(Constants.CHIEFDOM_ID, chiefdomId));
-        patientRequestDTO.setVillageIds(villages.stream().map(VillageDTO::getId).toList());
+        Long selectedUpazilaId = filter.getUpazilaIds().stream().filter(Objects::nonNull).findFirst().orElse(null);
+        filter.setUpazilaIds(null);
+        if (filter.hasNoCriteria()) {
+            request.setPatientFilter(null);
+        }
+        return selectedUpazilaId;
+    }
+
+    /**
+     * @throws SpiceValidation 1016 when the upazila does not exist or is not in the own upazila's district
+     */
+    private void validateUpazilaInSameDistrict(Long upazilaId, Chiefdom ownChiefdom) {
+        if (Objects.isNull(ownChiefdom.getDistrictId())) {
+            throw new SpiceValidation(1016);
+        }
+        List<HealthFacilityDTO.ChiefdomDTO> chiefdoms = adminServiceApiInterface.getChiefdomsByIds(
+                CommonUtil.getAuthToken(), CommonUtil.getTenantId(), ownChiefdom.getCountryId(), List.of(upazilaId));
+        boolean sameDistrict = Objects.nonNull(chiefdoms) && chiefdoms.stream()
+                .filter(Objects::nonNull)
+                .anyMatch(chiefdom -> upazilaId.equals(chiefdom.getId())
+                        && ownChiefdom.getDistrictId().equals(chiefdom.getDistrictId()));
+        if (!sameDistrict) {
+            throw new SpiceValidation(1016);
+        }
+    }
+
+    /**
+     * fhir-mapper replaces the union scope with {@code patientFilter.villageId} when present, so a
+     * union outside the selected upazila would escape its scope.
+     *
+     * @throws SpiceValidation 1017 when the union filter is not one of the upazila's unions
+     */
+    private void validateUnionFilterInUpazila(PatientRequestDTO request, List<Long> unionIds) {
+        PatientFilterRequestDTO filter = request.getPatientFilter();
+        if (Objects.nonNull(filter) && Objects.nonNull(filter.getVillageId())
+                && !unionIds.contains(filter.getVillageId())) {
+            throw new SpiceValidation(1017);
+        }
+    }
+
+    /**
+     * Restricts the search to enrolled patients on whichever path fhir-mapper takes:
+     * {@code status} drives the all-members (RelatedPerson) search, {@code patientFilter.patientStatus}
+     * drives the Patient-only search used when {@code filter} or {@code patientFilter} is present.
+     */
+    private void forceEnrolledOnly(PatientRequestDTO request) {
+        request.setStatus(Constants.ENROLLED);
+        if (Objects.nonNull(request.getPatientFilter()) || Objects.nonNull(request.getFilter())) {
+            if (Objects.isNull(request.getPatientFilter())) {
+                request.setPatientFilter(new PatientFilterRequestDTO());
+            }
+            request.getPatientFilter().setPatientStatus(Constants.ENROLLED);
+        }
+    }
+
+    /**
+     * A QR code identifies a single person, so the Nurse's QR search covers the whole district
+     * regardless of the selected upazila: the own upazila with the requested status (as before),
+     * plus the district's other upazilas enrolled-only. Other filters are ignored because
+     * fhir-mapper's Patient-only search (used whenever a filter is present) does not apply the QR
+     * value at all. Both result sets are merged.
+     */
+    private Map<String, Object> searchPatientByQrInDistrict(PatientRequestDTO request, Chiefdom ownChiefdom) {
+        request.setPatientFilter(null);
+        request.setFilter(null);
+        Map<String, Long> geoFilter = Objects.isNull(ownChiefdom.getDistrictId())
+                ? Map.of(Constants.CHIEFDOM_ID, ownChiefdom.getId())
+                : Map.of(Constants.DISTRICT_ID, ownChiefdom.getDistrictId());
+        List<VillageDTO> districtUnions = adminServiceApiInterface.getVillageByDistrict(CommonUtil.getAuthToken(),
+                CommonUtil.getClient(), geoFilter);
+        Map<Boolean, List<VillageDTO>> unionsByOwnUpazila = (Objects.isNull(districtUnions) ? List.<VillageDTO>of()
+                : districtUnions).stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.partitioningBy(union -> ownChiefdom.getId().equals(union.getChiefdomId())));
+        List<Long> ownUnionIds = toVillageIds(unionsByOwnUpazila.get(Boolean.TRUE));
+        List<Long> otherUnionIds = toVillageIds(unionsByOwnUpazila.get(Boolean.FALSE));
+
+        // Empty union lists are skipped: fhir-mapper would otherwise drop the scope filter entirely.
+        Map<String, Object> ownResult = emptySearchResult();
+        if (!ownUnionIds.isEmpty()) {
+            request.setVillageIds(ownUnionIds);
+            ownResult = searchPatientInFhir(request);
+        }
+        if (otherUnionIds.isEmpty() || Constants.NOT_ENROLLED.equalsIgnoreCase(request.getStatus())) {
+            return ownResult;
+        }
+        request.setVillageIds(otherUnionIds);
+        request.setStatus(Constants.ENROLLED);
+        return mergeSearchResults(ownResult, searchPatientInFhir(request));
+    }
+
+    private Map<String, Object> searchPatientInFhir(PatientRequestDTO request) {
+        return fhirServiceApiInterface.searchPatient(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
+    }
+
+    private Map<String, Object> emptySearchResult() {
+        Map<String, Object> result = new HashMap<>();
+        result.put(Constants.TOTAL_COUNT, 0);
+        result.put(Constants.PATIENT_LIST, List.of());
+        result.put(Constants.REFERENCE_PATIENT_ID, null);
+        return result;
+    }
+
+    /**
+     * Concatenates two fhir-mapper search responses: lists appended, counts summed, and the
+     * reference id taken from the last non-empty page.
+     */
+    private Map<String, Object> mergeSearchResults(Map<String, Object> first, Map<String, Object> second) {
+        Map<String, Object> firstResult = Objects.isNull(first) ? emptySearchResult() : first;
+        Map<String, Object> secondResult = Objects.isNull(second) ? emptySearchResult() : second;
+        List<Object> secondList = toObjectList(secondResult.get(Constants.PATIENT_LIST));
+        List<Object> patients = new ArrayList<>(toObjectList(firstResult.get(Constants.PATIENT_LIST)));
+        patients.addAll(secondList);
+
+        Map<String, Object> merged = new HashMap<>();
+        merged.put(Constants.TOTAL_COUNT, toCount(firstResult.get(Constants.TOTAL_COUNT))
+                + toCount(secondResult.get(Constants.TOTAL_COUNT)));
+        merged.put(Constants.PATIENT_LIST, patients);
+        merged.put(Constants.REFERENCE_PATIENT_ID, secondList.isEmpty()
+                ? firstResult.get(Constants.REFERENCE_PATIENT_ID)
+                : secondResult.get(Constants.REFERENCE_PATIENT_ID));
+        return merged;
+    }
+
+    private List<Object> toObjectList(Object value) {
+        return value instanceof List<?> list ? new ArrayList<>(list) : List.of();
+    }
+
+    private long toCount(Object value) {
+        return value instanceof Number number ? number.longValue() : 0L;
     }
 
     /**
@@ -341,8 +545,24 @@ public class PatientServiceImpl implements PatientService {
             enrichFollowUpListWithCallRegister(response, patientRequestDTO.getFollowUpType());
             applyCallRegisterFilters(response, patientRequestDTO);
             applyReferredDateSince(response.getData(), patientRequestDTO.getFollowUpType());
+            applyListedUpazilaId(response.getData(), patientRequestDTO);
         }
         return response;
+    }
+
+    /**
+     * Stamps each row with the single Upazila the list was requested for, so the client can pass it on to
+     * {@code /tele-support/patient-record}. Deliberately the request's Upazila, not the patient's home
+     * village: FHIR data is partitioned by the district of the facility that wrote it, and that is the
+     * district this list was scoped to.
+     */
+    private void applyListedUpazilaId(List<FollowUpListDTO> followUpList, PatientRequestDTO patientRequestDTO) {
+        List<Long> upazilaIds = extractUpazilaIds(patientRequestDTO);
+        if (upazilaIds.size() != 1) {
+            return;
+        }
+        Long upazilaId = upazilaIds.getFirst();
+        followUpList.forEach(followUp -> followUp.setUpazilaId(upazilaId));
     }
 
     /**

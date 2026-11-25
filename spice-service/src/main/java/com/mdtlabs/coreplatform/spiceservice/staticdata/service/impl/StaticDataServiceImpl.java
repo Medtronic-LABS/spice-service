@@ -359,13 +359,15 @@ public class StaticDataServiceImpl implements StaticDataService {
 
         populateWave2GeoAndPrograms(response, new Wave2GeoContext(authToken, client, commonClient, tenantId,
                 countryId, villageIds, facilityIds, workflowIds, tenantHealthFacilities));
-        setNearestHealthFacilitiesForUser(response, userDTO, authToken, client);
         applyVillagesForUserScope(response, userDTO, userResponse, scopedFallback, villages, villageIds);
 
         populateShasthyaKormisIfProgramOrFieldOrganizer(response, userDTO, userResponse, tenantId);
         populateShasthyaShebikas(response, userDTO, userResponse, tenantId);
         filterOrganizerShasthyaHierarchyByAllowedVillages(response, userDTO, userResponse);
         populateFacilityChiefdomGeoDataForNurse(response, userDTO);
+        // Must run after the nurse geo step: nearest facilities follow response.chiefdoms, which for a
+        // Nurse is every upazila of the district (UHIS-3524). No step in between changes chiefdoms for other roles.
+        setNearestHealthFacilitiesForUser(response, userDTO, authToken, client);
         filterOtherServicesFromHealthFacilities(response, userDTO);
 
         // supervisorFuture was fired in Wave 1 — by this point it is already complete.
@@ -466,23 +468,75 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     /**
-     * For nurse users, scopes villages, sub-villages, and chiefdoms to the single
-     * chiefdom their default health facility is directly linked to, instead of the
-     * broader district or the facility's manually linked villages.
+     * For nurse users, scopes chiefdoms (upazilas), villages (unions) and sub-villages to the
+     * district of the chiefdom their default health facility is directly linked to, instead of the
+     * facility's manually linked villages, so the Nurse can search other upazilas of the same
+     * district in My Patient (UHIS-3524).
+     * <p>
+     * The Nurse's own upazila is listed first with {@code isDefault=true}; the other upazilas of the
+     * district follow, sorted by name, with {@code isDefault=false}. When the district cannot be
+     * resolved, only the Nurse's own upazila and its unions/villages are returned (previous behaviour).
+     * </p>
      */
     private void populateFacilityChiefdomGeoDataForNurse(StaticUserDataResponseDTO response, UserContextDTO userDTO) {
-        if (isNurse(userDTO)) {
-            HealthFacilityDTO.ChiefdomDTO chiefdom = response.getDefaultHealthFacility().getChiefdom();
-            if (Objects.nonNull(chiefdom)) {
-                response.setChiefdoms(List.of(chiefdom));
-
-                Map<String, Long> chiefdomFilter = Map.of(Constants.CHIEFDOM_ID, chiefdom.getId());
-                response.setVillages(adminServiceApiInterface.getVillageByDistrict(
-                        CommonUtil.getAuthToken(), CommonUtil.getClient(), chiefdomFilter));
-                response.setSubVillages(adminServiceApiInterface.getSubVillageByDistrict(
-                        CommonUtil.getAuthToken(), CommonUtil.getClient(), chiefdomFilter));
-            }
+        if (!isNurse(userDTO)) {
+            return;
         }
+        HealthFacilityDTO.ChiefdomDTO ownChiefdom = response.getDefaultHealthFacility().getChiefdom();
+        if (Objects.isNull(ownChiefdom)) {
+            return;
+        }
+        List<HealthFacilityDTO.ChiefdomDTO> districtChiefdoms = getDistrictChiefdomsForNurse(ownChiefdom, userDTO);
+        Map<String, Long> geoFilter = districtChiefdoms.size() > 1
+                ? Map.of(Constants.DISTRICT_ID, ownChiefdom.getDistrictId())
+                : Map.of(Constants.CHIEFDOM_ID, ownChiefdom.getId());
+        response.setChiefdoms(districtChiefdoms);
+        response.setVillages(adminServiceApiInterface.getVillageByDistrict(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), geoFilter));
+        response.setSubVillages(adminServiceApiInterface.getSubVillageByDistrict(
+                CommonUtil.getAuthToken(), CommonUtil.getClient(), geoFilter));
+    }
+
+    /**
+     * Resolves every upazila of the Nurse's district, own upazila first ({@code isDefault=true}) and
+     * the rest sorted by name ({@code isDefault=false}). Falls back to just the own upazila when its
+     * district is unknown or the lookup returns nothing.
+     * <p>
+     * The own upazila is always a copy, never the default health facility's chiefdom instance, so
+     * {@code defaultHealthFacility.chiefdom} in the response does not pick up the flag.
+     * </p>
+     */
+    private List<HealthFacilityDTO.ChiefdomDTO> getDistrictChiefdomsForNurse(HealthFacilityDTO.ChiefdomDTO ownChiefdom,
+            UserContextDTO userDTO) {
+        List<HealthFacilityDTO.ChiefdomDTO> fetched = null;
+        Long countryId = Objects.isNull(userDTO.getCountry()) ? null : userDTO.getCountry().getId();
+        if (Objects.nonNull(ownChiefdom.getDistrictId()) && Objects.nonNull(countryId)) {
+            fetched = adminServiceApiInterface.getChiefdomsByDistrictIds(CommonUtil.getAuthToken(),
+                    UserSelectedTenantContextHolder.get(), countryId, List.of(ownChiefdom.getDistrictId()));
+        }
+        List<HealthFacilityDTO.ChiefdomDTO> others = Objects.isNull(fetched) ? List.of() : fetched.stream()
+                .filter(Objects::nonNull)
+                .filter(chiefdom -> Objects.nonNull(chiefdom.getId()) && !chiefdom.getId().equals(ownChiefdom.getId()))
+                .sorted(Comparator.comparing(HealthFacilityDTO.ChiefdomDTO::getName,
+                        Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+                .toList();
+        List<HealthFacilityDTO.ChiefdomDTO> chiefdoms = new ArrayList<>();
+        chiefdoms.add(copyChiefdomWithDefaultFlag(ownChiefdom, Boolean.TRUE));
+        others.forEach(chiefdom -> chiefdoms.add(copyChiefdomWithDefaultFlag(chiefdom, Boolean.FALSE)));
+        return chiefdoms;
+    }
+
+    private HealthFacilityDTO.ChiefdomDTO copyChiefdomWithDefaultFlag(HealthFacilityDTO.ChiefdomDTO source,
+            Boolean isDefault) {
+        HealthFacilityDTO.ChiefdomDTO copy = new HealthFacilityDTO.ChiefdomDTO();
+        copy.setId(source.getId());
+        copy.setName(source.getName());
+        copy.setCode(source.getCode());
+        copy.setCountryId(source.getCountryId());
+        copy.setDistrictId(source.getDistrictId());
+        copy.setIsDistrictChiefdom(source.getIsDistrictChiefdom());
+        copy.setIsDefault(isDefault);
+        return copy;
     }
 
     private Set<Long> collectWorkflowIds(List<HealthFacilityDTO> workflowHealthFacilities, UserContextDTO userDTO) {

@@ -74,6 +74,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import org.mockito.ArgumentCaptor;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.RedRiskNotification;
@@ -1069,6 +1071,111 @@ class AssessmentServiceImplTest {
 
         TestDataProvider.cleanUp();
         commonUtilMockedStatic.close();
+    }
+
+    // UHIS-3604: /assessment/create returned 500 (NullPointerException on householdMemberDTO.getDateOfBirth())
+    // for a CHILDHOOD_VISIT assessment whose encounter.memberId was null, because getHouseholdMemberById
+    // returns null on a 0-entry FHIR search instead of throwing. requireHouseholdMember() guards that.
+
+    @Test
+    void testRequireHouseholdMember_blankMemberId_throwsBadRequest() {
+        BadRequestException exception = assertThrows(BadRequestException.class,
+                () -> ReflectionTestUtils.invokeMethod(assessmentService, "requireHouseholdMember", ""));
+        assertEquals(8002, exception.getCode().intValue());
+        verify(fhirServiceApiInterface, never()).getHouseholdMemberById(any(), any(), any());
+    }
+
+    @Test
+    void testRequireHouseholdMember_memberNotFound_throwsDataNotFound() {
+        TestDataProvider.init();
+        when(fhirServiceApiInterface.getHouseholdMemberById(any(), any(), any())).thenReturn(null);
+
+        DataNotFoundException exception = assertThrows(DataNotFoundException.class,
+                () -> ReflectionTestUtils.invokeMethod(assessmentService, "requireHouseholdMember", "memberId"));
+        assertEquals(8003, exception.getCode().intValue());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void testRequireHouseholdMember_found_returnsMember() {
+        TestDataProvider.init();
+        HouseholdMemberDTO householdMemberDTO = new HouseholdMemberDTO();
+        householdMemberDTO.setId("memberId");
+        when(fhirServiceApiInterface.getHouseholdMemberById(any(), any(), any())).thenReturn(householdMemberDTO);
+
+        HouseholdMemberDTO result = ReflectionTestUtils.invokeMethod(assessmentService, "requireHouseholdMember", "memberId");
+
+        assertNotNull(result);
+        assertEquals("memberId", result.getId());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void testCheckAndCloseRmnchDetails_memberIdNull_throwsBadRequestNotNPE() {
+        TestDataProvider.init();
+        AssessmentDTO assessmentDTO = createAssessmentDTO();
+        EncounterDetailsDTO encounter = new EncounterDetailsDTO();
+        encounter.setMemberId(null);
+        assessmentDTO.setEncounter(encounter);
+
+        assertThrows(BadRequestException.class,
+                () -> assessmentService.checkAndCloseRmnchDetails(assessmentDTO));
+        verify(fhirServiceApiInterface, never()).getHouseholdMemberById(any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void testCheckAndCloseRmnchDetails_memberNotFound_throwsDataNotFoundNotNPE() {
+        TestDataProvider.init();
+        AssessmentDTO assessmentDTO = createAssessmentDTO();
+        EncounterDetailsDTO encounter = new EncounterDetailsDTO();
+        encounter.setMemberId("missingMemberId");
+        assessmentDTO.setEncounter(encounter);
+        when(fhirServiceApiInterface.getHouseholdMemberById(any(), any(), any())).thenReturn(null);
+
+        assertThrows(DataNotFoundException.class,
+                () -> assessmentService.checkAndCloseRmnchDetails(assessmentDTO));
+        TestDataProvider.cleanUp();
+    }
+
+    // UHIS-3604 code review follow-up: drive the actual prod crash path (createAssessment ->
+    // preAssessmentFollowUp, referralTicketType=CHILDHOOD_VISIT) rather than only the private
+    // helper, and confirm the FHIR write never happens once the guard throws.
+
+    @Test
+    void createAssessment_ChildhoodVisit_nullMemberId_throwsBadRequest_doesNotCallAssessmentCreate() {
+        TestDataProvider.init();
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        assessmentDTO.setAssessmentType(com.mdtlabs.coreplatform.spiceservice.common.Constants.CHILDHOOD_VISIT);
+        assessmentDTO.setAssessmentDetails(TestDataProvider.getAssessmentDetailsDTO(
+                com.mdtlabs.coreplatform.spiceservice.common.Constants.CHILDHOOD_VISIT));
+        assessmentDTO.getSummary().setNextVisitDate(null);
+        assessmentDTO.getEncounter().setMemberId(null);
+
+        BadRequestException exception = assertThrows(BadRequestException.class,
+                () -> assessmentService.createAssessment(assessmentDTO));
+        assertEquals(8002, exception.getCode().intValue());
+        verify(fhirServiceApiInterface, never()).getHouseholdMemberById(any(), any(), any());
+        verify(fhirServiceApiInterface, never()).assessmentCreate(any(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void createAssessment_ChildhoodVisit_memberNotFound_throwsDataNotFound_doesNotCallAssessmentCreate() {
+        TestDataProvider.init();
+        AssessmentDTO assessmentDTO = TestDataProvider.getAssessmentData();
+        assessmentDTO.setAssessmentType(com.mdtlabs.coreplatform.spiceservice.common.Constants.CHILDHOOD_VISIT);
+        assessmentDTO.setAssessmentDetails(TestDataProvider.getAssessmentDetailsDTO(
+                com.mdtlabs.coreplatform.spiceservice.common.Constants.CHILDHOOD_VISIT));
+        assessmentDTO.getSummary().setNextVisitDate(null);
+        assessmentDTO.getEncounter().setMemberId("missingMemberId");
+        when(fhirServiceApiInterface.getHouseholdMemberById(any(), any(), any())).thenReturn(null);
+
+        DataNotFoundException exception = assertThrows(DataNotFoundException.class,
+                () -> assessmentService.createAssessment(assessmentDTO));
+        assertEquals(8003, exception.getCode().intValue());
+        verify(fhirServiceApiInterface, never()).assessmentCreate(any(), any(), any());
+        TestDataProvider.cleanUp();
     }
 }
 

@@ -29,13 +29,14 @@ public class TeleSupportController {
      * Fetches the Tele Support patient record shown when a follow-up card or call button is opened.
      *
      * @param request request containing {@code patientTrackId} (RelatedPerson FHIR id) and optional
-     *                {@code type} (follow-up list category: SCREENED, OVERDUE, MISSED_VISIT, LTF, REFERRED)
+     *                {@code type} (follow-up list category: SCREENED, OVERDUE, MISSED_VISIT, LTF, REFERRED);
+     *                TeleCounsellors must also send {@code upazilaId}
      * @return aggregated bio data, clinical history, and call history
      */
     @PostMapping("/patient-record")
     public SuccessResponse<TeleSupportPatientRecordDTO> getPatientRecord(@RequestBody RequestDTO request) {
         TeleSupportPatientRecordDTO response = teleSupportService.getPatientRecord(
-                request.getPatientTrackId(), request.getType());
+                request.getPatientTrackId(), request.getType(), request.getUpazilaId());
         return new SuccessResponse<>(SuccessCode.GET_PATIENT_DETAILS, response, HttpStatus.OK);
     }
 }

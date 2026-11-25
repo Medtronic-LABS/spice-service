@@ -17,6 +17,9 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 public class Constants {
 
     public static final String SPACE = " ";
+
+    /** Internal header carrying a TeleCounsellor request's Upazila id to fhir-mapper (see UpazilaScopeContextHolder). */
+    public static final String HEADER_UPAZILA_ID = "X-Upazila-Id";
     public static final String START_DATE = "startDate";
     public static final String END_DATE = "endDate";
     public static final Integer FOUR = 4;
@@ -51,6 +54,7 @@ public class Constants {
     public static final String TOTAL_COUNT = "totalCount";
     public static final String META_VALUE_PREGNANT = "pregnant";
     public static final String PATIENT_LIST = "patientList";
+    public static final String REFERENCE_PATIENT_ID = "referencePatientId";
     public static final String PATIENT_STATUS = "patient_status";
     public static final String WEIGHT = "Weight";
     public static final String VITAL_INFORMATION = "VitalInformation";
@@ -355,6 +359,7 @@ public class Constants {
     public static final String GLUCOSE_MODERATE = "Glucose Moderate";
     public static final String CULTURE_VALUE_MESSAGE = "Messages";
     public static final String ENROLLED = "ENROLLED";
+    public static final String NOT_ENROLLED = "NOT_ENROLLED";
     public static final String NO_SYMPTOMS = "No symptoms";
     public static final String AFRICA = "AFRICA";
     public static final String NCD_REGISTER ="NCD Register";

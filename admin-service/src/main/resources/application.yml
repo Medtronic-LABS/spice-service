@@ -69,6 +69,11 @@ springdoc:
     path: /admin/swagger-ui/v3/api-docs
   
 app:
+   # UHIS-3487: this service loads the full User entity, so it must fail fast on a missing/blank
+   # PASSWORD_COLUMN_KEY - see PasswordColumnKeyStartupValidator in common-service for why this is
+   # explicit per-service rather than the default for every consumer of common-service.
+   password-column-key:
+      validation-enabled: true
    url: http://localhost
    # Global Feign timeouts, applied to every client through FeignConfig#requestOptions. A connect
    # timeout only has to cover an intra-cluster TCP handshake; anything longer just parks a Tomcat

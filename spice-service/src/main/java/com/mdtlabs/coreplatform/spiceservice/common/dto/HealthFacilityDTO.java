@@ -62,6 +62,14 @@ public class HealthFacilityDTO {
 
         private Boolean isDistrictChiefdom;
 
+        /**
+         * Set only on the Nurse's static-data upazila list: {@code true} for the Nurse's own upazila
+         * (the default health facility's chiefdom), {@code false} for the other upazilas of the district.
+         * Omitted from JSON when unset so every other chiefdom payload is unchanged.
+         */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Boolean isDefault;
+
     }
 
     @Data

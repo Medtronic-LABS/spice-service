@@ -3,8 +3,10 @@ package com.mdtlabs.coreplatform.spiceservice.common.dto;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 
 @Data
 public class PatientFilterRequestDTO {
@@ -17,7 +19,10 @@ public class PatientFilterRequestDTO {
 
     private Long villageId;
 
-    /** Upazila (chiefdom) ids used by HE to scope follow-up lists. */
+    /**
+     * Upazila (chiefdom) ids. Used by HE to scope follow-up lists, and by the Nurse's My Patient
+     * search ({@code /patient/search}) as the selected upazila (first element only).
+     */
     private List<Long> upazilaIds;
 
     private String healthCondition;
@@ -47,4 +52,31 @@ public class PatientFilterRequestDTO {
      * </p>
      */
     private String daysSinceLastCall;
+
+    /**
+     * Whether this filter carries no search criteria at all. fhir-mapper's {@code /patient/search}
+     * switches from the RelatedPerson (all members) search to the Patient-only search whenever a
+     * {@code patientFilter} object is present, so an empty filter must be dropped rather than sent.
+     * <p>
+     * Keep this in sync with the fields above: a new criteria field that is not checked here would
+     * be silently discarded by callers that drop "empty" filters.
+     * </p>
+     *
+     * @return {@code true} when no field holds a criteria value
+     */
+    public boolean hasNoCriteria() {
+        return !isDefaultPcFilter
+                && StringUtils.isBlank(patientStatus)
+                && Objects.isNull(subVillageId)
+                && Objects.isNull(villageId)
+                && (Objects.isNull(upazilaIds) || upazilaIds.isEmpty())
+                && StringUtils.isBlank(healthCondition)
+                && (Objects.isNull(customRegistrationDate) || customRegistrationDate.isEmpty())
+                && StringUtils.isBlank(registrationDate)
+                && StringUtils.isBlank(cvdRisk)
+                && StringUtils.isBlank(diagnosisType)
+                && StringUtils.isBlank(riskStatus)
+                && StringUtils.isBlank(patientType)
+                && StringUtils.isBlank(daysSinceLastCall);
+    }
 }

@@ -79,4 +79,12 @@ public class FollowUpListDTO {
     private String patientId;
     private String serviceRequestId;
     private String encounterId;
+
+    /**
+     * Upazila this row was listed under (the single {@code patientFilter.upazilaIds} entry of the
+     * request). The client sends it back as {@code upazilaId} on {@code /tele-support/patient-record}, so
+     * that record is read from the same district FHIR partition the list came from. Null when the list
+     * was not scoped to exactly one Upazila.
+     */
+    private Long upazilaId;
 }

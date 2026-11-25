@@ -70,6 +70,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ObstetricExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PresentingComplaintsDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticMetaDataResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.StaticUserDataResponseDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.NearestHealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO.DistrictDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SystemicExaminationDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Comorbidity;
@@ -655,6 +656,151 @@ class StaticDataServiceTest {
                 .thenReturn(new UserResponseDTO());
         when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(any())).thenReturn(menu);
         when(metaRepository.findByCategoryAndIsDeletedFalseAndIsActiveTrue(any())).thenReturn(new ArrayList<>());
+    }
+
+    // ---- UHIS-3524: Nurse static data covers every upazila of the district ----
+
+    private static HealthFacilityDTO.ChiefdomDTO nurseChiefdom(Long id, String name, Long districtId) {
+        HealthFacilityDTO.ChiefdomDTO chiefdom = new HealthFacilityDTO.ChiefdomDTO();
+        chiefdom.setId(id);
+        chiefdom.setName(name);
+        chiefdom.setCode("C" + id);
+        chiefdom.setCountryId(TestConstants.ONE);
+        chiefdom.setDistrictId(districtId);
+        chiefdom.setIsDistrictChiefdom(Boolean.FALSE);
+        return chiefdom;
+    }
+
+    private StaticUserDataResponseDTO invokeNurseGeoData(HealthFacilityDTO.ChiefdomDTO ownChiefdom) {
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE);
+        HealthFacilityDTO defaultHealthFacility = new HealthFacilityDTO();
+        defaultHealthFacility.setChiefdom(ownChiefdom);
+        StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+        response.setDefaultHealthFacility(defaultHealthFacility);
+        ReflectionTestUtils.invokeMethod(staticDataService, "populateFacilityChiefdomGeoDataForNurse",
+                response, UserContextHolder.getUserDto());
+        return response;
+    }
+
+    @Test
+    void nurseGeoData_returnsAllDistrictUpazilasWithOwnFirstAndDefault() {
+        HealthFacilityDTO.ChiefdomDTO own = nurseChiefdom(1L, "Mymensingh Sadar", 10L);
+        when(adminServiceApiInterface.getChiefdomsByDistrictIds(any(), any(), eq(TestConstants.ONE), eq(List.of(10L))))
+                .thenReturn(List.of(nurseChiefdom(3L, "trishal", 10L), nurseChiefdom(1L, "Mymensingh Sadar", 10L),
+                        nurseChiefdom(2L, "Bhaluka", 10L)));
+        List<com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO> unions =
+                List.of(new com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO());
+        List<SubVillageDTO> villages = List.of(new SubVillageDTO());
+        when(adminServiceApiInterface.getVillageByDistrict(any(), any(), eq(Map.of(Constants.DISTRICT_ID, 10L))))
+                .thenReturn(unions);
+        when(adminServiceApiInterface.getSubVillageByDistrict(any(), any(), eq(Map.of(Constants.DISTRICT_ID, 10L))))
+                .thenReturn(villages);
+
+        StaticUserDataResponseDTO response = invokeNurseGeoData(own);
+
+        Assertions.assertEquals(List.of(1L, 2L, 3L),
+                response.getChiefdoms().stream().map(HealthFacilityDTO.ChiefdomDTO::getId).toList());
+        Assertions.assertEquals(List.of(true, false, false),
+                response.getChiefdoms().stream().map(HealthFacilityDTO.ChiefdomDTO::getIsDefault).toList());
+        Assertions.assertEquals("C1", response.getChiefdoms().getFirst().getCode());
+        Assertions.assertEquals(10L, response.getChiefdoms().getFirst().getDistrictId());
+        Assertions.assertSame(unions, response.getVillages());
+        Assertions.assertSame(villages, response.getSubVillages());
+        Assertions.assertNull(response.getDefaultHealthFacility().getChiefdom().getIsDefault(),
+                "defaultHealthFacility.chiefdom must not carry the isDefault flag");
+        verify(adminServiceApiInterface, never()).getVillageByDistrict(any(), any(), eq(Map.of(Constants.CHIEFDOM_ID, 1L)));
+    }
+
+    @Test
+    void nurseGeoData_withoutDistrict_fallsBackToOwnUpazila() {
+        HealthFacilityDTO.ChiefdomDTO own = nurseChiefdom(1L, "Mymensingh Sadar", null);
+        when(adminServiceApiInterface.getVillageByDistrict(any(), any(), eq(Map.of(Constants.CHIEFDOM_ID, 1L))))
+                .thenReturn(List.of());
+        when(adminServiceApiInterface.getSubVillageByDistrict(any(), any(), eq(Map.of(Constants.CHIEFDOM_ID, 1L))))
+                .thenReturn(List.of());
+
+        StaticUserDataResponseDTO response = invokeNurseGeoData(own);
+
+        Assertions.assertEquals(1, response.getChiefdoms().size());
+        Assertions.assertEquals(1L, response.getChiefdoms().getFirst().getId());
+        Assertions.assertTrue(response.getChiefdoms().getFirst().getIsDefault());
+        verify(adminServiceApiInterface, never()).getChiefdomsByDistrictIds(any(), any(), any(), any());
+        verify(adminServiceApiInterface).getVillageByDistrict(any(), any(), eq(Map.of(Constants.CHIEFDOM_ID, 1L)));
+    }
+
+    @Test
+    void nurseGeoData_whenDistrictLookupReturnsNothing_fallsBackToOwnUpazila() {
+        HealthFacilityDTO.ChiefdomDTO own = nurseChiefdom(1L, "Mymensingh Sadar", 10L);
+        when(adminServiceApiInterface.getChiefdomsByDistrictIds(any(), any(), any(), any())).thenReturn(null);
+
+        StaticUserDataResponseDTO response = invokeNurseGeoData(own);
+
+        Assertions.assertEquals(1, response.getChiefdoms().size());
+        Assertions.assertTrue(response.getChiefdoms().getFirst().getIsDefault());
+        verify(adminServiceApiInterface).getSubVillageByDistrict(any(), any(), eq(Map.of(Constants.CHIEFDOM_ID, 1L)));
+    }
+
+    @Test
+    void nurseGeoData_nonNurseIsUntouched() {
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE);
+        StaticUserDataResponseDTO response = new StaticUserDataResponseDTO();
+
+        ReflectionTestUtils.invokeMethod(staticDataService, "populateFacilityChiefdomGeoDataForNurse",
+                response, UserContextHolder.getUserDto());
+
+        Assertions.assertNull(response.getChiefdoms());
+        verify(adminServiceApiInterface, never()).getChiefdomsByDistrictIds(any(), any(), any(), any());
+    }
+
+    private static HealthFacilityDTO nurseFacility(Long id, Long chiefdomId) {
+        HealthFacilityDTO healthFacility = TestDataProvider.getHealthFacilityDTO();
+        healthFacility.setId(id);
+        healthFacility.setTenantId(id);
+        healthFacility.setChiefdom(nurseChiefdom(chiefdomId, "Upazila " + chiefdomId, 10L));
+        healthFacility.setLinkedVillages(List.of(TestDataProvider.getVillage()));
+        return healthFacility;
+    }
+
+    @Test
+    void getUserStaticData_nurse_nearestHealthFacilitiesCoverWholeDistrict() {
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE);
+        HealthFacilityDTO ownFacility = nurseFacility(TestConstants.ONE, 1L);
+        UserResponseDTO userResponseDTO = TestDataProvider.getUserResponseDTO();
+        userResponseDTO.setVillages(List.of(TestDataProvider.getVillage()));
+        stubGetUserStaticDataSharedMocks(List.of(ownFacility), userResponseDTO);
+        when(adminServiceApiInterface.getVillageByIds(any(), any(), anyList()))
+                .thenReturn(List.of(TestDataProvider.getVillage()));
+        when(adminServiceApiInterface.getDistrictsByIds(any(), any(), any(), anyList())).thenReturn(new ArrayList<>());
+        when(adminServiceApiInterface.getChiefdomsByIds(any(), any(), any(), anyList()))
+                .thenReturn(new ArrayList<>(List.of(nurseChiefdom(1L, "Upazila 1", 10L))));
+        when(adminServiceApiInterface.getChiefdomsByDistrictIds(any(), any(), any(), eq(List.of(10L))))
+                .thenReturn(List.of(nurseChiefdom(1L, "Upazila 1", 10L), nurseChiefdom(2L, "Upazila 2", 10L),
+                        nurseChiefdom(3L, "Upazila 3", 10L)));
+        when(adminServiceApiInterface.getVillageByDistrict(any(), any(), any())).thenReturn(List.of());
+        when(adminServiceApiInterface.getSubVillageByDistrict(any(), any(), any())).thenReturn(List.of());
+        // Own-upazila-only lookup (the old behaviour) returns just the own facility.
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(any(), any(), anyList()))
+                .thenReturn(List.of(ownFacility));
+        List<HealthFacilityDTO> districtFacilities = List.of(ownFacility, nurseFacility(2L, 2L), nurseFacility(3L, 3L));
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(any(), any(), eq(List.of(1L, 2L, 3L))))
+                .thenReturn(districtFacilities);
+
+        StaticUserDataResponseDTO response = staticDataService.getUserStaticData();
+
+        Assertions.assertEquals(List.of(1L, 2L, 3L),
+                response.getChiefdoms().stream().map(HealthFacilityDTO.ChiefdomDTO::getId).toList());
+        Assertions.assertEquals(List.of(1L, 2L, 3L),
+                response.getNearestHealthFacilities().stream().map(NearestHealthFacilityDTO::getChiefdomId).toList());
+    }
+
+    @Test
+    void chiefdomIsDefaultIsOmittedFromJsonWhenUnset() throws Exception {
+        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        HealthFacilityDTO.ChiefdomDTO chiefdom = nurseChiefdom(1L, "x", 10L);
+
+        Assertions.assertFalse(objectMapper.writeValueAsString(chiefdom).contains("isDefault"));
+        chiefdom.setIsDefault(Boolean.TRUE);
+        Assertions.assertTrue(objectMapper.writeValueAsString(chiefdom).contains("\"isDefault\":true"));
     }
 
     @Test
