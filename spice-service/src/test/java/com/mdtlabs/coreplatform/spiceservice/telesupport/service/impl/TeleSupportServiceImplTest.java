@@ -169,13 +169,33 @@ class TeleSupportServiceImplTest {
     // ---- TeleCounsellor: patient record scoped to the payload Upazila's district partition ----
 
     @Test
-    void getPatientRecord_telecounselorWithoutUpazila_isRejectedWithoutFhirCall() {
+    void getPatientRecord_telecounselorWithoutUpazila_fallsBackToCrossPartitionSearch() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_TECHNICAL_TELECOUNSELOR);
         try {
-            Assertions.assertThrows(BadRequestException.class,
-                    () -> teleSupportService.getPatientRecord(145L, Constants.OVERDUE, null));
-            org.mockito.Mockito.verifyNoInteractions(fhirServiceApiInterface);
+            HouseholdMemberDTO member = new HouseholdMemberDTO();
+            member.setId("145");
+            member.setName("Screened Patient");
+            List<Long> upazilaSeen = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+            when(fhirServiceApiInterface.getHouseholdMemberById(anyString(), anyString(), any()))
+                    .thenAnswer(invocation -> {
+                        upazilaSeen.add(com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder.get());
+                        return member;
+                    });
+            when(fhirServiceApiInterface.getMemberAssessmentHistory(anyString(), anyString(), any()))
+                    .thenAnswer(invocation -> {
+                        upazilaSeen.add(com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder.get());
+                        return List.of();
+                    });
+            when(followUpService.getFollowUpsByMemberId("145")).thenReturn(List.of());
+
+            TeleSupportPatientRecordDTO patientRecord = teleSupportService.getPatientRecord(145L, Constants.OVERDUE, null);
+
+            // Backward compatibility: record is still served, and no Upazila (so no X-Upazila-Id header) is
+            // attached to any fhir-mapper call -> legacy _ALL search.
+            Assertions.assertNotNull(patientRecord);
+            Assertions.assertFalse(upazilaSeen.isEmpty());
+            Assertions.assertTrue(upazilaSeen.stream().allMatch(java.util.Objects::isNull), upazilaSeen.toString());
         } finally {
             TestDataProvider.cleanUp();
         }

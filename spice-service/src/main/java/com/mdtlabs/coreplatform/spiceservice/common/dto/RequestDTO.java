@@ -162,7 +162,8 @@ public class RequestDTO {
 
     /**
      * Upazila (chiefdom) id a TeleCounsellor request is scoped to, so its FHIR reads search only that
-     * Upazila's district partition. Required for TeleCounsellors on {@code /tele-support/patient-record}.
+     * Upazila's district partition. Optional on {@code /tele-support/patient-record}: when absent,
+     * TeleCounsellors keep the legacy cross-partition ({@code _ALL}) search.
      */
     private Long upazilaId;
 }

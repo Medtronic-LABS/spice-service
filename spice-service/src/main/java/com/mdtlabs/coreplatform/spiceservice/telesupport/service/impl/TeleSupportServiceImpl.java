@@ -30,7 +30,6 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.AdminServiceApiInterfa
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.AssessmentHistoryItemDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.ConfirmDiagnosisDTO;
@@ -58,10 +57,6 @@ import com.mdtlabs.coreplatform.spiceservice.telesupport.service.TeleSupportServ
  */
 @Service
 public class TeleSupportServiceImpl implements TeleSupportService {
-
-    /** "Upazila id is required for TeleCounsellor requests." */
-    private static final int UPAZILA_REQUIRED_CODE = 20501;
-
 
     private static final int CLINICAL_HISTORY_LIMIT = 10;
 
@@ -119,10 +114,8 @@ public class TeleSupportServiceImpl implements TeleSupportService {
             throw new BadRequestException(3000);
         }
         if (Objects.isNull(upazilaId)) {
-            if (isTelecounselor(UserContextHolder.getUserDto())) {
-                // TeleCounsellor reads must be scoped to one Upazila's district partition - never _ALL.
-                throw new BadRequestException(UPAZILA_REQUIRED_CODE);
-            }
+            // Backward compatibility: no Upazila -> no X-Upazila-Id header, so fhir-mapper keeps the legacy
+            // cross-partition (_ALL) search for TeleCounsellors.
             return buildPatientRecord(patientTrackId, followUpType);
         }
         UpazilaScopeContextHolder.set(upazilaId);
@@ -131,17 +124,6 @@ public class TeleSupportServiceImpl implements TeleSupportService {
         } finally {
             UpazilaScopeContextHolder.clear();
         }
-    }
-
-    /**
-     * True for Technical/Non-Technical TeleCounsellor roles.
-     */
-    private boolean isTelecounselor(UserContextDTO userDto) {
-        return Objects.nonNull(userDto) && userDto.getRoles().stream()
-                .filter(Objects::nonNull)
-                .map(RoleDTO::getName)
-                .filter(Objects::nonNull)
-                .anyMatch(com.mdtlabs.coreplatform.commonservice.common.Constants.TELECOUNSELOR_ROLES::contains);
     }
 
     private TeleSupportPatientRecordDTO buildPatientRecord(Long patientTrackId, String followUpType) {

@@ -30,7 +30,7 @@ public class TeleSupportController {
      *
      * @param request request containing {@code patientTrackId} (RelatedPerson FHIR id) and optional
      *                {@code type} (follow-up list category: SCREENED, OVERDUE, MISSED_VISIT, LTF, REFERRED);
-     *                TeleCounsellors must also send {@code upazilaId}
+     *                TeleCounsellors may also send {@code upazilaId} to scope the read to one district partition
      * @return aggregated bio data, clinical history, and call history
      */
     @PostMapping("/patient-record")
