@@ -5,9 +5,11 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
@@ -2013,7 +2015,8 @@ class PatientServiceTest {
         ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
 
         Assertions.assertEquals(1, response.getData().size());
-        Assertions.assertEquals(8L, response.getTotalCount());
+        // fhir-mapper returned fewer rows than asked, so the list ends: no "+1".
+        Assertions.assertEquals(1L, response.getTotalCount());
         Assertions.assertEquals(1L, response.getData().get(0).getCallRegisterId());
         Assertions.assertEquals(Constants.UN_SUCCESSFUL, response.getData().get(0).getCallStatus());
         Assertions.assertEquals(3, response.getData().get(0).getRetryAttempts());
@@ -2401,7 +2404,7 @@ class PatientServiceTest {
     }
 
     @Test
-    void getFollowUpListByUnionIds_referred_keepsFullTotalWhenCompletedCallIsDroppedFromPage() {
+    void getFollowUpListByUnionIds_referred_totalCountCountsOnlyRowsLeftAfterCompletedCallIsDropped() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
         ReflectionTestUtils.setField(patientService, "followUpCallAttempts", 5);
@@ -2443,9 +2446,135 @@ class PatientServiceTest {
         ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
 
         Assertions.assertEquals(1, response.getData().size());
-        Assertions.assertEquals(51L, response.getTotalCount());
+        Assertions.assertEquals(1L, response.getTotalCount());
         Assertions.assertEquals("enc-open", response.getData().get(0).getEncounterId());
         TestDataProvider.cleanUp();
+    }
+
+    /**
+     * UHIS-3676: walks the list the way the mobile app does ({@code skip} = rows received so far)
+     * while completed call registers remove rows from fhir-mapper's pages. Every remaining patient
+     * must appear exactly once.
+     */
+    @Test
+    void getFollowUpListByUnionIds_overdue_pagingWithExcludedRowsReturnsEachPatientOnce() {
+        Set<Integer> completed = Set.of(5, 14, 15, 29, 33);
+        List<String> received = walkOverdueFollowUpList(40, completed);
+
+        List<String> expected = new ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            if (!completed.contains(i)) {
+                expected.add("m" + i);
+            }
+        }
+        Assertions.assertEquals(expected, received);
+    }
+
+    /**
+     * Every row in the first fhir-mapper window is removed, so spice-service must fetch further
+     * instead of returning an empty page that still reports more rows.
+     */
+    @Test
+    void getFollowUpListByUnionIds_overdue_refetchesWhenWholeWindowIsExcluded() {
+        Set<Integer> completed = new HashSet<>();
+        for (int i = 0; i < 25; i++) {
+            completed.add(i);
+        }
+        List<String> received = walkOverdueFollowUpList(45, completed);
+
+        List<String> expected = new ArrayList<>();
+        for (int i = 25; i < 45; i++) {
+            expected.add("m" + i);
+        }
+        Assertions.assertEquals(expected, received);
+    }
+
+    /**
+     * Walks an OVERDUE list of {@code size} rows ({@code m0..}, encounters {@code enc-0..}) behind a
+     * fake fhir-mapper that honours skip/limit and returns {@code skip + rows (+1 if more)} like the
+     * real one. Rows whose index is in {@code completedIndexes} have a completed call register.
+     */
+    private List<String> walkOverdueFollowUpList(int size, Set<Integer> completedIndexes) {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        ReflectionTestUtils.setField(patientService, "overdueRetryAttempts", 3);
+        try {
+            List<CallRegister> completedRegisters = new ArrayList<>();
+            for (int index : completedIndexes) {
+                CallRegister register = new CallRegister();
+                register.setId(1000L + index);
+                register.setMemberId("m" + index);
+                register.setEncounterId("enc-" + index);
+                register.setAttempts(3);
+                register.setIsCompleted(true);
+                completedRegisters.add(register);
+            }
+
+            HealthFacility healthFacility = new HealthFacility();
+            healthFacility.setFhirId("14");
+            when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE),
+                    eq(TestConstants.ONE))).thenReturn(healthFacility);
+            when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                    .thenAnswer(invocation -> {
+                        PatientRequestDTO upstream = invocation.getArgument(2);
+                        int skip = upstream.getSkip();
+                        int limit = upstream.getLimit() > 0 ? upstream.getLimit() : 15;
+                        List<FollowUpListDTO> rows = new ArrayList<>();
+                        for (int i = skip; i < Math.min(skip + limit, size); i++) {
+                            FollowUpListDTO row = new FollowUpListDTO();
+                            row.setMemberId("m" + i);
+                            row.setEncounterId("enc-" + i);
+                            rows.add(row);
+                        }
+                        boolean hasMore = size > skip + limit;
+                        return new ResponseListDTO<>(rows, (long) skip + rows.size() + (hasMore ? 1 : 0));
+                    });
+            when(callRegisterRepository.findByEncounterIdInAndTypeAndIsDeletedFalse(any(),
+                    eq(AppointmentType.MEDICAL_REVIEW))).thenAnswer(invocation -> {
+                        List<String> encounterIds = invocation.getArgument(0);
+                        return completedRegisters.stream()
+                                .filter(register -> encounterIds.contains(register.getEncounterId()))
+                                .toList();
+                    });
+            when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedFalse(any(),
+                    eq(AppointmentType.MEDICAL_REVIEW))).thenReturn(Collections.emptyList());
+            when(callRegisterRepository.findByMemberIdInAndTypeAndIsDeletedFalseAndIsCompletedTrue(any(),
+                    eq(AppointmentType.MEDICAL_REVIEW))).thenAnswer(invocation -> {
+                        List<String> memberIds = invocation.getArgument(0);
+                        return completedRegisters.stream()
+                                .filter(register -> memberIds.contains(register.getMemberId()))
+                                .toList();
+                    });
+
+            List<String> received = new ArrayList<>();
+            int loadedCount = 0;
+            long totalCount;
+            int requests = 0;
+            do {
+                PatientRequestDTO request = new PatientRequestDTO();
+                request.setFollowUpType(Constants.OVERDUE);
+                request.setSkip(loadedCount);
+                request.setLimit(15);
+                ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+                Assertions.assertEquals(loadedCount, request.getSkip(), "client skip must be restored");
+                Assertions.assertEquals(15, request.getLimit(), "client limit must be restored");
+                Assertions.assertTrue(response.getData().size() <= 15);
+                if (response.getTotalCount() > loadedCount + response.getData().size()) {
+                    Assertions.assertEquals(15, response.getData().size(),
+                            "a page that reports more rows must be full");
+                }
+                response.getData().forEach(row -> received.add(row.getMemberId()));
+                loadedCount += response.getData().size();
+                totalCount = response.getTotalCount();
+                Assertions.assertTrue(++requests < 20, "paging did not terminate");
+            } while (loadedCount < totalCount);
+
+            Assertions.assertEquals(new HashSet<>(received).size(), received.size(),
+                    "duplicate patients: " + received);
+            return received;
+        } finally {
+            TestDataProvider.cleanUp();
+        }
     }
 
     @Test
