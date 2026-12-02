@@ -80,7 +80,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.ProgramOrganizerUserSummaryDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiLinkStatusDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
@@ -3050,17 +3050,17 @@ public class VillageServiceImpl implements VillageService {
      * {@inheritDoc}
      */
     @Override
-    public List<ProgramOrganizerUserSummaryDTO> getProgramOrganizersByVillageIds(List<Long> villageIds) {
+    public List<ShasthyaKormiLinkStatusDTO> getShasthyaKormiLinkStatus(List<Long> villageIds) {
         if (villageIds == null || villageIds.isEmpty()) {
             return Collections.emptyList();
         }
         try {
-            ResponseEntity<List<ProgramOrganizerUserSummaryDTO>> response = userServiceApiInterface
-                    .getProgramOrganizersByVillageIds(CommonUtil.getAuthToken(), CommonUtil.getClient(), villageIds);
-            List<ProgramOrganizerUserSummaryDTO> body = response != null ? response.getBody() : null;
+            ResponseEntity<List<ShasthyaKormiLinkStatusDTO>> response = userServiceApiInterface
+                    .getShasthyaKormiLinkStatus(CommonUtil.getAuthToken(), CommonUtil.getClient(), villageIds);
+            List<ShasthyaKormiLinkStatusDTO> body = response != null ? response.getBody() : null;
             return body != null ? body : Collections.emptyList();
         } catch (Exception e) {
-            Logger.logError("getProgramOrganizersByVillageIds: failed to fetch Program Organizers for villageIds="
+            Logger.logError("getShasthyaKormiLinkStatus: failed to fetch Shastiya Kormis for villageIds="
                     + villageIds + ", error=" + e.getMessage(), e);
             throw e;
         }

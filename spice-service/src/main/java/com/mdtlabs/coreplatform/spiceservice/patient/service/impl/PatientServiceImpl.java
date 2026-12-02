@@ -30,6 +30,7 @@ import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
+import com.mdtlabs.coreplatform.commonservice.common.util.StringUtil;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserFhirSummaryDTO;
@@ -104,6 +105,13 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.ReferralTicketDTO;
 public class PatientServiceImpl implements PatientService {
 
     private static final List<String> USER_LINKED_VILLAGE_ROLES = List.of(ROLE_PROGRAM_ORGANIZER, ROLE_FIELD_ORGANIZER);
+
+    /** Page size when the client sends none; matches fhir-mapper's follow-up default. */
+    private static final int FOLLOW_UP_DEFAULT_LIMIT = 15;
+
+    /** Backstops for refetching when call-register rules remove many follow-up rows. */
+    private static final int FOLLOW_UP_MAX_FETCH_ATTEMPTS = 6;
+    private static final int FOLLOW_UP_MAX_FETCH_LIMIT = 2000;
 
     private final FhirServiceApiInterface fhirServiceApiInterface;
 
@@ -538,16 +546,94 @@ public class PatientServiceImpl implements PatientService {
     public ResponseListDTO<FollowUpListDTO> getFollowUpListByUnionIds(PatientRequestDTO patientRequestDTO) {
         applyFollowUpGeographicScope(patientRequestDTO);
         parseDaysSinceLastCallFilter(daysSinceLastCallFrom(patientRequestDTO));
-        ResponseListDTO<FollowUpListDTO> response = fhirServiceApiInterface.getFollowUpListByUnionIds(
-                CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
-        if (Objects.nonNull(response) && Objects.nonNull(response.getData()) && !response.getData().isEmpty()) {
-            response.getData().forEach(this::ensureEncounterIdOnFollowUp);
-            enrichFollowUpListWithCallRegister(response, patientRequestDTO.getFollowUpType());
-            applyCallRegisterFilters(response, patientRequestDTO);
-            applyReferredDateSince(response.getData(), patientRequestDTO.getFollowUpType());
-            applyListedUpazilaId(response.getData(), patientRequestDTO);
+
+        int skip = Math.max(patientRequestDTO.getSkip(), Constants.ZERO);
+        int limit = patientRequestDTO.getLimit() > Constants.ZERO
+                ? patientRequestDTO.getLimit() : FOLLOW_UP_DEFAULT_LIMIT;
+        FilteredFollowUps filtered = fetchFilteredFollowUps(patientRequestDTO, skip, limit);
+        if (Objects.isNull(filtered)) {
+            return null;
         }
-        return response;
+
+        List<FollowUpListDTO> rows = filtered.rows();
+        int fromIndex = Math.min(skip, rows.size());
+        int toIndex = Math.min(skip + limit, rows.size());
+        List<FollowUpListDTO> page = new ArrayList<>(rows.subList(fromIndex, toIndex));
+        applyReferredDateSince(page, patientRequestDTO.getFollowUpType());
+        applyListedUpazilaId(page, patientRequestDTO);
+
+        // Same "one past the page" contract as fhir-mapper: +1 tells the client another page exists.
+        boolean hasMore = rows.size() > skip + limit || filtered.upstreamHasMore();
+        long totalCount = (long) skip + page.size() + (hasMore ? Constants.ONE : Constants.ZERO);
+        return new ResponseListDTO<>(page, totalCount);
+    }
+
+    /**
+     * Rows left after the call-register exclusion and the call filters, and whether fhir-mapper had
+     * more rows than it returned.
+     */
+    private record FilteredFollowUps(List<FollowUpListDTO> rows, boolean upstreamHasMore) {
+    }
+
+    /**
+     * Fetches follow-ups from the start of the list and applies the call-register exclusion and the
+     * call filters, until more than {@code skip + limit} rows are left or the list ends.
+     * <p>
+     * Rows are removed here, after fhir-mapper has paged the list. The client sends {@code skip}
+     * as the number of rows it has already shown, which counts rows after this removal. Passing
+     * that {@code skip} through to fhir-mapper, which counts rows before the removal, made each
+     * page start early and repeat rows the client already had (UHIS-3676). Paging over the
+     * filtered list here keeps the client's {@code skip} correct. fhir-mapper already rescans from
+     * the first row on every call, so asking it for {@code skip = 0} costs about the same FHIR work.
+     * </p>
+     */
+    private FilteredFollowUps fetchFilteredFollowUps(PatientRequestDTO patientRequestDTO, int skip, int limit) {
+        int requestedSkip = patientRequestDTO.getSkip();
+        int requestedLimit = patientRequestDTO.getLimit();
+        int needed = skip + limit + Constants.ONE;
+        int fetchLimit = needed;
+        try {
+            for (int attempt = 1; ; attempt++) {
+                patientRequestDTO.setSkip(Constants.ZERO);
+                patientRequestDTO.setLimit(fetchLimit);
+                ResponseListDTO<FollowUpListDTO> response = fhirServiceApiInterface.getFollowUpListByUnionIds(
+                        CommonUtil.getAuthToken(), CommonUtil.getClient(), patientRequestDTO);
+                if (Objects.isNull(response)) {
+                    return null;
+                }
+                List<FollowUpListDTO> rawRows = Objects.isNull(response.getData())
+                        ? List.of() : response.getData();
+                boolean upstreamHasMore = rawRows.size() >= fetchLimit
+                        && Objects.nonNull(response.getTotalCount())
+                        && response.getTotalCount() > rawRows.size();
+                if (!rawRows.isEmpty()) {
+                    response.setData(new ArrayList<>(rawRows));
+                    response.getData().forEach(this::ensureEncounterIdOnFollowUp);
+                    enrichFollowUpListWithCallRegister(response, patientRequestDTO.getFollowUpType());
+                    applyCallRegisterFilters(response, patientRequestDTO);
+                }
+                List<FollowUpListDTO> rows = Objects.isNull(response.getData()) ? List.of() : response.getData();
+                if (rows.size() >= needed || !upstreamHasMore) {
+                    return new FilteredFollowUps(rows, upstreamHasMore);
+                }
+                if (attempt >= FOLLOW_UP_MAX_FETCH_ATTEMPTS || fetchLimit >= FOLLOW_UP_MAX_FETCH_LIMIT) {
+                    Logger.logWarn(StringUtil.concatString(
+                            "[getFollowUpListByUnionIds] Stopped refetching after ", String.valueOf(attempt),
+                            " attempts, fetchLimit=", String.valueOf(fetchLimit),
+                            ", filteredRows=", String.valueOf(rows.size()),
+                            ", needed=", String.valueOf(needed),
+                            ", followUpType=", patientRequestDTO.getFollowUpType(),
+                            " - ending the list here"));
+                    // Ending the list is safer than "+1" here: an empty page that still reports
+                    // more rows would make the client ask for the same skip again.
+                    return new FilteredFollowUps(rows, false);
+                }
+                fetchLimit = Math.min(fetchLimit * 2, FOLLOW_UP_MAX_FETCH_LIMIT);
+            }
+        } finally {
+            patientRequestDTO.setSkip(requestedSkip);
+            patientRequestDTO.setLimit(requestedLimit);
+        }
     }
 
     /**
@@ -1005,24 +1091,11 @@ public class PatientServiceImpl implements PatientService {
 
     private void applyFollowUpExclusion(ResponseListDTO<FollowUpListDTO> response,
             Predicate<FollowUpListDTO> keep) {
+        // totalCount is set once, after paging, in getFollowUpListByUnionIds.
         List<FollowUpListDTO> filtered = response.getData().stream().filter(keep).toList();
-        if (filtered.size() == response.getData().size()) {
-            return;
+        if (filtered.size() != response.getData().size()) {
+            response.setData(filtered);
         }
-        int removed = response.getData().size() - filtered.size();
-        response.setData(filtered);
-        subtractRemovedFromFollowUpTotal(response, removed);
-    }
-
-    /**
-     * Drops only the rows removed from this page off the full-list total. Replacing the total
-     * with the filtered page size made a list of 52 look like 13 after one finished call.
-     */
-    private void subtractRemovedFromFollowUpTotal(ResponseListDTO<FollowUpListDTO> response, int removed) {
-        long currentTotal = Objects.nonNull(response.getTotalCount())
-                ? response.getTotalCount()
-                : (long) response.getData().size() + removed;
-        response.setTotalCount(Math.max(0L, currentTotal - removed));
     }
 
     private CallRegister pickBestCallRegister(FollowUpListDTO followUp, List<CallRegister> candidates) {
@@ -1139,11 +1212,7 @@ public class PatientServiceImpl implements PatientService {
                 .filter(followUp -> matchesRemainingAttemptsFilter(followUp, patientRequestDTO.getRemainingAttempts()))
                 .filter(followUp -> matchesDaysSinceLastCallFilter(followUp, daysSinceLastCallFilter))
                 .toList();
-        int removed = response.getData().size() - filtered.size();
         response.setData(filtered);
-        if (removed > 0) {
-            subtractRemovedFromFollowUpTotal(response, removed);
-        }
     }
 
     private void enrichFollowUpListWithLatestCallStatus(List<FollowUpListDTO> followUpList) {

@@ -8,7 +8,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.RegionUploadResult;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.ProgramOrganizerUserSummaryDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiLinkStatusDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 
 /**
@@ -120,14 +120,14 @@ public interface VillageService {
 
     /**
      * <p>
-     * Lists active Program Organizer (PO) users assigned to any of the given villages (unions).
-     * Used to populate the "Program Organizer" dropdown on the Shasthya Kormi (SK) creation/edit
-     * form, filtered to POs eligible for the SK's selected village(s).
+     * Lists every active Shasthya Kormi (SK) assigned to any of the given villages (unions),
+     * linked and unlinked alike, each with its current linking status. Populates the SK picker
+     * on the Program Organizer (PO) form.
      * </p>
      *
-     * @param villageIds Village (union) IDs selected for the SK.
-     * @return Matching PO user summaries; empty list when no villageIds or no matches.
+     * @param villageIds Village (union) IDs selected in the PO form.
+     * @return Matching SK candidates with linking status; empty list when no villageIds or no matches.
      */
-    List<ProgramOrganizerUserSummaryDTO> getProgramOrganizersByVillageIds(List<Long> villageIds);
+    List<ShasthyaKormiLinkStatusDTO> getShasthyaKormiLinkStatus(List<Long> villageIds);
 
 }

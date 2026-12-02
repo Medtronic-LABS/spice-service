@@ -14,7 +14,7 @@ import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.OrganizationDTO;
-import com.mdtlabs.coreplatform.commonservice.common.model.dto.ProgramOrganizerUserSummaryDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiLinkStatusDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Organization;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -357,17 +357,17 @@ public interface UserServiceApiInterface {
 
     /**
      * <p>
-     * Lists active Program Organizer (PO) users assigned to any of the given unions (villages).
-     * Used to populate the "Program Organizer" dropdown on the Shasthya Kormi (SK) creation/edit form.
+     * Lists every active Shasthya Kormi (SK) in the given unions, linked and unlinked alike, each
+     * with its current linking status. Populates the SK picker on the Program Organizer form.
      * </p>
      *
      * @param authorization The authorization token required to access the user-service.
      * @param client        The client identifier making the request.
-     * @param villageIds    Village (union) IDs selected for the SK.
-     * @return A {@link ResponseEntity} containing the matching {@link ProgramOrganizerUserSummaryDTO} list.
+     * @param villageIds    Village (union) IDs selected in the PO form.
+     * @return A {@link ResponseEntity} containing the matching {@link ShasthyaKormiLinkStatusDTO} list.
      */
-    @PostMapping("/user/program-organizers-by-village-ids")
-    ResponseEntity<List<ProgramOrganizerUserSummaryDTO>> getProgramOrganizersByVillageIds(
+    @PostMapping("/user/shasthya-kormi/link-status")
+    ResponseEntity<List<ShasthyaKormiLinkStatusDTO>> getShasthyaKormiLinkStatus(
             @RequestHeader(Constants.AUTHORIZATION) String authorization,
             @RequestHeader(Constants.CLIENT) String client, @RequestBody List<Long> villageIds);
 }
