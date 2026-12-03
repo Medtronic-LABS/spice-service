@@ -285,9 +285,10 @@ public interface PatientService {
      * Validate duplicate patient by bio data.
      *
      * @param bioData details used for duplicate check
+     * @param memberId id of the member being registered, excluded from the check; null for a new member
      * @return {@link PatientDetailsDTO} if duplicate exists, otherwise null
      */
-    PatientDetailsDTO validateDuplicateNudge(BioDataDTO bioData);
+    PatientDetailsDTO validateDuplicateNudge(BioDataDTO bioData, String memberId);
 
     /**
      * Fetches nurse / HE follow-up list members from FHIR.
