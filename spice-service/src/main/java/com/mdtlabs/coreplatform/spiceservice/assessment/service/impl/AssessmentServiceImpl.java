@@ -866,7 +866,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @param memberId                 - member id
      */
     public void addRedRiskNotification(String patientId, String encounterId, String memberId) {
-        Logger.logInfo("In AssessmentServiceImpl, adding red risk notification information");
+        Logger.logDebug("In AssessmentServiceImpl, adding red risk notification information");
         RedRiskNotification notification = createRedRiskNotification(patientId, encounterId, memberId);
         if (enableRedRiskNotification) {
             sendRedRiskSms(patientId, notification);
@@ -952,7 +952,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @return RedRiskNotification - entity
      */
     private RedRiskNotification createRedRiskNotification(String patientId, String encounterId, String memberId) {
-        Logger.logInfo("In AssessmentServiceImpl, creating red risk notification information");
+        Logger.logDebug("In AssessmentServiceImpl, creating red risk notification information");
         RedRiskNotification redRiskNotification = new RedRiskNotification();
         redRiskNotification.setMemberId(memberId);
         redRiskNotification.setEncounterId(encounterId);
@@ -1155,7 +1155,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * @return String {@link String} risk message is returned
      */
     private String setRiskMessage(String riskLevel) {
-        Logger.logInfo("In AssessmentServiceImpl, set risk message");
+        Logger.logDebug("In AssessmentServiceImpl, set risk message");
         List<MetaDataDTO> messageMetaData = staticDataService.getMessageMetaData();
         MetaDataDTO redRiskMessage = messageMetaData.stream().filter(message -> message.getCategory().equals(riskLevel))
                 .findFirst().orElse(messageMetaData.stream().filter(message -> message.getCategory()
@@ -1175,7 +1175,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * the given parameters is returned
      */
     public String calculateRiskLevel(AssessmentDTO assessment, ScreeningLog screeningLog) {
-        Logger.logInfo("In AssessmentServiceImpl, calculate risk level");
+        Logger.logDebug("In AssessmentServiceImpl, calculate risk level");
         RiskAlgorithmDTO riskAlgorithmDto = new RiskAlgorithmDTO();
         if (isGlucoseLogGiven(assessment.getGlucoseLog())) {
             riskAlgorithmDto.setGlucoseType(assessment.getGlucoseLog().getGlucoseType());
@@ -1214,7 +1214,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * {@inheritDoc}
      */
     public void createBpAssessment(AssessmentDTO assessment) {
-        Logger.logInfo("In AssessmentServiceImpl, creating assessment bp log information");
+        Logger.logDebug("In AssessmentServiceImpl, creating assessment bp log information");
         Long cultureId = UserContextHolder.getUserDto().getCultureId();
         if (null == cultureId) {
             cultureId = staticDataService.findCulture(Constants.DEFAULT_CULTURE_VALUE).getId();
@@ -1263,7 +1263,7 @@ public class AssessmentServiceImpl implements AssessmentService {
      * {@inheritDoc}
      */
     public void createGlucoseLog(AssessmentDTO assessment) {
-        Logger.logInfo("In AssessmentServiceImpl, creating assessment bg log information");
+        Logger.logDebug("In AssessmentServiceImpl, creating assessment bg log information");
         boolean isRedRisk = false;
         ScreeningLogRequestDTO screeningLogRequestDTODTO = new ScreeningLogRequestDTO();
         screeningLogRequestDTODTO.setFhirId(assessment.getMemberReference());

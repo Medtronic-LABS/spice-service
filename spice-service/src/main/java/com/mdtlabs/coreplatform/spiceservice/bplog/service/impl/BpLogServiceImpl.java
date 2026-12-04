@@ -47,7 +47,7 @@ public class BpLogServiceImpl implements BpLogService {
 	 */
 	@Transactional
 	public BpLogDTO addBpLog(BpLogDTO bpLogDTO) {
-		Logger.logInfo("In BpLogServiceImpl, create new bp log information");
+		Logger.logDebug("In BpLogServiceImpl, create new bp log information");
 		validateBpLogDTO(bpLogDTO);
 		bpLogDTO.setType(Constants.MEDICAL_REVIEW);
 		AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
@@ -118,7 +118,7 @@ public class BpLogServiceImpl implements BpLogService {
 	 * {@inheritDoc}
 	 */
 	public PatientBpLogsDTO getPatientBpLogsWithSymptoms(RequestDTO requestData) {
-		Logger.logInfo("In BpLogServiceImpl, get patient bp log value with symptoms");
+		Logger.logDebug("In BpLogServiceImpl, get patient bp log value with symptoms");
 		if (Objects.isNull(requestData.getMemberId())) {
 			throw new DataNotFoundException(3000);
 		}
