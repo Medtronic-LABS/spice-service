@@ -1088,10 +1088,11 @@ class PatientServiceTest {
         bioDataDTO.setPhoneNumber("01349434694");
         bioDataDTO.setNationalId("0231512034931");
 
-        PatientDetailsDTO result = patientService.validateDuplicateNudge(bioDataDTO);
+        PatientDetailsDTO result = patientService.validateDuplicateNudge(bioDataDTO, "11");
 
         Assertions.assertNotNull(result);
-        verify(fhirServiceApiInterface, atLeastOnce()).validateDuplicateNudge(anyString(), anyString(), any(RequestDTO.class));
+        verify(fhirServiceApiInterface, atLeastOnce()).validateDuplicateNudge(anyString(), anyString(),
+                argThat(request -> "11".equals(request.getId()) && bioDataDTO == request.getBioData()));
         TestDataProvider.cleanUp();
     }
 
@@ -1100,7 +1101,7 @@ class PatientServiceTest {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
 
-        PatientDetailsDTO result = patientService.validateDuplicateNudge(null);
+        PatientDetailsDTO result = patientService.validateDuplicateNudge(null, "11");
 
         Assertions.assertNull(result);
         verify(fhirServiceApiInterface, never()).validateDuplicateNudge(anyString(), anyString(), any(RequestDTO.class));

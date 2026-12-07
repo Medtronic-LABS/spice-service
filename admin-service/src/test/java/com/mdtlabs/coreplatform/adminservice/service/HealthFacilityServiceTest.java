@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.MockedStatic;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -50,6 +51,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.UserRepository;
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
@@ -64,14 +66,17 @@ import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.ForbiddenException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.ClinicalWorkflow;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.repository.OrganizationRepository;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
@@ -121,12 +126,18 @@ class HealthFacilityServiceTest {
     @Mock
     HealthFacilityTransactionalService healthFacilityTransactionalService;
 
+    @Mock
+    UserRepository userRepository;
+
     @BeforeEach
     void setUpGeoScope() {
         org.mockito.Mockito.lenient().when(geoScopeService.isGeoScopedWithNoAccess()).thenReturn(false);
         org.mockito.Mockito.lenient().doNothing().when(geoScopeService).applyHealthFacilityListScope(any());
         org.mockito.Mockito.lenient().doNothing().when(geoScopeService).assertHealthFacilityAccessible(any());
         org.mockito.Mockito.lenient().doNothing().when(geoScopeService).assertDistrictAndChiefdomAccessible(any(), any());
+        // UHIS-3577: none of these tests exercise an Area Manager caller unless noted otherwise.
+        org.mockito.Mockito.lenient().when(userRepository.existsByIdAndRoles_NameAndIsDeletedFalseAndIsActiveTrue(any(), anyString()))
+                .thenReturn(false);
     }
 
     @Test
@@ -180,6 +191,7 @@ class HealthFacilityServiceTest {
     void testcreateHealthFacility() {
         TestDataProvider.init();
         try {
+            TestDataProvider.getStaticMock();
             HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
             requestDTO.setFhirId(TestConstants.STRING_ONE);
             List<Long> workflowIds = new ArrayList<>(Arrays.asList(1L));
@@ -258,32 +270,35 @@ class HealthFacilityServiceTest {
     void testupdateHealthFacility() {
         ResponseEntity<Boolean> responseEntity = new ResponseEntity<>(Boolean.TRUE, HttpStatus.CREATED);
         HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
-        when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(null);
-        assertThrows(DataNotFoundException.class, () -> healthFacilityService.updateHealthFacility(requestDTO));
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
+        try {
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(null);
+            assertThrows(DataNotFoundException.class, () -> healthFacilityService.updateHealthFacility(requestDTO));
 
-        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
-        when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
-        when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
-        when(userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
-        when(userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
-        when(fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
-        UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+            when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
+            when(userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
+            when(userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(responseEntity);
+            when(fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+            UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
 
-        HealthFacility response = healthFacilityService.updateHealthFacility(requestDTO);
-        assertNotNull(response);
+            HealthFacility response = healthFacilityService.updateHealthFacility(requestDTO);
+            assertNotNull(response);
 
-        requestDTO.setName(null);
-        requestDTO.setParentTenantId(null);
-        response = healthFacilityService.updateHealthFacility(requestDTO);
-        assertNotNull(response);
+            requestDTO.setName(null);
+            requestDTO.setParentTenantId(null);
+            response = healthFacilityService.updateHealthFacility(requestDTO);
+            assertNotNull(response);
 
-        requestDTO.setName("abcd");
-        requestDTO.setParentTenantId(3l);
-        response = healthFacilityService.updateHealthFacility(requestDTO);
-        assertNotNull(response);
-        TestDataProvider.cleanUp();
+            requestDTO.setName("abcd");
+            requestDTO.setParentTenantId(3l);
+            response = healthFacilityService.updateHealthFacility(requestDTO);
+            assertNotNull(response);
+        } finally {
+            TestDataProvider.cleanUp();
+        }
     }
 
     @Test
@@ -921,12 +936,18 @@ class HealthFacilityServiceTest {
 
     @Test
     void deleteHealthFacilityTest() {
-        SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
-        HealthFacility healthFacility =TestDataProvider.getHealthFacility();
-        healthFacility.setFhirId("1234");
-        when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
-        String response = healthFacilityService.deleteHealthFacility(requestDTO);
-        assertEquals("1234",response);
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getStaticMock();
+            SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+            HealthFacility healthFacility =TestDataProvider.getHealthFacility();
+            healthFacility.setFhirId("1234");
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+            String response = healthFacilityService.deleteHealthFacility(requestDTO);
+            assertEquals("1234",response);
+        } finally {
+            TestDataProvider.cleanUp();
+        }
     }
 
     @Test
@@ -1272,6 +1293,87 @@ class HealthFacilityServiceTest {
             );
         } finally {
             TestDataProvider.cleanUp();
+        }
+    }
+
+    /**
+     * UHIS-3577: Area Managers may only view health facilities in their assigned area. spice_web
+     * hides create/update/activate/deactivate/delete for the role, but {@link Constants#WEB_BYPASS_ROLES}
+     * skip the {@code api_role_permission} check entirely, so these assert the server-side half of
+     * that restriction rejects the role directly.
+     */
+    private UserContextDTO areaManagerContext() {
+        UserContextDTO caller = new UserContextDTO();
+        caller.setId(TestConstants.ONE);
+        Role role = new Role();
+        role.setName(Constants.ROLE_AREA_MANAGER);
+        caller.setRoles(List.of(role));
+        return caller;
+    }
+
+    @Test
+    void createHealthFacilityThrowsForbiddenForAreaManager() {
+        UserContextDTO areaManager = areaManagerContext();
+        try (MockedStatic<UserContextHolder> userContextHolderMock = Mockito.mockStatic(UserContextHolder.class)) {
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(areaManager);
+            HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.createHealthFacility(requestDTO));
+            verify(healthFacilityRepository, never()).save(any());
+        }
+    }
+
+    @Test
+    void updateHealthFacilityThrowsForbiddenForAreaManager() {
+        UserContextDTO areaManager = areaManagerContext();
+        try (MockedStatic<UserContextHolder> userContextHolderMock = Mockito.mockStatic(UserContextHolder.class)) {
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(areaManager);
+            HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.updateHealthFacility(requestDTO));
+            verify(healthFacilityRepository, never()).findByIdAndTenantIdAndIsDeletedAndIsActive(any(), any(), anyBoolean(), anyBoolean());
+            verify(healthFacilityRepository, never()).save(any());
+        }
+    }
+
+    @Test
+    void deleteHealthFacilityThrowsForbiddenForAreaManager() {
+        UserContextDTO areaManager = areaManagerContext();
+        try (MockedStatic<UserContextHolder> userContextHolderMock = Mockito.mockStatic(UserContextHolder.class)) {
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(areaManager);
+            SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.deleteHealthFacility(requestDTO));
+            verify(healthFacilityRepository, never()).findByIdAndTenantIdAndIsDeletedAndIsActive(any(), any(), anyBoolean(), anyBoolean());
+            verify(healthFacilityRepository, never()).save(any());
+        }
+    }
+
+    @Test
+    void activateHealthFacilityThrowsForbiddenForAreaManager() {
+        UserContextDTO areaManager = areaManagerContext();
+        try (MockedStatic<UserContextHolder> userContextHolderMock = Mockito.mockStatic(UserContextHolder.class)) {
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(areaManager);
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(1L);
+            request.setTenantId(1L);
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.activateHealthFacility(request));
+            verify(healthFacilityTransactionalService, never()).activateHealthFacility(any());
+        }
+    }
+
+    @Test
+    void deactivateHealthFacilityThrowsForbiddenForAreaManager() {
+        UserContextDTO areaManager = areaManagerContext();
+        try (MockedStatic<UserContextHolder> userContextHolderMock = Mockito.mockStatic(UserContextHolder.class)) {
+            userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(areaManager);
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(1L);
+            request.setTenantId(1L);
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.deactivateHealthFacility(request));
+            verify(healthFacilityTransactionalService, never()).deactivateHealthFacility(any());
         }
     }
 

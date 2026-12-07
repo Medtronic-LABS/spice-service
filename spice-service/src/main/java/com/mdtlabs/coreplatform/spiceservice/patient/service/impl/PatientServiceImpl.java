@@ -1864,12 +1864,13 @@ public class PatientServiceImpl implements PatientService {
      * {@inheritDoc}
      */
     @Override
-    public PatientDetailsDTO validateDuplicateNudge(BioDataDTO bioData) {
+    public PatientDetailsDTO validateDuplicateNudge(BioDataDTO bioData, String memberId) {
         if (Objects.isNull(bioData)) {
             return null;
         }
         RequestDTO requestDTO = new RequestDTO();
         requestDTO.setBioData(bioData);
+        requestDTO.setId(memberId);
         return fhirServiceApiInterface.validateDuplicateNudge(
                 CommonUtil.getAuthToken(), CommonUtil.getClient(), requestDTO);
     }

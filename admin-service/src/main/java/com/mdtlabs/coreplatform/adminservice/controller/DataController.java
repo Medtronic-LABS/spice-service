@@ -73,7 +73,7 @@ public class DataController {
      */
     @PostMapping("/villages-list")
     public SuccessResponse<VillageDTO> getVillages(@RequestBody DataRequestDTO request) {
-        Logger.logInfo(AdminConstants.VILLAGE_LOG);
+        Logger.logDebug(AdminConstants.VILLAGE_LOG);
         List<VillageDTO> villages = dataService.getVillages(request);
 
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, villages,
@@ -91,7 +91,7 @@ public class DataController {
      */
     @PostMapping("/chiefdom-list")
     public SuccessResponse<ChiefdomDTO> getChiefdoms(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting chiefdom list");
+        Logger.logDebug("In Data Controller, getting chiefdom list");
         List<ChiefdomDTO> chiefdoms = dataService.getChiefdoms(request);
 
         return new SuccessResponse<>(SuccessCode.GET_CHIEFDOM_LIST, chiefdoms,
@@ -110,7 +110,7 @@ public class DataController {
      */
     @PostMapping("/district-list")
     public SuccessResponse<DistrictDTO> getDistricts(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting district list");
+        Logger.logDebug("In Data Controller, getting district list");
         List<DistrictDTO> districts = dataService.getDistricts(request);
 
         return new SuccessResponse<>(SuccessCode.GET_DISTRICT_LIST, districts,
@@ -131,7 +131,7 @@ public class DataController {
      */
     @PostMapping("/region-details")
     public SuccessResponse<Map<String, Object>> getRegionDetails(@RequestBody SearchRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting region details");
+        Logger.logDebug("In Data Controller, getting region details");
         ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(request);
 
         return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(), response.getTotalCount(),
@@ -166,7 +166,7 @@ public class DataController {
      */
     @PostMapping("/healthfacility-types")
     public SuccessResponse<HealthFacilityTypesDTO> getHealthFacilityTypes() {
-        Logger.logInfo("In Data Controller, getting health facility type list");
+        Logger.logDebug("In Data Controller, getting health facility type list");
         List<HealthFacilityTypesDTO> response = dataService.getHealthFacilityTypes();
         return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY_TYPES, response, HttpStatus.OK);
     }
@@ -187,7 +187,7 @@ public class DataController {
      */
     @GetMapping("/healthfacility-types-by-country/{countryId}")
     public SuccessResponse<HealthFacilityTypesDTO> getHealthFacilityTypesByCountryId(@PathVariable(value = "countryId") Long countryId) {
-        Logger.logInfo("In Data Controller, getting health facility type list by country ID: " + countryId);
+        Logger.logDebug("In Data Controller, getting health facility type list by country ID: " + countryId);
         List<HealthFacilityTypesDTO> response = dataService.getHealthFacilityTypesByCountryId(countryId);
         return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY_TYPES, response, HttpStatus.OK);
     }
@@ -205,7 +205,7 @@ public class DataController {
      */
     @PostMapping("/district/villages-list")
     public List<VillageDTO> getVillagesByDistrict(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting villages list by country");
+        Logger.logDebug("In Data Controller, getting villages list by country");
         return dataService.getVillages(request);
     }
 
@@ -222,7 +222,7 @@ public class DataController {
      */
     @PostMapping("/district/sub-villages-list")
     public List<SubVillageDTO> getSubVillagesByDistrict(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting sub villages list by country");
+        Logger.logDebug("In Data Controller, getting sub villages list by country");
         return subVillageService.getSubVillages(request);
     }
 
@@ -240,7 +240,7 @@ public class DataController {
      */
     @PostMapping("/villages-by-ids")
     public List<VillageDTO> getVillagesByIds(@RequestBody List<Long> ids) {
-        Logger.logInfo(AdminConstants.VILLAGE_LOG);
+        Logger.logDebug(AdminConstants.VILLAGE_LOG);
         return dataService.getVillagesByIds(ids);
     }
 
@@ -256,7 +256,7 @@ public class DataController {
      */
     @PostMapping("/country-codes")
     public SuccessResponse<String> getCountries() {
-        Logger.logInfo("In Data Controller, getting country code list");
+        Logger.logDebug("In Data Controller, getting country code list");
         List<String> response = dataService.getCountriesPhoneCodes();
 
         return new SuccessResponse<>(SuccessCode.GET_COUNTRY_CODES, response, HttpStatus.OK);
@@ -274,7 +274,7 @@ public class DataController {
      */
     @PostMapping("/cultures")
     public SuccessResponse<Culture> getCultures() {
-        Logger.logInfo("In Data Controller, getting culture list");
+        Logger.logDebug("In Data Controller, getting culture list");
         List<Culture> response = dataService.getCultures();
 
         return new SuccessResponse<>(SuccessCode.GET_CULTURES, response, HttpStatus.OK);
@@ -320,7 +320,7 @@ public class DataController {
      */
     @PostMapping("/unlinked-villages-list")
     public SuccessResponse<VillageDTO> getUnlinkedVillages(@RequestBody DataRequestDTO request) {
-        Logger.logInfo(AdminConstants.VILLAGE_LOG);
+        Logger.logDebug(AdminConstants.VILLAGE_LOG);
         List<VillageDTO> villages = dataService.getUnlinkedVillages(request);
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, villages, HttpStatus.OK);
     }
@@ -335,7 +335,7 @@ public class DataController {
      */
     @PostMapping("/healthfacility/unlinked-villages-list")
     public SuccessResponse<VillageDTO> getUserVillageList(@RequestBody SearchRequestDTO request) {
-        Logger.logInfo(AdminConstants.VILLAGE_LOG);
+        Logger.logDebug(AdminConstants.VILLAGE_LOG);
         List<VillageDTO> villages = dataService.getVillagesWithoutUsers(request);
         return new SuccessResponse<>(SuccessCode.GET_VILLAGE_LIST, villages, HttpStatus.OK);
     }
@@ -351,7 +351,7 @@ public class DataController {
      */
     @PostMapping("/community-units")
     public SuccessResponse<CommonResponseDTO> getCommunityUnits(@RequestBody SearchRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting community units");
+        Logger.logDebug("In Data Controller, getting community units");
         ResponseListDTO<CommonResponseDTO> response = dataService.getCommunityUnits(request);
         if ((Objects.isNull(response.getTotalCount()) || 0L == response.getTotalCount())) {
             return new SuccessResponse<>(SuccessCode.GET_COUNTRY, response.getData(), null,
@@ -440,7 +440,7 @@ public class DataController {
     @PostMapping("/data/villages-by-chiefdom-ids/{countryId}")
     public List<VillageDTO> getVillagesByChiefdomIds(@PathVariable("countryId") Long countryId,
                                                      @RequestBody List<Long> chiefdomIds) {
-        Logger.logInfo("In Data Controller, getting villages by chiefdom ids for country: " + countryId);
+        Logger.logDebug("In Data Controller, getting villages by chiefdom ids for country: " + countryId);
         if (Objects.isNull(chiefdomIds) || chiefdomIds.isEmpty()) {
             return List.of();
         }
@@ -488,7 +488,7 @@ public class DataController {
      */
     @PostMapping("/sub-villages-list")
     public SuccessResponse<SubVillageDTO> getSubVillages(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting sub villages list");
+        Logger.logDebug("In Data Controller, getting sub villages list");
         List<SubVillageDTO> subVillages = subVillageService.getSubVillages(request);
         return new SuccessResponse<>(SuccessCode.GET_SUB_VILLAGE_LIST, subVillages, HttpStatus.OK);
     }
@@ -508,7 +508,7 @@ public class DataController {
     public SuccessResponse<SubVillageDTO> getSubVillagesByVillageId(
             @PathVariable Long villageId,
             @org.springframework.web.bind.annotation.RequestParam(required = false) String searchTerm) {
-        Logger.logInfo("In Data Controller, getting sub villages list for village ID: " + villageId);
+        Logger.logDebug("In Data Controller, getting sub villages list for village ID: " + villageId);
         List<SubVillageDTO> subVillages = subVillageService.getSubVillagesByVillageId(villageId, searchTerm);
         return new SuccessResponse<>(SuccessCode.GET_SUB_VILLAGE_LIST, subVillages, HttpStatus.OK);
     }
@@ -525,7 +525,7 @@ public class DataController {
      */
     @PostMapping("/sub-villages-by-ids")
     public SuccessResponse<SubVillageDTO> getSubVillagesByIds(@RequestBody List<Long> ids) {
-        Logger.logInfo("In Data Controller, getting sub villages by IDs");
+        Logger.logDebug("In Data Controller, getting sub villages by IDs");
         List<SubVillageDTO> subVillages = subVillageService.getSubVillagesByIds(ids);
         return new SuccessResponse<>(SuccessCode.GET_SUB_VILLAGE_LIST, subVillages, HttpStatus.OK);
     }
@@ -542,7 +542,7 @@ public class DataController {
      */
     @PostMapping("/unlinked-sub-villages-list")
     public SuccessResponse<SubVillageDTO> getUnlinkedSubVillages(@RequestBody DataRequestDTO request) {
-        Logger.logInfo("In Data Controller, getting unlinked sub villages list");
+        Logger.logDebug("In Data Controller, getting unlinked sub villages list");
         List<SubVillageDTO> subVillages = subVillageService.getUnlinkedSubVillages(request);
         return new SuccessResponse<>(SuccessCode.GET_SUB_VILLAGE_LIST, subVillages, HttpStatus.OK);
     }
@@ -559,7 +559,7 @@ public class DataController {
      */
     @GetMapping("/data/sub-villages/{villageId}")
     public SuccessResponse<SubVillageDTO> getSubVillagesByVillageIdData(@PathVariable Long villageId) {
-        Logger.logInfo("In Data Controller, getting sub villages for village ID: " + villageId);
+        Logger.logDebug("In Data Controller, getting sub villages for village ID: " + villageId);
         List<SubVillageDTO> subVillages = subVillageService.getSubVillagesByVillageId(villageId, null);
         return new SuccessResponse<>(SuccessCode.GET_SUB_VILLAGE_LIST, subVillages, HttpStatus.OK);
     }
@@ -577,7 +577,7 @@ public class DataController {
      */
     @PostMapping("/sub-villages-by-village-ids")
     public Map<Long, List<SubVillageDTO>> getSubVillagesByVillageIds(@RequestBody List<Long> villageIds) {
-        Logger.logInfo("In Data Controller, getting sub villages by village IDs");
+        Logger.logDebug("In Data Controller, getting sub villages by village IDs");
         return subVillageService.getSubVillagesByVillageIds(villageIds);
     }
 

@@ -111,7 +111,7 @@ public class CqlServiceImpl implements CqlService {
      */
     @Override
     public Map<String, Object> getAncResultByPatientId(String patientId) {
-        Logger.logInfo(StringUtil.concatString("Retrieving anc result for the Patient id: ", patientId));
+        Logger.logDebug(StringUtil.concatString("Retrieving anc result for the Patient id: ", patientId));
         CqlResult cqlResult = cqlResultRepository.findByPatientIdAndIsLatestTrue(patientId);
         if (Objects.isNull(cqlResult)) {
             return Collections.emptyMap();
@@ -137,7 +137,7 @@ public class CqlServiceImpl implements CqlService {
      */
     @Override
     public Map<String, Object> evaluateByEncounter(String encounterId, String districtCode) {
-        Logger.logInfo(StringUtil.concatString("Evaluating anc result for the Encounter id: ", encounterId));
+        Logger.logDebug(StringUtil.concatString("Evaluating anc result for the Encounter id: ", encounterId));
         IGenericClient client =
                 CqlUtils.getFhirClient(fhirServerUrl, CommonUtil.getClient(), CommonUtil.getAuthToken());
         String searchUrl = StringUtil.concatString(readBaseUrl(districtCode), CqlConstants.ENCOUNTER_SLASH, encounterId,
@@ -188,7 +188,7 @@ public class CqlServiceImpl implements CqlService {
 
         // Evaluate the expression
         CqlEngine cqlEngine = buildCqlEngine(fhirContext, resourceBundle);
-        Logger.logInfo("Evaluate the expressions");
+        Logger.logDebug("Evaluate the expressions");
         IParser parser = fhirContext.newJsonParser();
         Map<String, Object> evaluatedResults = new LinkedHashMap<>();
         Map<String, Object> parsedResults = new LinkedHashMap<>();
@@ -210,7 +210,7 @@ public class CqlServiceImpl implements CqlService {
                         Objects.isNull(entry.getValue()) ? null : toJavaValue(entry.getValue().getValue()));
             }
         }
-        Logger.logInfo("Parsing the results");
+        Logger.logDebug("Parsing the results");
         for (Map.Entry<String, Object> entry : evaluatedResults.entrySet()) {
             Object value = entry.getValue();
             if (value instanceof Resource resource) {
@@ -255,7 +255,7 @@ public class CqlServiceImpl implements CqlService {
         cqlResult.setVillageId(parameters.getOrDefault(CqlConstants.VILLAGE_IDENTIFIER, Constants.EMPTY).toString());
         cqlResult.setPatientId(parameters.getOrDefault(CqlConstants.PATIENT_IDENTIFIER, Constants.EMPTY).toString());
         cqlResult.setIsLatest(Boolean.TRUE);
-        Logger.logInfo("Saving the ANC data to db...");
+        Logger.logDebug("Saving the ANC data to db...");
         if (Objects.nonNull(existingCqlResult)) {
             existingCqlResult.setIsLatest(Boolean.FALSE);
             cqlResultRepository.saveAll(List.of(existingCqlResult, cqlResult));
@@ -386,7 +386,7 @@ public class CqlServiceImpl implements CqlService {
             Logger.logInfo("Start to build LibraryManager");
             libraryManager = CqlUtils.buildLibraryManager(CqlUtils.getCqlFiles(cqlPath));
         }
-        Logger.logInfo("Return built LibraryManager");
+        Logger.logDebug("Return built LibraryManager");
         return libraryManager;
     }
 
@@ -405,7 +405,7 @@ public class CqlServiceImpl implements CqlService {
             terminologyProvider = new RepositoryTerminologyProvider(
                     new InMemoryFhirRepository(fhirContext, CqlUtils.getTerminologyResourceBundle(valuesetPath)));
         }
-        Logger.logInfo("Return built TerminologyProvider");
+        Logger.logDebug("Return built TerminologyProvider");
         return terminologyProvider;
     }
 

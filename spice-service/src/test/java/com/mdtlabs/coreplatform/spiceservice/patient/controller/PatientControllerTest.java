@@ -103,11 +103,12 @@ class PatientControllerTest {
         bioDataDTO.setLastName("Rao");
         bioDataDTO.setPhoneNumber("01349434694");
         requestDTO.setBioData(bioDataDTO);
+        requestDTO.setId("11");
 
         PatientDetailsDTO  patientDetailsDTO = new PatientDetailsDTO();
 
         //when
-        when(patientService.validateDuplicateNudge(requestDTO.getBioData()))
+        when(patientService.validateDuplicateNudge(requestDTO.getBioData(), "11"))
                 .thenReturn(patientDetailsDTO);
 
         //then

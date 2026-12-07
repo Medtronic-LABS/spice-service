@@ -28,6 +28,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.UserRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.util.HealthFacilityInitializer;
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
@@ -41,9 +42,13 @@ import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.ForbiddenException;
+import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -70,13 +75,15 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     private final SuperUserGuard superUserGuard;
     private final GeoScopeService geoScopeService;
     private final HealthFacilityTransactionalService healthFacilityTransactionalService;
+    private final UserRepository userRepository;
 
     @Autowired
     public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
                                      UserServiceApiInterface userServiceApiInterface, ClinicalWorkflowService clinicalWorkflowService,
                                      FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil,
                                      ModelMapper modelMapper, SuperUserGuard superUserGuard, GeoScopeService geoScopeService,
-                                     HealthFacilityTransactionalService healthFacilityTransactionalService) {
+                                     HealthFacilityTransactionalService healthFacilityTransactionalService,
+                                     UserRepository userRepository) {
         this.villageRepository = villageRepository;
         this.healthFacilityRepository = healthFacilityRepository;
         this.userServiceApiInterface = userServiceApiInterface;
@@ -87,6 +94,38 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         this.superUserGuard = superUserGuard;
         this.geoScopeService = geoScopeService;
         this.healthFacilityTransactionalService = healthFacilityTransactionalService;
+        this.userRepository = userRepository;
+    }
+
+    /**
+     * <p>
+     * Asserts that the caller is allowed to create, update, activate, deactivate, or delete a
+     * health facility (UHIS-3577). Area Managers may only view health facilities in their
+     * assigned area; spice_web hides these actions for the role, but
+     * {@link Constants#WEB_BYPASS_ROLES} skip the {@code api_role_permission} check entirely, so
+     * a direct API call would otherwise succeed for a facility in the caller's own area
+     * ({@link GeoScopeService#assertHealthFacilityAccessible} still blocks facilities outside
+     * it). This is the server-side half of that restriction.
+     * </p>
+     *
+     * @throws ForbiddenException if the caller is anonymous or holds the Area Manager role.
+     */
+    private void assertCallerCanModifyHealthFacility() {
+        UserContextDTO caller = UserContextHolder.getUserDto();
+        if (Objects.isNull(caller) || Objects.isNull(caller.getId())) {
+            throw new ForbiddenException(20005);
+        }
+        List<RoleDTO> roles = caller.getRoles();
+        boolean hasAreaManagerInToken = !Objects.isNull(roles)
+                && roles.stream().anyMatch(role -> Constants.ROLE_AREA_MANAGER.equalsIgnoreCase(role.getName()));
+        // The token's roles can be stale (e.g. a role granted after the session started), so
+        // confirm against the database before allowing - same fallback assertCallerCanDeleteUsers
+        // (OrganizationServiceImpl, user-service) uses.
+        if (hasAreaManagerInToken || userRepository.existsByIdAndRoles_NameAndIsDeletedFalseAndIsActiveTrue(
+                caller.getId(), Constants.ROLE_AREA_MANAGER)) {
+            Logger.logError("Health facility write denied for caller id: " + caller.getId());
+            throw new ForbiddenException(20005);
+        }
     }
 
     /**
@@ -94,6 +133,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      */
     @Transactional
     public HealthFacility createHealthFacility(HealthFacilityRequestDTO request) {
+        assertCallerCanModifyHealthFacility();
         ModelMapper mapper = new ModelMapper();
         HealthFacility healthFacility = mapper.map(request, HealthFacility.class);
         Long districtId = request.getDistrict() != null ? request.getDistrict().getId() : null;
@@ -175,6 +215,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public HealthFacility updateHealthFacility(HealthFacilityRequestDTO request) {
+        assertCallerCanModifyHealthFacility();
         ModelMapper mapper = new ModelMapper();
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
@@ -533,6 +574,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      */
     @Override
     public String deleteHealthFacility(SearchRequestDTO request) {
+        assertCallerCanModifyHealthFacility();
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(request.getId(), request.getTenantId(), false, true);
         geoScopeService.assertHealthFacilityAccessible(healthFacility);
         healthFacility.setActive(false);
@@ -546,6 +588,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      */
     @Override
     public void deactivateHealthFacility(SearchRequestDTO request) {
+        assertCallerCanModifyHealthFacility();
         userServiceApiInterface.deactivateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
         healthFacilityTransactionalService.deactivateHealthFacility(request);
@@ -615,6 +658,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      */
     @Override
     public void activateHealthFacility(SearchRequestDTO request) {
+        assertCallerCanModifyHealthFacility();
         userServiceApiInterface.activateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
         healthFacilityTransactionalService.activateHealthFacility(request);

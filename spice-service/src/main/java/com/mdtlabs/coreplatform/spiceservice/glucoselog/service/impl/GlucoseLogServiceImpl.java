@@ -49,7 +49,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
      */
     @Transactional
 	public GlucoseLogDTO addGlucoseLog(GlucoseLogDTO glucoseLogDTO) {
-        Logger.logInfo("In GlucoseLogServiceImpl, create new bg log information");
+        Logger.logDebug("In GlucoseLogServiceImpl, create new bg log information");
         AssessmentDTO patientAssessmentDTO = fhirServiceApiInterface.assessmentCreate(CommonUtil.getAuthToken(), CommonUtil.getClient(),
                 constructAssessmentDTO(glucoseLogDTO));
         // TODO nextBpAssessmentDate calculation based on the treatment plan
@@ -102,7 +102,7 @@ public class GlucoseLogServiceImpl implements GlucoseLogService {
      * {@inheritDoc}
      */
     public PatientGlucoseLogDTO getPatientGlucoseLogsWithSymptoms(RequestDTO requestData) {
-        Logger.logInfo("In GlucoseLogServiceImpl, get patient bg log values with symptoms");
+        Logger.logDebug("In GlucoseLogServiceImpl, get patient bg log values with symptoms");
         if (Objects.isNull(requestData.getMemberId())) {
             throw new DataNotFoundException(3000);
         }

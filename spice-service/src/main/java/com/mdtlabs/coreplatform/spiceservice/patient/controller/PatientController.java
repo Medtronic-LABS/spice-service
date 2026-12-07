@@ -171,12 +171,13 @@ public class PatientController {
     /**
      * Validates whether duplicate patient exists using bioData.
      *
-     * @param requestDTO request containing bioData
+     * @param requestDTO request containing bioData and the id of the member being registered
      * @return SuccessResponse with true when duplicate exists
      */
     @PostMapping("/validate-duplicate-nudge")
     public SuccessResponse<PatientDetailsDTO> validateDuplicateNudge(@RequestBody RequestDTO requestDTO) {
-        PatientDetailsDTO patientDetailsDTO = patientService.validateDuplicateNudge(requestDTO.getBioData());
+        PatientDetailsDTO patientDetailsDTO = patientService.validateDuplicateNudge(requestDTO.getBioData(),
+                requestDTO.getId());
         return new SuccessResponse<>(SuccessCode.PATIENT_VALIDATED_SUCCESSFULLY, patientDetailsDTO,
                 Objects.isNull(patientDetailsDTO) ? HttpStatus.OK : HttpStatus.CONFLICT);
     }
