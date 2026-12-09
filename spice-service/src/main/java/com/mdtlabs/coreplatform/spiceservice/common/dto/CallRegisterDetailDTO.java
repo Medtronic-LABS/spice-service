@@ -73,4 +73,7 @@ public class CallRegisterDetailDTO {
     private Long referenceId;
 
     private Long spiceUserId;
+
+    /** Response only: attempt number of this call for the register (1 for the first call, 2 for the second, ...). */
+    private Integer attempts;
 }

@@ -69,10 +69,22 @@ public class StaticUserDataResponseDTO {
 
     private int remainingAttemptsCount;
 
+    /**
+     * Follow-up call retry limit per list type (SCREENED, OVERDUE, MISSED_VISIT, LTF),
+     * from {@code app.followup.retry-attempts.*}.
+     */
+    private Map<String, Integer> remainingAttemptsCountByType;
+
     private List<String> medicationInstructions;
 
     private List<String> appTypes;
 
     private List<SubVillageDTO> subVillages;
+
+    /**
+     * Backend feature flags on for this user, e.g. {@code FOLLOW_UP_LIST_V2}. On means the name is listed;
+     * off means it is missing. See {@code FeatureFlagService}.
+     */
+    private List<String> features;
 
 }

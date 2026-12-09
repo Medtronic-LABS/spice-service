@@ -442,6 +442,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         handleDiedOrMigratedCallResult(callRegister, callRegisterDetailDTO, isDiedReason, isMigratedReason);
         callRegisterDetailDTO = modelMapper.map(callRegisterDetail, CallRegisterDetailDTO.class);
         callRegisterDetailDTO.setCallRegisterId(callRegister.getId());
+        callRegisterDetailDTO.setAttempts(callRegisterDetail.getAttempts());
         return callRegisterDetailDTO;
     }
 

@@ -1788,6 +1788,50 @@ class PatientServiceTest {
     }
 
     @Test
+    void getFollowUpListByUnionIds_nurseWithoutUpazila_stampsLoggedInFacilityUpazila() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE);
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        healthFacility.getChiefdom().setId(7L);
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(healthFacility);
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.SCREENED);
+        request.setUnionId(List.of(41L));
+        FollowUpListDTO first = new FollowUpListDTO();
+        first.setMemberId("884925");
+        FollowUpListDTO second = new FollowUpListDTO();
+        second.setMemberId("884926");
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                .thenReturn(new ResponseListDTO<>(new ArrayList<>(List.of(first, second)), 2L));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertEquals(2, response.getData().size());
+        response.getData().forEach(row -> Assertions.assertEquals(7L, row.getUpazilaId()));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_nonNurseWithoutUpazila_leavesRowUpazilaEmpty() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock("HEALTH_EDUCATOR");
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.SCREENED);
+        request.setUnionId(List.of(41L));
+        FollowUpListDTO row = new FollowUpListDTO();
+        row.setMemberId("884925");
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                .thenReturn(new ResponseListDTO<>(new ArrayList<>(List.of(row)), 1L));
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertNull(response.getData().getFirst().getUpazilaId());
+        verify(adminServiceApiInterface, never()).getHealthFacilitiy(anyString(), any(), any());
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
     void getFollowUpListByUnionIds_severalUpazilas_leavesRowUpazilaEmpty() {
         TestDataProvider.init();
         TestDataProvider.getStaticMock();
