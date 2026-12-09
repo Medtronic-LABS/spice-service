@@ -60,8 +60,8 @@ import com.mdtlabs.coreplatform.adminservice.repository.CultureRespository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityTypeRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.DataService;
-import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScope;
 import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
+import com.mdtlabs.coreplatform.commonservice.common.geoscope.GeoScope;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
@@ -297,7 +297,7 @@ public class DataServiceImpl implements DataService {
                     filter.chiefdoms.apply, filter.chiefdoms.ids, filter.villages.apply, filter.villages.ids,
                     pageable);
         }
-        if (geoScope.getScopeType() == GeoScope.ScopeType.AREA_MANAGER) {
+        if (geoScope.getScopeType() == GeoScope.ScopeType.CHIEFDOM) {
             return villageRepository.getRegionDetailsByCountryAndChiefdomIds(countryId, searchTerm,
                     geoScope.getChiefdomIds(),
                     filter.divisions.apply, filter.divisions.ids, filter.districts.apply, filter.districts.ids,

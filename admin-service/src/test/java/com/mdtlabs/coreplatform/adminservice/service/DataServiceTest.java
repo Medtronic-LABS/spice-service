@@ -49,9 +49,9 @@ import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.CommunityUnitRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityTypeRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
-import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScope;
 import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.service.impl.DataServiceImpl;
+import com.mdtlabs.coreplatform.commonservice.common.geoscope.GeoScope;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -309,7 +309,7 @@ class DataServiceTest {
             SearchRequestDTO requestDTO = TestDataProvider.getSearchRequestDTO();
             requestDTO.setSearchTerm("ab");
             when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
-            when(geoScopeService.resolveForCurrentUser()).thenReturn(GeoScope.areaManager(List.of(), List.of()));
+            when(geoScopeService.resolveForCurrentUser()).thenReturn(GeoScope.chiefdomScoped(List.of(), List.of()));
 
             ResponseListDTO<Map<String, Object>> response = dataService.getRegionDetails(requestDTO);
 
@@ -332,7 +332,7 @@ class DataServiceTest {
             Page<Map<String, Object>> regionDetailsPage = new PageImpl<>(List.of(new HashMap<>()));
 
             when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
-            when(geoScopeService.resolveForCurrentUser()).thenReturn(GeoScope.areaManager(List.of(10L), List.of(100L)));
+            when(geoScopeService.resolveForCurrentUser()).thenReturn(GeoScope.chiefdomScoped(List.of(10L), List.of(100L)));
             when(villageRepository.getRegionDetailsByCountryAndChiefdomIds(
                     requestDTO.getCountryId(), requestDTO.getSearchTerm(), List.of(10L), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), pageable))
                     .thenReturn(regionDetailsPage);
@@ -359,7 +359,7 @@ class DataServiceTest {
             Page<Map<String, Object>> regionDetailsPage = new PageImpl<>(List.of(new HashMap<>()));
 
             when(CommonUtil.isValidSearchData(requestDTO.getSearchTerm(), Constants.SEARCH_TERM)).thenReturn(true);
-            when(geoScopeService.resolveForCurrentUser()).thenReturn(GeoScope.divisionalManager(List.of(100L, 200L)));
+            when(geoScopeService.resolveForCurrentUser()).thenReturn(GeoScope.districtScoped(List.of(100L, 200L)));
             when(villageRepository.getRegionDetailsByCountryAndDistrictIds(
                     requestDTO.getCountryId(), requestDTO.getSearchTerm(), List.of(100L, 200L), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), false, List.of(-1L), pageable))
                     .thenReturn(regionDetailsPage);
