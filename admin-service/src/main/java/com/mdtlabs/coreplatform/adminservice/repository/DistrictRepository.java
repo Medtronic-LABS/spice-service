@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -248,4 +249,15 @@ public interface DistrictRepository extends JpaRepository<District, Long> {
      * @return true if present
      */
     boolean existsByIdAndIsDeletedFalseAndIsActiveTrue(Long id);
+
+    /**
+     * Active district ids under any of the given divisions (UHIS-3593 DIVISION-scoped geo-scope
+     * derivation, mirrors {@link ChiefdomRepository}'s chiefdom-to-district derivation).
+     *
+     * @param divisionIds division ids
+     * @return matching district ids
+     */
+    @Query("SELECT d.id FROM District d WHERE d.divisionId IN :divisionIds "
+            + "AND d.isDeleted = false AND d.isActive = true")
+    List<Long> findDistrictIdsByDivisionIdIn(@Param("divisionIds") Collection<Long> divisionIds);
 }
