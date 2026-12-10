@@ -77,6 +77,28 @@ public final class AnalyticsFileNames {
         return objectPath(objectPath(folder, date.format(DATE_FOLDER_FORMATTER)), objectName);
     }
 
+    /**
+     * Removes a trailing {@code .gz} (case-insensitive) from an already sanitized object name, so a
+     * gzip upload such as {@code events.json.gz} is stored under its decompressed name {@code events.json}.
+     * If no extension is left (e.g. {@code events.gz}), {@code .json} is added, giving {@code events.json}.
+     * Falls back to a generated name if nothing meaningful remains.
+     *
+     * @param objectName sanitized object name
+     * @return the name without the gzip suffix
+     */
+    public static String stripGzipSuffix(String objectName) {
+        String suffix = Constants.GZIP_EXTENSION;
+        if (objectName == null || objectName.length() < suffix.length()
+                || !objectName.regionMatches(true, objectName.length() - suffix.length(), suffix, 0, suffix.length())) {
+            return objectName;
+        }
+        String stripped = objectName.substring(0, objectName.length() - suffix.length());
+        if (stripped.isBlank() || isDotsAndUnderscoresOnly(stripped)) {
+            return generatedName();
+        }
+        return stripped.lastIndexOf('.') > 0 ? stripped : stripped + Constants.JSON_EXTENSION;
+    }
+
     private static String generatedName() {
         return Constants.IN_APP_ANALYTICS_FALLBACK_PREFIX + UUID.randomUUID() + Constants.JSON_EXTENSION;
     }

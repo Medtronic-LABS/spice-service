@@ -55,7 +55,7 @@ public class GcsAnalyticsStorageService implements AnalyticsStorageService {
                     + " bucket=" + bucketName
                     + " path=" + objectPath
                     + " error=" + exception.getMessage(), exception);
-            throw new SpiceValidation(1514, exception.getMessage());
+            throw new SpiceValidation(Constants.IN_APP_ANALYTICS_ERROR_STORAGE, exception.getMessage());
         }
     }
 }

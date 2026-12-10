@@ -216,6 +216,14 @@ public class Constants {
     public static final String IN_APP_ANALYTICS_FALLBACK_PREFIX = "analytics-";
     public static final String IN_APP_ANALYTICS_DATE_FOLDER_FORMAT = "yyyy/MM/dd";
     public static final String JSON_EXTENSION = ".json";
+    public static final String GZIP_EXTENSION = ".gz";
+    public static final int GZIP_MAGIC_FIRST_BYTE = 0x1f;
+    public static final int GZIP_MAGIC_SECOND_BYTE = 0x8b;
+    public static final int IN_APP_ANALYTICS_BUFFER_SIZE = 8192;
+    public static final int IN_APP_ANALYTICS_ERROR_CONVERT = 1513;
+    public static final int IN_APP_ANALYTICS_ERROR_STORAGE = 1514;
+    public static final int IN_APP_ANALYTICS_ERROR_INVALID_GZIP = 1516;
+    public static final int IN_APP_ANALYTICS_ERROR_TOO_LARGE = 1517;
     public static final String POSIX_OWNER_RWX = "rwx------";
     public static final String POSIX_OWNER_RW = "rw-------";
     public static final String CHILD_VISIT = "CHILD_VISIT";
