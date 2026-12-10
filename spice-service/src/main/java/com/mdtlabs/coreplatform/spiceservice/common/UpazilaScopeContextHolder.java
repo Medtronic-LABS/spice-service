@@ -34,6 +34,22 @@ public final class UpazilaScopeContextHolder {
     }
 
     /**
+     * Runs {@code supplier} with the given Upazila id set (when non-null) and always clears it afterwards.
+     * A null id runs the supplier untouched, so callers without an Upazila keep the legacy {@code _ALL} read.
+     */
+    public static <T> T callScoped(Long upazilaId, Supplier<T> supplier) {
+        if (Objects.isNull(upazilaId)) {
+            return supplier.get();
+        }
+        UPAZILA_ID.set(upazilaId);
+        try {
+            return supplier.get();
+        } finally {
+            UPAZILA_ID.remove();
+        }
+    }
+
+    /**
      * Captures the calling thread's Upazila id and re-applies it on the thread that runs {@code supplier},
      * clearing it afterwards.
      */

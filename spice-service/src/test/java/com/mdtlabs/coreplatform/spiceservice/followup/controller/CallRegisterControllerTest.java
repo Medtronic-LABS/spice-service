@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.followup.controller;
 
 import com.mdtlabs.coreplatform.commonservice.common.SuccessMessage;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MobileCallRegisterDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
@@ -74,7 +75,7 @@ class CallRegisterControllerTest {
         MobileCallRegisterDTO responseDto = buildCallRegisterResponse();
         when(followUpService.getActiveCallRegister()).thenReturn(responseDto);
 
-        SuccessResponse<MobileCallRegisterDTO> response = callRegisterController.getActiveCallRegister();
+        SuccessResponse<MobileCallRegisterDTO> response = callRegisterController.getActiveCallRegister(null);
 
         Assertions.assertNotNull(response);
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -89,11 +90,59 @@ class CallRegisterControllerTest {
     void getActiveCallRegister_returnsNullEntityWhenNoActiveCall() {
         when(followUpService.getActiveCallRegister()).thenReturn(null);
 
-        SuccessResponse<MobileCallRegisterDTO> response = callRegisterController.getActiveCallRegister();
+        SuccessResponse<MobileCallRegisterDTO> response = callRegisterController.getActiveCallRegister(null);
 
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         SuccessMessage<MobileCallRegisterDTO> body = (SuccessMessage<MobileCallRegisterDTO>) response.getBody();
         Assertions.assertNull(body.getEntity());
+    }
+
+    @Test
+    void initiateCallRegister_scopesDownstreamCallsToRequestUpazila() {
+        MobileCallRegisterDTO request = buildCallRegisterRequest();
+        request.setUpazilaId(1L);
+        java.util.concurrent.atomic.AtomicReference<Long> seen = new java.util.concurrent.atomic.AtomicReference<>();
+        when(followUpService.initiateCallRegister(request)).thenAnswer(invocation -> {
+            seen.set(UpazilaScopeContextHolder.get());
+            return buildCallRegisterResponse();
+        });
+
+        callRegisterController.initiateCallRegister(request);
+
+        Assertions.assertEquals(1L, seen.get());
+        Assertions.assertNull(UpazilaScopeContextHolder.get());
+    }
+
+    @Test
+    void getActiveCallRegister_scopesToUpazilaParamAndClearsEvenOnFailure() {
+        java.util.concurrent.atomic.AtomicReference<Long> seen = new java.util.concurrent.atomic.AtomicReference<>();
+        when(followUpService.getActiveCallRegister()).thenAnswer(invocation -> {
+            seen.set(UpazilaScopeContextHolder.get());
+            throw new IllegalStateException("boom");
+        });
+
+        Assertions.assertThrows(IllegalStateException.class, () -> callRegisterController.getActiveCallRegister(1L));
+
+        Assertions.assertEquals(1L, seen.get());
+        Assertions.assertNull(UpazilaScopeContextHolder.get());
+    }
+
+    @Test
+    void updateCallRegister_scopesToDetailUpazila_andLeavesNoScopeWithoutOne() {
+        CallRegisterDetailDTO request = buildCallRegisterDetailRequest();
+        java.util.concurrent.atomic.AtomicReference<Long> seen = new java.util.concurrent.atomic.AtomicReference<>();
+        when(followUpService.updateCallRegister(request)).thenAnswer(invocation -> {
+            seen.set(UpazilaScopeContextHolder.get());
+            return buildCallRegisterDetailResponse();
+        });
+
+        callRegisterController.updateCallRegister(request);
+        Assertions.assertNull(seen.get(), "no upazilaId -> legacy unscoped (_ALL) behaviour");
+
+        request.setUpazilaId(1L);
+        callRegisterController.updateCallRegister(request);
+        Assertions.assertEquals(1L, seen.get());
+        Assertions.assertNull(UpazilaScopeContextHolder.get());
     }
 
     @Test

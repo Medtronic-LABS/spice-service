@@ -76,4 +76,11 @@ public class CallRegisterDetailDTO {
 
     /** Response only: attempt number of this call for the register (1 for the first call, 2 for the second, ...). */
     private Integer attempts;
+
+    /**
+     * Upazila the Tele Counsellor selected for the listed patient. Used on the Died path as a first hint
+     * for the patient's FHIR partition; fhir-mapper verifies it and resolves the partition from the patient
+     * itself when it is absent (older clients). Optional.
+     */
+    private Long upazilaId;
 }

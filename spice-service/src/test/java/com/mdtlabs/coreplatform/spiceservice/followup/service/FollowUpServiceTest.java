@@ -2128,6 +2128,12 @@ class FollowUpServiceTest {
         Assertions.assertEquals(Constants.SCREENED, response.getCallType());
         Assertions.assertEquals("AFRUZA", response.getFirstName());
         Assertions.assertEquals(44L, response.getUnionId());
+
+        // fhir-mapper must be asked to scope the search to the user's district, not search every partition
+        ArgumentCaptor<PatientDTO> searchCaptor = ArgumentCaptor.forClass(PatientDTO.class);
+        org.mockito.Mockito.verify(fhirServiceApiInterface)
+                .searchPatientDetails(anyString(), anyString(), searchCaptor.capture());
+        Assertions.assertEquals(Boolean.TRUE, searchCaptor.getValue().getScopeToCurrentUser());
     }
 
     @Test
