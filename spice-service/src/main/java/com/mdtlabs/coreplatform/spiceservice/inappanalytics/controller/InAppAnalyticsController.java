@@ -40,8 +40,14 @@ public class InAppAnalyticsController {
      * process to {@link InAppAnalyticsService}. Upon successful upload, it returns
      * a {@link SuccessResponse}.
      * </p>
+     * <p>
+     * The file part may be gzip-compressed (e.g. {@code events.json.gz}, part type
+     * {@code application/gzip}). Gzip content is detected by its magic bytes, inflated,
+     * and stored uncompressed under the name without the {@code .gz} suffix.
+     * Uncompressed uploads are stored as-is.
+     * </p>
      *
-     * @param multipartFile The file to be uploaded.
+     * @param multipartFile The file to be uploaded, plain or gzip-compressed.
      * @return A {@link SuccessResponse} indicating the file was uploaded.
      */
     @PostMapping("/upload-file")

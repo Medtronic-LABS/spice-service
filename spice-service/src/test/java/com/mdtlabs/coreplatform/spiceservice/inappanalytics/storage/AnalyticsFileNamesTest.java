@@ -60,4 +60,15 @@ class AnalyticsFileNamesTest {
         Assertions.assertEquals("2026/02/09/events.json",
                 AnalyticsFileNames.objectPath(null, LocalDate.of(2026, 2, 9), "events.json"));
     }
+
+    @Test
+    void stripGzipSuffix() {
+        Assertions.assertEquals("events.json", AnalyticsFileNames.stripGzipSuffix("events.json.gz"));
+        Assertions.assertEquals("events.json", AnalyticsFileNames.stripGzipSuffix("events.json.GZ"));
+        Assertions.assertEquals("events.json", AnalyticsFileNames.stripGzipSuffix("events.json"));
+        Assertions.assertEquals("abc_analytics.json", AnalyticsFileNames.stripGzipSuffix("abc_analytics.json.gz"));
+        Assertions.assertEquals("events.json", AnalyticsFileNames.stripGzipSuffix("events.gz"));
+        Assertions.assertEquals("events.txt", AnalyticsFileNames.stripGzipSuffix("events.txt.gz"));
+        Assertions.assertTrue(AnalyticsFileNames.stripGzipSuffix(".gz").startsWith("analytics-"));
+    }
 }

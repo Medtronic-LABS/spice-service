@@ -140,6 +140,8 @@ application:
 
     in-app-analytics:
       temp-dir: ${IN_APP_ANALYTICS_TEMP_DIR:${user.home}/.spice-service/in-app-analytics}
+      # Gzip-compressed uploads are inflated before storage; this caps the inflated size (zip-bomb guard).
+      max-decompressed-size: ${IN_APP_ANALYTICS_MAX_DECOMPRESSED_SIZE:200MB}
 
   bucket:
     name: ${BUCKET_NAME}
