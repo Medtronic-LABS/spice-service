@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.followup.controller;
 
+import com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MobileCallRegisterDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -37,19 +39,22 @@ public class CallRegisterController {
     public SuccessResponse<MobileCallRegisterDTO> initiateCallRegister(
             @RequestBody @Valid MobileCallRegisterDTO callRegisterDTO) {
         return new SuccessResponse<>(SuccessCode.CREATE_CALL_REGISTER,
-                followUpService.initiateCallRegister(callRegisterDTO),
+                UpazilaScopeContextHolder.callScoped(callRegisterDTO.getUpazilaId(),
+                        () -> followUpService.initiateCallRegister(callRegisterDTO)),
                 HttpStatus.CREATED);
     }
 
     /**
      * Returns the logged-in user's active (initiated) call register, if any.
      *
+     * @param upazilaId optional Upazila selected by the Tele Counsellor; scopes FHIR reads to its district
      * @return active call register
      */
     @GetMapping
-    public SuccessResponse<MobileCallRegisterDTO> getActiveCallRegister() {
+    public SuccessResponse<MobileCallRegisterDTO> getActiveCallRegister(
+            @RequestParam(required = false) Long upazilaId) {
         return new SuccessResponse<>(SuccessCode.GET_CALL_REGISTER,
-                followUpService.getActiveCallRegister(),
+                UpazilaScopeContextHolder.callScoped(upazilaId, followUpService::getActiveCallRegister),
                 HttpStatus.OK);
     }
 
@@ -63,7 +68,8 @@ public class CallRegisterController {
     public SuccessResponse<CallRegisterDetailDTO> updateCallRegister(
             @RequestBody CallRegisterDetailDTO callRegisterDetailDTO) {
         return new SuccessResponse<>(SuccessCode.CALL_REGISTER_UPDATE_MSG,
-                followUpService.updateCallRegister(callRegisterDetailDTO),
+                UpazilaScopeContextHolder.callScoped(callRegisterDetailDTO.getUpazilaId(),
+                        () -> followUpService.updateCallRegister(callRegisterDetailDTO)),
                 HttpStatus.OK);
     }
 }

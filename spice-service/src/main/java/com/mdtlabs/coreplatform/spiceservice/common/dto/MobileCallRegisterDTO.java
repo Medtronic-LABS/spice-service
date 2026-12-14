@@ -28,4 +28,7 @@ public class MobileCallRegisterDTO {
 
     /** FHIR encounter id from the follow-up list; links initiate to assessment-created rows. */
     private String encounterId;
+
+    /** Upazila the Tele Counsellor selected; pins FHIR reads to that district's partition (request-only). */
+    private Long upazilaId;
 }
