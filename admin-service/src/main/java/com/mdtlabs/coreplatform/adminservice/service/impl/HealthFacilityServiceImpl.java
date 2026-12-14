@@ -34,6 +34,7 @@ import com.mdtlabs.coreplatform.adminservice.util.HealthFacilityInitializer;
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
+import com.mdtlabs.coreplatform.adminservice.service.SimpleAppFacilityRegistrationService;
 import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -76,6 +77,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     private final GeoScopeService geoScopeService;
     private final HealthFacilityTransactionalService healthFacilityTransactionalService;
     private final UserRepository userRepository;
+    private final SimpleAppFacilityRegistrationService simpleAppFacilityRegistrationService;
 
     @Autowired
     public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
@@ -83,7 +85,8 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
                                      FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil,
                                      ModelMapper modelMapper, SuperUserGuard superUserGuard, GeoScopeService geoScopeService,
                                      HealthFacilityTransactionalService healthFacilityTransactionalService,
-                                     UserRepository userRepository) {
+                                     UserRepository userRepository,
+                                     SimpleAppFacilityRegistrationService simpleAppFacilityRegistrationService) {
         this.villageRepository = villageRepository;
         this.healthFacilityRepository = healthFacilityRepository;
         this.userServiceApiInterface = userServiceApiInterface;
@@ -95,6 +98,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         this.geoScopeService = geoScopeService;
         this.healthFacilityTransactionalService = healthFacilityTransactionalService;
         this.userRepository = userRepository;
+        this.simpleAppFacilityRegistrationService = simpleAppFacilityRegistrationService;
     }
 
     /**
@@ -159,6 +163,10 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         healthFacility.setClinicalWorkflows(healthFacilityclinicalWorkflows);
         healthFacility.setLinkedVillages(villages);
         healthFacilityRepository.save(healthFacility);
+        // The only facility creation path (admin-service POST /healthfacility/create, also user-service's create through
+        // Feign). With SIMPLEAPP_FACILITY_REGISTRATION_RECORD_ON_CREATE on, the facility is recorded as not in SimpleApp
+        // yet (FAILURE) once this transaction has committed; it never fails the creation. Off: nothing is written.
+        simpleAppFacilityRegistrationService.recordCreatedInUhis(healthFacility.getFhirId());
         return healthFacility;
     }
 

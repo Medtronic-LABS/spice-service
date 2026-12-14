@@ -1,0 +1,62 @@
+package com.mdtlabs.coreplatform.adminservice.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+
+/**
+ * <p>
+ * Controlled manual reprocessing of the SimpleApp outbox (UHIS-3105), for a SUPER_ADMIN. simple-app-service owns the outbox and
+ * every rule (it revalidates the row, requires the duplicate-risk acknowledgement for an UNCONFIRMED row, checks the version in
+ * doubt and writes the audit); admin-service authenticates the operator, validates the request and passes the operator's
+ * username as the actor.
+ * </p>
+ *
+ * @author UHIS Team
+ * @since Dec 07, 2026
+ */
+public interface SimpleAppOutboxService {
+
+    /**
+     * @param outboxId the outbox row's id, as given in the path
+     * @return the row: status, resource version, version in doubt ({@code dispatched_version}), retries, last error
+     */
+    JsonNode get(String outboxId);
+
+    /**
+     * <p>
+     * Queues a parked row (BLOCKED, DEAD_LETTER, UNCONFIRMED, EXCLUDED) again after simple-app-service revalidated it. An
+     * UNCONFIRMED row is only resent with {@code acknowledge_duplicate_risk: true}: SimpleApp may already have applied it.
+     * </p>
+     *
+     * @param outboxId the outbox row's id, as given in the path
+     * @param body     JSON {@code {"reason": "...", "acknowledge_duplicate_risk": true|false (optional)}}
+     * @return the row after the call
+     */
+    JsonNode reprocess(String outboxId, byte[] body);
+
+    /**
+     * <p>
+     * Records that the version sent for an UNCONFIRMED row was verified in SimpleApp: the row becomes SUCCESS, or PENDING when a
+     * newer version is still waiting to be sent.
+     * </p>
+     *
+     * @param outboxId the outbox row's id, as given in the path
+     * @param body     JSON {@code {"reason": "...", "delivered_version": 4}}
+     * @return the row after the call
+     */
+    JsonNode confirmDelivered(String outboxId, byte[] body);
+
+    /**
+     * <p>
+     * One page of a bulk reprocess, e.g. every row a SimpleApp outage parked: simple-app-service releases each selected row
+     * on its own (revalidated and audited with this operator as the actor; a refusal affects only that row). UNCONFIRMED rows
+     * need {@code acknowledge_duplicate_risk: true}. Repeat with {@code after_outbox_id} = the answer's {@code last_outbox_id}
+     * while {@code more} is true.
+     * </p>
+     *
+     * @param body JSON {@code {"status": "UNCONFIRMED", "reason": "...", "error_prefix": "...", "parked_from": "...",
+     *             "parked_to": "...", "after_outbox_id": 0, "limit": 50, "acknowledge_duplicate_risk": true}}; only status and
+     *             reason are required
+     * @return {@code {"requeued": n, "refused": n, "last_outbox_id": id, "more": true|false}}
+     */
+    JsonNode bulkReprocess(byte[] body);
+}

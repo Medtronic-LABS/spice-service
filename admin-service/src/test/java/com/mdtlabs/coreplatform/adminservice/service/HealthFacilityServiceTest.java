@@ -60,6 +60,7 @@ import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
+import com.mdtlabs.coreplatform.adminservice.service.SimpleAppFacilityRegistrationService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
@@ -113,6 +114,9 @@ class HealthFacilityServiceTest {
 
     @Mock
     OrganizationUtil organizationUtil;
+
+    @Mock
+    SimpleAppFacilityRegistrationService simpleAppFacilityRegistrationService;
 
     @Mock
     ShasthyaShebikaService shasthyaShebikaService;

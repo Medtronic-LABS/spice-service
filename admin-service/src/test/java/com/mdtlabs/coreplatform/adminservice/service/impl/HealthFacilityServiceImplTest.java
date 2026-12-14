@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -26,7 +28,9 @@ import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterfac
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
+import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 
@@ -53,6 +57,18 @@ class HealthFacilityServiceImplTest {
     @Mock
     private com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard superUserGuard;
 
+    @Mock
+    private com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService clinicalWorkflowService;
+
+    @Mock
+    private com.mdtlabs.coreplatform.adminservice.repository.VillageRepository villageRepository;
+
+    @Mock
+    private com.mdtlabs.coreplatform.adminservice.service.SimpleAppFacilityRegistrationService simpleAppFacilityRegistrationService;
+
+    @Mock
+    private com.mdtlabs.coreplatform.adminservice.repository.UserRepository userRepository;
+
     private static Transactional transactional(String name, Class<?>... parameterTypes) throws NoSuchMethodException {
         Method method = HealthFacilityServiceImpl.class.getMethod(name, parameterTypes);
         return method.getAnnotation(Transactional.class);
@@ -73,6 +89,28 @@ class HealthFacilityServiceImplTest {
         assertTrue(transactional("getHealthFacilityByTenantId", Long.class).readOnly());
         assertTrue(transactional("getHealthFacilityById", Long.class).readOnly());
         assertTrue(transactional("getFacilityVillageIdsByTenantId").readOnly());
+    }
+
+    @Test
+    void aCreatedFacilityIsRecordedAsNotYetInSimpleApp() {
+        com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO request =
+                new com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO();
+        request.setFhirId("888341");
+        request.setClinicalWorkflowIds(new java.util.ArrayList<>());
+        when(clinicalWorkflowService.getWorkflowsByIds(any())).thenReturn(new java.util.ArrayList<>());
+        // UHIS-3577: only a signed-in caller who is not an Area Manager may create a facility.
+        UserContextDTO caller = new UserContextDTO();
+        caller.setId(1L);
+
+        try (MockedStatic<UserContextHolder> userContext = Mockito.mockStatic(UserContextHolder.class)) {
+            userContext.when(UserContextHolder::getUserDto).thenReturn(caller);
+
+            HealthFacility created = service.createHealthFacility(request);
+
+            assertEquals("888341", created.getFhirId());
+            verify(healthFacilityRepository).save(created);
+            verify(simpleAppFacilityRegistrationService).recordCreatedInUhis("888341");
+        }
     }
 
     @Test

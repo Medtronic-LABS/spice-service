@@ -80,6 +80,30 @@ app:
    user-service: ${USER_SERVICE}
    auth-service: ${AUTH_SERVICE}
    fhir-service: ${FHIR_SERVICE}
+   # SPICE patient and facility uploads (POST /simpleapp-integration/spice-patients and /spice-facilities).
+   # Matching reads FHIR through fhir-mapper (fhir-service above). One upload is refused (413) above either limit before
+   # anything is stored. A district is matched while the caller waits.
+   simpleapp-spice-link:
+      max-records: ${SIMPLEAPP_SPICE_LINK_MAX_RECORDS:20000}
+      max-request-bytes: ${SIMPLEAPP_SPICE_LINK_MAX_REQUEST_BYTES:20000000}
+      # Ids per identity-map query when an upload looks up the existing mappings of its records (batched, not per record).
+      lookup-batch-size: ${SIMPLEAPP_SPICE_LINK_LOOKUP_BATCH_SIZE:1000}
+      # Ids per fhir-mapper live-Organization call (1-1000). fhir-mapper searches its 25-id chunks one after another, so a
+      # call must stay well inside FEIGN_READ_TIMEOUT_MS: 100 ids = 4 searches. Patient lookups keep 500 (searched in parallel).
+      organization-lookup-request-size: ${SIMPLEAPP_SPICE_LINK_ORGANIZATION_LOOKUP_REQUEST_SIZE:100}
+   # Health facility creation adds a pending SimpleApp row (FAILURE = not registered in SimpleApp yet) to the facility
+   # identity map. Turn it on only where the SimpleApp integration runs, after user-service's Flyway created the tables.
+   simpleapp-facility-registration:
+      record-on-create: ${SIMPLEAPP_FACILITY_REGISTRATION_RECORD_ON_CREATE:false}
+   # District backfill resource types. Each must be a type the SimpleApp outbox synchronises.
+   simpleapp-backfill:
+      resource-types: ${SIMPLEAPP_BACKFILL_RESOURCE_TYPES:Patient,Observation,Condition,Appointment,MedicationRequest}
+   # SimpleApp outbox operator API (/simpleapp-integration/outbox/...): admin-service calls simple-app-service's internal
+   # outbox API with its operator key pair (opens only that API) and forwards the request's X-Internal-Assertion, from which
+   # simple-app-service takes the actor. Blank: those endpoints answer 503, the rest is unaffected.
+   simple-app-service: ${SIMPLE_APP_SERVICE:}
+   simple-app-operator-access-key-id: ${SIMPLEAPP_OPERATOR_ACCESS_KEY_ID:}
+   simple-app-operator-secret-access-key: ${SIMPLEAPP_OPERATOR_SECRET_ACCESS_KEY:}
    domain-name: ${DOMAIN_NAME}
    auth-token-time-limit-in-minutes: ${AUTH_TOKEN_TIME_LIMIT_IN_MINUTES:240}
    environment: ${ENVIRONMENT}

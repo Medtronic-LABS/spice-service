@@ -11,6 +11,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.adminservice.FeignConfig;
+import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppSpiceLinkConstants;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceOrganizationLookupRequest;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceOrganizationLookupResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpicePatientLookupRequest;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpicePatientLookupResponse;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 
@@ -94,5 +99,40 @@ public interface FhirServiceApiInterface {
                                                      @RequestHeader(Constants.CLIENT) String client,
                                                      @PathVariable String resource) throws FeignException;
 
+    /**
+     * <p>
+     * Finds, for a SPICE patient upload, every UHIS Patient of the district whose member carries each SPICE patient id as
+     * {@code base-entity-id}, with their national ids. Read-only.
+     * </p>
+     *
+     * @param token   The authorization token to access the FHIR service.
+     * @param cookie  The authorization cookie to access the FHIR service.
+     * @param client  The client identifier making the request.
+     * @param request The district code and the SPICE patient ids.
+     * @return The matches per SPICE patient id.
+     * @throws FeignException If the FHIR service cannot be reached or refuses the lookup.
+     */
+    @PostMapping(SimpleAppSpiceLinkConstants.FHIR_MAPPER_SPICE_PATIENTS_PATH)
+    SpicePatientLookupResponse spicePatientsByBaseEntityId(@RequestHeader(Constants.AUTHORIZATION) String token,
+                                                           @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
+                                                           @RequestHeader(Constants.CLIENT) String client,
+                                                           @RequestBody SpicePatientLookupRequest request) throws FeignException;
 
+    /**
+     * <p>
+     * Checks, for a SPICE facility upload, which of the given Organization ids the FHIR server still serves. Read-only.
+     * </p>
+     *
+     * @param token   The authorization token to access the FHIR service.
+     * @param cookie  The authorization cookie to access the FHIR service.
+     * @param client  The client identifier making the request.
+     * @param request The Organization logical ids.
+     * @return The live ones.
+     * @throws FeignException If the FHIR service cannot be reached or refuses the lookup.
+     */
+    @PostMapping(SimpleAppSpiceLinkConstants.FHIR_MAPPER_SPICE_ORGANIZATIONS_PATH)
+    SpiceOrganizationLookupResponse spiceLiveOrganizations(@RequestHeader(Constants.AUTHORIZATION) String token,
+                                                           @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
+                                                           @RequestHeader(Constants.CLIENT) String client,
+                                                           @RequestBody SpiceOrganizationLookupRequest request) throws FeignException;
 }
