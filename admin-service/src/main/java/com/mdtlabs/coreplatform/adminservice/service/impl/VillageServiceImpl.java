@@ -80,6 +80,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ProgramOrganizerUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiLinkStatusDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CountryDTO;
@@ -3044,6 +3045,26 @@ public class VillageServiceImpl implements VillageService {
     public VillageDTO getVillageDetailsByVillageId(Long id) {
         ModelMapper mapper = new ModelMapper();
         return mapper.map(villageRepository.findByIdAndIsDeletedFalseAndIsActiveTrue( id), VillageDTO.class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<ProgramOrganizerUserSummaryDTO> getProgramOrganizersByVillageIds(List<Long> villageIds) {
+        if (villageIds == null || villageIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        try {
+            ResponseEntity<List<ProgramOrganizerUserSummaryDTO>> response = userServiceApiInterface
+                    .getProgramOrganizersByVillageIds(CommonUtil.getAuthToken(), CommonUtil.getClient(), villageIds);
+            List<ProgramOrganizerUserSummaryDTO> body = response != null ? response.getBody() : null;
+            return body != null ? body : Collections.emptyList();
+        } catch (Exception e) {
+            Logger.logError("getProgramOrganizersByVillageIds: failed to fetch Program Organizers for villageIds="
+                    + villageIds + ", error=" + e.getMessage(), e);
+            throw e;
+        }
     }
 
     /**
