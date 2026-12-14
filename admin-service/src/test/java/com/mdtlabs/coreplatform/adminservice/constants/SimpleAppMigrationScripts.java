@@ -21,10 +21,14 @@ import org.junit.jupiter.api.Assumptions;
 final class SimpleAppMigrationScripts {
 
     private static final Path MIGRATIONS = Path.of("../../user-service/user-service/src/main/resources/db/migration");
-    static final Path TABLES = MIGRATIONS.resolve("V2026_12_08_001__CREATE_SIMPLEAPP_INTEGRATION_TABLES.sql");
+    static final Path TABLES = MIGRATIONS.resolve("V2026_12_08_002__CREATE_SIMPLEAPP_INTEGRATION_TABLES.sql");
     /** Every admin-service SimpleApp permission: operator APIs, the outbox API and its bulk reprocess. */
-    static final Path PERMISSIONS = MIGRATIONS.resolve("V2026_12_08_002__ADD_SIMPLEAPP_INTEGRATION_API_PERMISSIONS.sql");
-    static final Path ONE_ACTIVE_RUN_INDEX = MIGRATIONS.resolve("V2026_12_08_003__ADD_SIMPLEAPP_BACKFILL_ONE_ACTIVE_RUN_INDEX.sql");
+    static final Path PERMISSIONS = MIGRATIONS.resolve("V2026_12_08_003__ADD_SIMPLEAPP_INTEGRATION_API_PERMISSIONS.sql");
+    static final Path ONE_ACTIVE_RUN_INDEX = MIGRATIONS.resolve("V2026_12_08_004__ADD_SIMPLEAPP_BACKFILL_ONE_ACTIVE_RUN_INDEX.sql");
+    /** The outbox sync-status lookup's permission. */
+    static final Path SYNC_STATUS_PERMISSION = MIGRATIONS.resolve("V2026_12_14_000__ADD_SIMPLEAPP_OUTBOX_SYNC_STATUS_API_PERMISSION.sql");
+    /** The outbox index the sync-status search by district uses. */
+    static final Path OUTBOX_PARTITION_INDEX = MIGRATIONS.resolve("V2026_12_14_001__ADD_SIMPLEAPP_OUTBOX_PARTITION_INDEX.sql");
 
     private SimpleAppMigrationScripts() {
     }
@@ -42,6 +46,16 @@ final class SimpleAppMigrationScripts {
     /** The outbox bulk reprocess permission, part of the permissions script. */
     static String readBulkReprocessPermission() throws IOException {
         return readScript(PERMISSIONS);
+    }
+
+    /** The outbox sync-status permission. */
+    static String readSyncStatusPermission() throws IOException {
+        return readScript(SYNC_STATUS_PERMISSION);
+    }
+
+    /** The outbox (partition_id, outbox_id) index. */
+    static String readOutboxPartitionIndex() throws IOException {
+        return readScript(OUTBOX_PARTITION_INDEX);
     }
 
     /** The backfill's one-active-run-per-district index. */

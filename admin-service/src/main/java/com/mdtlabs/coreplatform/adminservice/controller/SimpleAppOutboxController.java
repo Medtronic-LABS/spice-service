@@ -25,6 +25,9 @@ import com.mdtlabs.coreplatform.adminservice.util.SimpleAppOperatorAccess;
  * <ul>
  *   <li>{@code GET /simpleapp-integration/outbox/{outboxId}}: the row (status, {@code resource_version}, the version in doubt
  *       {@code dispatched_version}, retries, last error)</li>
+ *   <li>{@code POST /simpleapp-integration/outbox/sync-status} with {@code {resource_type, resource_id, partition_id, status, limit,
+ *       after_outbox_id}}, all optional: read only, a page of records with whether each was SENT to SimpleApp, REJECTED, BLOCKED
+ *       (and why), ...; nothing matching is answered 200 with {@code found: false}, not an error</li>
  *   <li>{@code POST /simpleapp-integration/outbox/{outboxId}/reprocess} with {@code {reason, acknowledge_duplicate_risk}}: queue a
  *       parked row again; an UNCONFIRMED row needs {@code acknowledge_duplicate_risk: true}</li>
  *   <li>{@code POST /simpleapp-integration/outbox/{outboxId}/confirm-delivered} with {@code {reason, delivered_version}}: the version
@@ -54,6 +57,14 @@ public class SimpleAppOutboxController {
     @GetMapping(SimpleAppOutboxConstants.ROW_PATH)
     public ResponseEntity<JsonNode> get(@PathVariable(SimpleAppOutboxConstants.PATH_OUTBOX_ID) String outboxId) {
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(outboxService.get(outboxId));
+    }
+
+    @PostMapping(SimpleAppOutboxConstants.SYNC_STATUS_PATH)
+    public ResponseEntity<JsonNode> syncStatus(HttpServletRequest request) {
+        // Refused before the body is read: a non-SUPER_ADMIN token must not make the service buffer up to the body limit.
+        SimpleAppOperatorAccess.requireSuperAdmin(SimpleAppSpiceLinkConstants.MAX_ACTOR_LENGTH);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(outboxService.syncStatus(
+                SimpleAppRequestBodies.readJson(request, SimpleAppOutboxConstants.MAX_REQUEST_BYTES)));
     }
 
     @PostMapping(SimpleAppOutboxConstants.REPROCESS_PATH)

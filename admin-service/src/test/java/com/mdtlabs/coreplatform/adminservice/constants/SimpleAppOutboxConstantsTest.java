@@ -24,6 +24,49 @@ class SimpleAppOutboxConstantsTest {
     }
 
     @Test
+    void theSyncStatusPathIsTheOneTheFlywayScriptPermits() throws Exception {
+        assertThat(SimpleAppOutboxConstants.BASE_PATH + SimpleAppOutboxConstants.SYNC_STATUS_PATH)
+                .isEqualTo("/simpleapp-integration/outbox/sync-status");
+        assertThat(SimpleAppMigrationScripts.readSyncStatusPermission())
+                .contains("('POST', '" + SimpleAppOutboxConstants.BASE_PATH + SimpleAppOutboxConstants.SYNC_STATUS_PATH + "')")
+                .contains("ARRAY['SUPER_ADMIN']");
+    }
+
+    @Test
+    void theSearchByDistrict_hasAnIndexInItsOrder() throws Exception {
+        // SimpleAppOutboxStatusRepository: WHERE outbox_id > ? AND partition_id = ? ... ORDER BY outbox_id
+        assertThat(SimpleAppMigrationScripts.readOutboxPartitionIndex())
+                .contains("CREATE INDEX IF NOT EXISTS simple_app_integration_outbox_partition_idx")
+                .contains("ON " + SimpleAppDistrictGateConstants.OUTBOX_TABLE + " (partition_id, outbox_id)")
+                .doesNotContain("CONCURRENTLY IF");
+    }
+
+    @Test
+    void theSyncStatusRequest_namesTheRecordByTypeAndId() {
+        assertThat(SimpleAppOutboxConstants.SYNC_STATUS_FIELDS).containsExactlyInAnyOrder("resource_type", "resource_id", "partition_id", "status",
+                "limit", "after_outbox_id");
+        assertThat(SimpleAppOutboxConstants.OUTBOX_STATUSES_BY_STATUS_FILTER).containsOnlyKeys("SENT", "SUCCESS", "REJECTED", "FAILED",
+                "BLOCKED", "IN_PROGRESS", "PENDING", "PROCESSING", "UNCONFIRMED", "EXCLUDED");
+        assertThat(SimpleAppOutboxConstants.OUTBOX_STATUSES_BY_STATUS_FILTER.get("IN_PROGRESS")).containsExactlyInAnyOrder("PENDING",
+                "PROCESSING");
+        // every summary status can be searched for, and selects exactly the outbox statuses that summarise to it
+        SimpleAppOutboxConstants.SYNC_STATUS_BY_OUTBOX_STATUS.forEach((outbox, sync) ->
+                assertThat(SimpleAppOutboxConstants.OUTBOX_STATUSES_BY_STATUS_FILTER.get(sync)).as(sync).contains(outbox));
+        assertThat(SimpleAppOutboxConstants.SYNC_STATUS_DEFAULT_LIMIT).isBetween(1, SimpleAppOutboxConstants.SYNC_STATUS_MAX_LIMIT);
+        assertThat(SimpleAppOutboxConstants.SYNC_STATUS_BY_OUTBOX_STATUS).containsOnlyKeys("SUCCESS", "FAILED", "BLOCKED", "PENDING",
+                "PROCESSING", "UNCONFIRMED", "EXCLUDED");
+        assertThat(SimpleAppOutboxConstants.SYNC_STATUS_BY_OUTBOX_STATUS.values()).doesNotContain(SimpleAppOutboxConstants.SYNC_UNKNOWN);
+        java.util.List.of("Patient", "Observation", "Condition", "Appointment", "MedicationRequest", "Organization")
+                .forEach(type -> assertThat(SimpleAppOutboxConstants.RESOURCE_TYPE.matcher(type).matches()).as(type).isTrue());
+        java.util.List.of("patient", "Patient/1", "", "Pat ient")
+                .forEach(type -> assertThat(SimpleAppOutboxConstants.RESOURCE_TYPE.matcher(type).matches()).as(type).isFalse());
+        java.util.List.of("123", "100000000050", "a-b.C")
+                .forEach(id -> assertThat(SimpleAppOutboxConstants.RESOURCE_ID.matcher(id).matches()).as(id).isTrue());
+        java.util.List.of("Patient/1", "1/_history/2", "", "1".repeat(65), "1 2")
+                .forEach(id -> assertThat(SimpleAppOutboxConstants.RESOURCE_ID.matcher(id).matches()).as(id).isFalse());
+    }
+
+    @Test
     void theUpstreamApiIsSimpleAppServicesOutboxOperatorApi() {
         assertThat(SimpleAppOutboxConstants.UPSTREAM_ROW_PATH).isEqualTo("/integration/outbox/{outboxId}");
         assertThat(SimpleAppOutboxConstants.UPSTREAM_REPROCESS_PATH).isEqualTo("/integration/outbox/{outboxId}/reprocess");

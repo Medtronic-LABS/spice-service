@@ -23,6 +23,22 @@ public interface SimpleAppOutboxService {
 
     /**
      * <p>
+     * Read only: the SimpleApp sync status of outbox records, a page at a time in {@code outbox_id} order. Every filter is
+     * optional: {@code resource_type}, {@code resource_id}, {@code partition_id} (district code) and {@code status} (SENT, REJECTED,
+     * BLOCKED, IN_PROGRESS, UNCONFIRMED, EXCLUDED, or an outbox status). Each record carries its {@code sync_status} next to the
+     * row's own {@code outbox_status}, {@code last_error} (the rejection or block reason) and timestamps. Nothing matching is
+     * answered with {@code found: false} and an empty {@code records}, not refused.
+     * </p>
+     *
+     * @param body JSON, every field optional: {@code {"resource_type": "Patient", "resource_id": "123", "partition_id": 27,
+     *             "status": "BLOCKED", "limit": 50, "after_outbox_id": 0}}
+     * @return {@code {"found", "count", "more", "last_outbox_id", "message", "records": [...]}}; repeat with
+     *         {@code after_outbox_id = last_outbox_id} while {@code more} is true
+     */
+    JsonNode syncStatus(byte[] body);
+
+    /**
+     * <p>
      * Queues a parked row (BLOCKED, DEAD_LETTER, UNCONFIRMED, EXCLUDED) again after simple-app-service revalidated it. An
      * UNCONFIRMED row is only resent with {@code acknowledge_duplicate_risk: true}: SimpleApp may already have applied it.
      * </p>

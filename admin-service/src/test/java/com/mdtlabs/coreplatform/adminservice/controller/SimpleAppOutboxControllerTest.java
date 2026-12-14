@@ -32,6 +32,7 @@ class SimpleAppOutboxControllerTest {
 
     private static final String ROW = "/simpleapp-integration/outbox/10";
     private static final String BULK = "/simpleapp-integration/outbox/bulk-reprocess";
+    private static final String SYNC_STATUS = "/simpleapp-integration/outbox/sync-status";
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private SimpleAppOutboxService service;
@@ -59,6 +60,8 @@ class SimpleAppOutboxControllerTest {
         mvc.perform(post(ROW + "/confirm-delivered").contentType(MediaType.APPLICATION_JSON).content(SimpleAppOperatorUsers.OVERSIZED_BODY))
                 .andExpect(status().isForbidden());
         mvc.perform(post(BULK).contentType(MediaType.APPLICATION_JSON).content(SimpleAppOperatorUsers.OVERSIZED_BODY))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(SYNC_STATUS).contentType(MediaType.APPLICATION_JSON).content(SimpleAppOperatorUsers.OVERSIZED_BODY))
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(service);
@@ -93,6 +96,32 @@ class SimpleAppOutboxControllerTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.last_outbox_id").value(77)).andExpect(jsonPath("$.more").value(true));
 
         verify(service).bulkReprocess(argThat(bytes -> new String(bytes).equals(body)));
+    }
+
+    @Test
+    void syncStatusPassesTheBody_andAnswersTheStatus() throws Exception {
+        String body = "{\"resource_type\":\"Patient\",\"resource_id\":\"123\",\"partition_id\":27}";
+        when(service.syncStatus(any())).thenReturn(objectMapper.readTree(
+                "{\"resource_type\":\"Patient\",\"resource_id\":\"123\",\"found\":true,\"sync_status\":\"BLOCKED\","
+                        + "\"outbox_status\":\"BLOCKED\",\"last_error\":\"DISTRICT_NOT_LIVE\"}"));
+
+        mvc.perform(post(SYNC_STATUS).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sync_status").value("BLOCKED"))
+                .andExpect(jsonPath("$.last_error").value("DISTRICT_NOT_LIVE"));
+
+        verify(service).syncStatus(argThat(bytes -> new String(bytes).equals(body)));
+    }
+
+    @Test
+    void syncStatusOfARecordWithoutARow_isAnsweredNotRefused() throws Exception {
+        when(service.syncStatus(any())).thenReturn(objectMapper.readTree(
+                "{\"resource_type\":\"Patient\",\"resource_id\":\"999\",\"found\":false,\"sync_status\":\"NOT_FOUND\"}"));
+
+        mvc.perform(post(SYNC_STATUS).contentType(MediaType.APPLICATION_JSON).content("{\"resource_type\":\"Patient\",\"resource_id\":\"999\",\"partition_id\":27}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.found").value(false))
+                .andExpect(jsonPath("$.sync_status").value("NOT_FOUND"));
     }
 
     @Test
