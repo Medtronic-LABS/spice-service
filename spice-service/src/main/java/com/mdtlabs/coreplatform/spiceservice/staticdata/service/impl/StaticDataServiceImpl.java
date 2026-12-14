@@ -12,8 +12,6 @@ import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHAST
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.UPAZILA_HEALTH_COMPLEX;
-import static com.mdtlabs.coreplatform.commonservice.common.Constants.CHIEFDOM_SCOPED_ROLES;
-import static com.mdtlabs.coreplatform.commonservice.common.Constants.TELECOUNSELOR_ROLES;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.InternalAssertionContextHolder;
@@ -1213,19 +1211,20 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     /**
-     * True for roles in {@link com.mdtlabs.coreplatform.commonservice.common.Constants#CHIEFDOM_SCOPED_ROLES}
-     * (e.g. HE) — allocated to a chiefdom (upazila) rather than linked to a tenant health facility directly.
+     * True for chiefdom-scoped roles (e.g. HE, flagged via {@code role.is_chiefdom_scoped}) —
+     * allocated to a chiefdom (upazila) rather than linked to a tenant health facility directly.
      */
     private boolean isChiefdomScopedRole(UserContextDTO userDTO) {
-        return userMatchesAnyRoleName(userDTO, CHIEFDOM_SCOPED_ROLES);
+        return userDTO.getRoles() != null && userDTO.getRoles().stream().anyMatch(RoleDTO::isChiefdomScoped);
     }
 
     /**
-     * True for Technical/Non-Technical Telecounselor roles — scoped to assigned districts and
-     * divisions rather than a tenant health facility or village allocation.
+     * True for Technical/Non-Technical Telecounselor roles (flagged via
+     * {@code role.is_telecounselor}) — scoped to assigned districts and divisions rather than a
+     * tenant health facility or village allocation.
      */
     private boolean isTelecounselor(UserContextDTO userDTO) {
-        return userMatchesAnyRoleName(userDTO, TELECOUNSELOR_ROLES);
+        return userDTO.getRoles() != null && userDTO.getRoles().stream().anyMatch(RoleDTO::isTelecounselor);
     }
 
     /**

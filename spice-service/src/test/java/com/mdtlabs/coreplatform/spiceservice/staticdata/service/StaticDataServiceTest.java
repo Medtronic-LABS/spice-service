@@ -2312,6 +2312,11 @@ class StaticDataServiceTest {
         com.mdtlabs.coreplatform.commonservice.common.model.entity.Role role =
                 new com.mdtlabs.coreplatform.commonservice.common.model.entity.Role();
         role.setName(roleName);
+        role.setChiefdomScoped(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE.equals(roleName));
+        role.setTelecounselor(
+                com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_TECHNICAL_TELECOUNSELOR.equals(roleName)
+                        || com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR
+                                .equals(roleName));
         ctx.setRoles(List.of(role));
         return ctx;
     }

@@ -14,7 +14,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
-import static com.mdtlabs.coreplatform.commonservice.common.Constants.NON_COMMUNITY_ROLES;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -459,10 +458,7 @@ public class PatientServiceImpl implements PatientService {
         if (Objects.isNull(user) || Objects.isNull(user.getRoles())) {
             return false;
         }
-        return user.getRoles().stream()
-                .map(RoleDTO::getName)
-                .filter(Objects::nonNull)
-                .anyMatch(NON_COMMUNITY_ROLES::contains);
+        return user.getRoles().stream().anyMatch(RoleDTO::isNonCommunity);
     }
 
     /**
