@@ -103,6 +103,10 @@ app:
    app-version: ${APP_VERSION}
    version-code: ${VERSION_CODE}
    retry-call-attempts: ${RETRY_CALL_ATTEMPTS:5}
+   # Backend feature flags sent to the app in user-data "features" (UHIS-3778).
+   # enabled: comma list of flags on in this environment for every user, e.g. FOLLOW_UP_LIST_V2.
+   features:
+     enabled: ${APP_FEATURES:}
    notification-service: ${NOTIFICATION_SERVICE}
    offline-service: ${OFFLINE_SERVICE}
    enable-red-risk-notification: ${ENABLE_RED_RISK_NOTIFICATION:true}
@@ -152,13 +156,6 @@ scheduler:
    cron:
      sms: '0 0 1 * * ?'
     
-spicelog:
-  fileName: './log/SpiceApplicationLog.log'
-  fileNamePattern: './log/SpiceApplicationLog.%d{yyyy-MM-dd}.log.gz'
-  consolePattern: '%white(%d{ISO8601}) %highlight(%-5level) [%yellow(%t)] :  %msg%n%throwable'
-  filePattern: ' %d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n'
-  maxHistory: 30
-  totalSizeCap: 3GB
 management:
   endpoints:
     web:

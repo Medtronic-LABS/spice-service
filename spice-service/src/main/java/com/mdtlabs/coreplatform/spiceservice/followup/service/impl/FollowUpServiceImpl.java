@@ -26,6 +26,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MobileCallRegisterDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -408,9 +409,18 @@ public class FollowUpServiceImpl implements FollowUpService {
         if (Objects.isNull(callRegister)) {
             throw new DataNotFoundException(23102);
         }
+        if (isDiedReason && isDiedAlreadyRecorded(callRegister)) {
+            // Retry of a Died submit that already completed end to end: nothing left to do, do not duplicate.
+            return buildAlreadyRecordedResponse(callRegister, callRegisterDetailDTO);
+        }
         if (!Constants.BOOLEAN_TRUE.equals(callRegister.getIsInitiated())
                 && Objects.isNull(callRegisterDetailDTO.getReferenceId())) {
             throw new DataNotAcceptableException(23104);
+        }
+        if (isDiedReason) {
+            // FHIR first, before the register is touched: it must stay initiated (retryable) until the
+            // patient is marked deceased, and the register is only saved (closed) at the very end.
+            handleDiedCallResult(callRegister, callRegisterDetailDTO);
         }
         Long currentAttempts = callRegister.getAttempts() == 0
                 ? Constants.LONG_ONE : (long) callRegister.getAttempts() + Constants.ONE;
@@ -439,9 +449,12 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister = callRegisterRepository.save(callRegister);
         callRegisterDetail.setCallRegisterId(callRegister.getId());
         callRegisterDetail = callRegisterDetailRepository.save(callRegisterDetail);
-        handleDiedOrMigratedCallResult(callRegister, callRegisterDetailDTO, isDiedReason, isMigratedReason);
+        if (isMigratedReason) {
+            handleMigratedCallResult(callRegister, callRegisterDetailDTO);
+        }
         callRegisterDetailDTO = modelMapper.map(callRegisterDetail, CallRegisterDetailDTO.class);
         callRegisterDetailDTO.setCallRegisterId(callRegister.getId());
+        callRegisterDetailDTO.setAttempts(callRegisterDetail.getAttempts());
         return callRegisterDetailDTO;
     }
 
@@ -461,15 +474,6 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
     }
 
-    private void handleDiedOrMigratedCallResult(CallRegister callRegister,
-            CallRegisterDetailDTO callRegisterDetailDTO, boolean isDiedReason, boolean isMigratedReason) {
-        if (isDiedReason) {
-            handleDiedCallResult(callRegister, callRegisterDetailDTO);
-        } else if (isMigratedReason) {
-            handleMigratedCallResult(callRegister, callRegisterDetailDTO);
-        }
-    }
-
     /**
      * True when call result reason indicates the patient died (Tele Support visit-reject path).
      */
@@ -486,25 +490,65 @@ public class FollowUpServiceImpl implements FollowUpService {
     }
 
     /**
-     * Completes remaining open call registers for the member, marks the patient deceased in FHIR,
-     * and closes open patient-status rows so they leave Tele Support Overdue/Missed/LTF lists.
+     * Marks the patient deceased in FHIR, then completes the member's other open call registers and closes
+     * open patient-status rows so they leave Tele Support Overdue/Missed/LTF lists.
+     * <p>
+     * Order matters and the whole method is safe to re-run: FHIR runs first and the current register is only
+     * saved (closed) by the caller after this returns, so a failure anywhere here leaves the register
+     * initiated and the Tele Counsellor can simply retry. The FHIR update and the DB closes are idempotent.
+     * </p>
      */
     private void handleDiedCallResult(CallRegister callRegister, CallRegisterDetailDTO callRegisterDetailDTO) {
         if (StringUtils.isBlank(callRegister.getMemberId())) {
             return;
         }
-        closeOpenCallRegistersForMember(callRegister.getMemberId(), callRegister.getId(),
-                InteractionMode.MEMBER_DECEASED);
-
         HouseholdMemberDTO householdMemberDTO = new HouseholdMemberDTO();
         householdMemberDTO.setId(callRegister.getMemberId());
         householdMemberDTO.setPatientId(callRegister.getPatientId());
         householdMemberDTO.setDeceasedReason(Constants.DIED);
         householdMemberDTO.setProvenance(buildProvenanceForCallResult(callRegisterDetailDTO));
-        fhirServiceApiInterface.updatePatientDeceased(
-                CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+        updatePatientDeceasedInUpazilaScope(householdMemberDTO, callRegisterDetailDTO.getUpazilaId());
 
+        closeOpenCallRegistersForMember(callRegister.getMemberId(), callRegister.getId(),
+                InteractionMode.MEMBER_DECEASED);
         closeTeleSupportPatientStatuses(callRegister.getMemberId(), callRegisterDetailDTO.getSpiceUserId());
+    }
+
+    /**
+     * Calls fhir-mapper with the optional upazila hint (X-Upazila-Id, forwarded by FeignConfig) so it can
+     * write to the patient's FHIR partition. The thread-local is always cleared, even when the call fails.
+     */
+    private void updatePatientDeceasedInUpazilaScope(HouseholdMemberDTO householdMemberDTO, Long upazilaId) {
+        // The controller already scopes the whole PUT; only set (and later clear) it here when it is not set yet.
+        boolean ownsScope = Objects.nonNull(upazilaId) && Objects.isNull(UpazilaScopeContextHolder.get());
+        if (ownsScope) {
+            UpazilaScopeContextHolder.set(upazilaId);
+        }
+        try {
+            fhirServiceApiInterface.updatePatientDeceased(
+                    CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
+        } finally {
+            if (ownsScope) {
+                UpazilaScopeContextHolder.clear();
+            }
+        }
+    }
+
+    /**
+     * A Died register that is completed, no longer initiated and flagged MEMBER_DECEASED has already gone
+     * through FHIR and every DB step (the register is saved last), so a repeat submit is a harmless retry.
+     */
+    private boolean isDiedAlreadyRecorded(CallRegister callRegister) {
+        return !Constants.BOOLEAN_TRUE.equals(callRegister.getIsInitiated())
+                && Constants.BOOLEAN_TRUE.equals(callRegister.getIsCompleted())
+                && InteractionMode.MEMBER_DECEASED == callRegister.getLastInteractionMode();
+    }
+
+    private CallRegisterDetailDTO buildAlreadyRecordedResponse(CallRegister callRegister,
+            CallRegisterDetailDTO request) {
+        request.setCallRegisterId(callRegister.getId());
+        request.setAttempts(callRegister.getAttempts());
+        return request;
     }
 
     /**
@@ -794,6 +838,8 @@ public class FollowUpServiceImpl implements FollowUpService {
             PatientDTO patientDTO = new PatientDTO();
             patientDTO.setId(memberId);
             patientDTO.setType(Constants.ASSESSMENT);
+            // Without this fhir-mapper searches every partition (_ALL); same as the tele-support patient record.
+            patientDTO.setScopeToCurrentUser(Boolean.TRUE);
             return fhirServiceApiInterface.searchPatientDetails(authToken, client, patientDTO);
         } catch (Exception exception) {
             Logger.logError(StringUtil.concatString(

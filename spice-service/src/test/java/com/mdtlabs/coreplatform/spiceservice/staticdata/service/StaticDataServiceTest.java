@@ -101,6 +101,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.common.model.SystemicExaminations;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Unit;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl.StaticDataServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.featureflag.FeatureFlagService;
 import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
@@ -109,6 +110,9 @@ class StaticDataServiceTest {
 
     @InjectMocks
     private StaticDataServiceImpl staticDataService;
+
+    @Mock
+    private FeatureFlagService featureFlagService;
 
     @Mock
     private FormMetaRepository formMetaRepository;
@@ -198,6 +202,10 @@ class StaticDataServiceTest {
     @BeforeEach
     void setup() {
         ReflectionTestUtils.setField(staticDataService, "retryAttempts", 7);
+        ReflectionTestUtils.setField(staticDataService, "screeningRetryAttempts", 3);
+        ReflectionTestUtils.setField(staticDataService, "overdueRetryAttempts", 4);
+        ReflectionTestUtils.setField(staticDataService, "missedVisitRetryAttempts", 5);
+        ReflectionTestUtils.setField(staticDataService, "lostToRetryAttempts", 6);
         TestDataProvider.init();
         staticData = new StaticMetaDataResponseDTO();
         metaDatas = new HashMap<>();
@@ -441,8 +449,13 @@ class StaticDataServiceTest {
                 UserContextHolder.getUserDto().getId())).thenReturn(new UserResponseDTO());
 
         when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
+        when(featureFlagService.getEnabledFeatures(any())).thenReturn(List.of("FOLLOW_UP_LIST_V2"));
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
+        Assertions.assertEquals(List.of("FOLLOW_UP_LIST_V2"), actualResponse.getFeatures());
         Assertions.assertNotNull(actualResponse);
+        Assertions.assertEquals(Map.of(Constants.SCREENED, 3, Constants.OVERDUE, 4,
+                        Constants.MISSED_VISIT, 5, Constants.LTF, 6),
+                actualResponse.getRemainingAttemptsCountByType());
     }
 
     /**
@@ -953,7 +966,9 @@ class StaticDataServiceTest {
         when(adminServiceApiInterface.getChiefdomsByDistrictIds(any(), any(), any(), eq(List.of(9L))))
                 .thenReturn(List.of(chiefdomDTO));
 
+        when(featureFlagService.getEnabledFeatures(any())).thenReturn(List.of("FOLLOW_UP_LIST_V2"));
         StaticUserDataResponseDTO response = staticDataService.getUserStaticData();
+        Assertions.assertEquals(List.of("FOLLOW_UP_LIST_V2"), response.getFeatures());
 
         Assertions.assertNotNull(response);
         Assertions.assertNull(response.getDefaultHealthFacility());
@@ -2297,6 +2312,11 @@ class StaticDataServiceTest {
         com.mdtlabs.coreplatform.commonservice.common.model.entity.Role role =
                 new com.mdtlabs.coreplatform.commonservice.common.model.entity.Role();
         role.setName(roleName);
+        role.setChiefdomScoped(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE.equals(roleName));
+        role.setTelecounselor(
+                com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_TECHNICAL_TELECOUNSELOR.equals(roleName)
+                        || com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR
+                                .equals(roleName));
         ctx.setRoles(List.of(role));
         return ctx;
     }

@@ -39,6 +39,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ProgramOrganizerUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiLinkStatusDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.SubVillage;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
@@ -460,7 +461,79 @@ class VillageServiceImplTest {
         verify(subVillageRepository, never()).save(any(SubVillage.class));
     }
 
-    // --------- getShasthyaKormiLinkStatus (replaces getProgramOrganizersByVillageIds) ---------
+    // --------- getProgramOrganizersByVillageIds ---------
+
+    @Test
+    void getProgramOrganizersByVillageIds_nullVillageIds_returnsEmptyListWithoutApiCall() {
+        List<ProgramOrganizerUserSummaryDTO> result = villageService.getProgramOrganizersByVillageIds(null);
+
+        assertTrue(result.isEmpty());
+        verify(userServiceApiInterface, never()).getProgramOrganizersByVillageIds(any(), any(), any());
+    }
+
+    @Test
+    void getProgramOrganizersByVillageIds_emptyVillageIds_returnsEmptyListWithoutApiCall() {
+        List<ProgramOrganizerUserSummaryDTO> result = villageService.getProgramOrganizersByVillageIds(List.of());
+
+        assertTrue(result.isEmpty());
+        verify(userServiceApiInterface, never()).getProgramOrganizersByVillageIds(any(), any(), any());
+    }
+
+    @Test
+    void getProgramOrganizersByVillageIds_success_returnsBody() {
+        List<Long> villageIds = List.of(1L, 2L);
+        ProgramOrganizerUserSummaryDTO poDto = new ProgramOrganizerUserSummaryDTO();
+        poDto.setId(10L);
+        poDto.setFirstName("Jane");
+        List<ProgramOrganizerUserSummaryDTO> expected = List.of(poDto);
+
+        try (MockedStatic<CommonUtil> commonUtilMock = mockStatic(CommonUtil.class)) {
+            commonUtilMock.when(CommonUtil::getAuthToken).thenReturn("Bearer test-token");
+            commonUtilMock.when(CommonUtil::getClient).thenReturn("web");
+            when(userServiceApiInterface.getProgramOrganizersByVillageIds(anyString(), anyString(), eq(villageIds)))
+                    .thenReturn(new ResponseEntity<>(expected, HttpStatus.OK));
+
+            List<ProgramOrganizerUserSummaryDTO> result = villageService.getProgramOrganizersByVillageIds(villageIds);
+
+            assertEquals(expected, result);
+        }
+    }
+
+    @Test
+    void getProgramOrganizersByVillageIds_nullResponseBody_returnsEmptyList() {
+        List<Long> villageIds = List.of(1L);
+
+        try (MockedStatic<CommonUtil> commonUtilMock = mockStatic(CommonUtil.class)) {
+            commonUtilMock.when(CommonUtil::getAuthToken).thenReturn("Bearer test-token");
+            commonUtilMock.when(CommonUtil::getClient).thenReturn("web");
+            when(userServiceApiInterface.getProgramOrganizersByVillageIds(anyString(), anyString(), eq(villageIds)))
+                    .thenReturn(new ResponseEntity<>(null, HttpStatus.OK));
+
+            List<ProgramOrganizerUserSummaryDTO> result = villageService.getProgramOrganizersByVillageIds(villageIds);
+
+            assertTrue(result.isEmpty());
+        }
+    }
+
+    @Test
+    void getProgramOrganizersByVillageIds_apiThrowsException_logsAndRethrows() {
+        List<Long> villageIds = List.of(1L);
+        RuntimeException expectedException = new RuntimeException("user-service unavailable");
+
+        try (MockedStatic<CommonUtil> commonUtilMock = mockStatic(CommonUtil.class)) {
+            commonUtilMock.when(CommonUtil::getAuthToken).thenReturn("Bearer test-token");
+            commonUtilMock.when(CommonUtil::getClient).thenReturn("web");
+            when(userServiceApiInterface.getProgramOrganizersByVillageIds(anyString(), anyString(), eq(villageIds)))
+                    .thenThrow(expectedException);
+
+            RuntimeException thrown = assertThrows(RuntimeException.class,
+                    () -> villageService.getProgramOrganizersByVillageIds(villageIds));
+
+            assertEquals(expectedException, thrown);
+        }
+    }
+
+    // --------- getShasthyaKormiLinkStatus ---------
 
     @Test
     void getShasthyaKormiLinkStatus_nullVillageIds_returnsEmptyListWithoutApiCall() {

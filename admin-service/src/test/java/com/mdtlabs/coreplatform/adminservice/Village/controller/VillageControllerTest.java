@@ -5,6 +5,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -20,7 +21,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.mdtlabs.coreplatform.adminservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.adminservice.controller.VillageController;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ProgramOrganizerUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
 
@@ -111,5 +114,24 @@ class VillageControllerTest {
         VillageDTO actualResponse = villageController.getVillageDetails(requestDTO);
         assertNotNull(actualResponse);
         assertEquals(villageDTO, actualResponse);
+    }
+
+    @Test
+    void getProgramOrganizersByVillageIdsTest() {
+        //given
+        DataRequestDTO requestDTO = new DataRequestDTO();
+        requestDTO.setVillageIds(List.of(1L, 2L));
+        ProgramOrganizerUserSummaryDTO programOrganizer = new ProgramOrganizerUserSummaryDTO();
+        programOrganizer.setId(10L);
+        List<ProgramOrganizerUserSummaryDTO> programOrganizers = List.of(programOrganizer);
+
+        //when
+        when(villageService.getProgramOrganizersByVillageIds(List.of(1L, 2L))).thenReturn(programOrganizers);
+
+        //then
+        List<ProgramOrganizerUserSummaryDTO> actualResponse =
+                villageController.getProgramOrganizersByVillageIds(requestDTO);
+        assertEquals(programOrganizers, actualResponse);
+        verify(villageService).getProgramOrganizersByVillageIds(List.of(1L, 2L));
     }
 }

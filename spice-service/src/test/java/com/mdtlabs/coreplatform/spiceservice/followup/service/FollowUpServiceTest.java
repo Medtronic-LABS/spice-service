@@ -1292,6 +1292,8 @@ class FollowUpServiceTest {
 
         Assertions.assertEquals(Constants.UN_SUCCESSFUL, response.getStatus());
         Assertions.assertEquals(38L, response.getCallRegisterId());
+        // first call on this register
+        Assertions.assertEquals(1, response.getAttempts());
     }
 
     @Test
@@ -1306,7 +1308,7 @@ class FollowUpServiceTest {
         when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(callRegisterDetailRepository.save(any(CallRegisterDetail.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        followUpService.updateCallRegister(request);
+        CallRegisterDetailDTO response = followUpService.updateCallRegister(request);
 
         ArgumentCaptor<CallRegisterDetail> detailCaptor = ArgumentCaptor.forClass(CallRegisterDetail.class);
         verify(callRegisterDetailRepository).save(detailCaptor.capture());
@@ -1316,6 +1318,8 @@ class FollowUpServiceTest {
         Assertions.assertEquals(2, savedDetail.getAttempts());
         Assertions.assertNull(savedDetail.getUpdatedBy());
         Assertions.assertNotEquals(1342L, savedDetail.getCreatedBy());
+        // second call on this register
+        Assertions.assertEquals(2, response.getAttempts());
     }
 
     @Test
@@ -2124,6 +2128,12 @@ class FollowUpServiceTest {
         Assertions.assertEquals(Constants.SCREENED, response.getCallType());
         Assertions.assertEquals("AFRUZA", response.getFirstName());
         Assertions.assertEquals(44L, response.getUnionId());
+
+        // fhir-mapper must be asked to scope the search to the user's district, not search every partition
+        ArgumentCaptor<PatientDTO> searchCaptor = ArgumentCaptor.forClass(PatientDTO.class);
+        org.mockito.Mockito.verify(fhirServiceApiInterface)
+                .searchPatientDetails(anyString(), anyString(), searchCaptor.capture());
+        Assertions.assertEquals(Boolean.TRUE, searchCaptor.getValue().getScopeToCurrentUser());
     }
 
     @Test

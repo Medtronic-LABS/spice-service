@@ -123,6 +123,12 @@ public class TestDataProvider {
         userContextDTO.setOrganizationIds(Set.of(organizationId));
         Role role = TestDataProvider.getRole();
         role.setName(primaryRoleName);
+        role.setChiefdomScoped(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE.equals(primaryRoleName));
+        role.setNonCommunity(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE.equals(primaryRoleName));
+        role.setTelecounselor(
+                com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_TECHNICAL_TELECOUNSELOR.equals(primaryRoleName)
+                        || com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR
+                                .equals(primaryRoleName));
         userContextDTO.setRoles(List.of(role));
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         commonUtil.when(CommonUtil::getClient).thenReturn("mob");

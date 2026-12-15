@@ -14,7 +14,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
-import static com.mdtlabs.coreplatform.commonservice.common.Constants.NON_COMMUNITY_ROLES;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_PROGRAM_ORGANIZER;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_FIELD_ORGANIZER;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
@@ -459,10 +458,7 @@ public class PatientServiceImpl implements PatientService {
         if (Objects.isNull(user) || Objects.isNull(user.getRoles())) {
             return false;
         }
-        return user.getRoles().stream()
-                .map(RoleDTO::getName)
-                .filter(Objects::nonNull)
-                .anyMatch(NON_COMMUNITY_ROLES::contains);
+        return user.getRoles().stream().anyMatch(RoleDTO::isNonCommunity);
     }
 
     /**
@@ -637,18 +633,57 @@ public class PatientServiceImpl implements PatientService {
     }
 
     /**
-     * Stamps each row with the single Upazila the list was requested for, so the client can pass it on to
+     * Stamps each row with the single Upazila the list was requested for (HE / TC), or for a Nurse with the
+     * logged-in facility's Upazila, so the client can pass it on to
      * {@code /tele-support/patient-record}. Deliberately the request's Upazila, not the patient's home
      * village: FHIR data is partitioned by the district of the facility that wrote it, and that is the
      * district this list was scoped to.
      */
     private void applyListedUpazilaId(List<FollowUpListDTO> followUpList, PatientRequestDTO patientRequestDTO) {
-        List<Long> upazilaIds = extractUpazilaIds(patientRequestDTO);
-        if (upazilaIds.size() != 1) {
+        if (followUpList.isEmpty()) {
             return;
         }
-        Long upazilaId = upazilaIds.getFirst();
-        followUpList.forEach(followUp -> followUp.setUpazilaId(upazilaId));
+        List<Long> upazilaIds = extractUpazilaIds(patientRequestDTO);
+        Long upazilaId;
+        if (upazilaIds.size() == 1) {
+            upazilaId = upazilaIds.getFirst();
+        } else if (upazilaIds.isEmpty() && isNurse()) {
+            upazilaId = resolveLoggedInFacilityUpazilaId();
+        } else {
+            return;
+        }
+        if (Objects.nonNull(upazilaId)) {
+            followUpList.forEach(followUp -> followUp.setUpazilaId(upazilaId));
+        }
+    }
+
+    private boolean isNurse() {
+        UserContextDTO user = UserContextHolder.getUserDto();
+        return Objects.nonNull(user) && Objects.nonNull(user.getRoles()) && user.getRoles().stream()
+                .anyMatch(role -> Objects.nonNull(role)
+                        && com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE
+                        .equalsIgnoreCase(role.getName()));
+    }
+
+    /**
+     * Nurse lists are scoped to the logged-in facility, not to a requested Upazila, so the Upazila is the
+     * one (chiefdom) the logged-in facility sits in. Returns null rather than failing the list when it
+     * cannot be resolved.
+     */
+    private Long resolveLoggedInFacilityUpazilaId() {
+        Long tenantId = resolveTenantId();
+        if (Objects.isNull(tenantId)) {
+            return null;
+        }
+        try {
+            HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(
+                    CommonUtil.getAuthToken(), tenantId, tenantId);
+            return (Objects.isNull(healthFacility) || Objects.isNull(healthFacility.getChiefdom()))
+                    ? null : healthFacility.getChiefdom().getId();
+        } catch (Exception exception) {
+            Logger.logError("Failed to resolve the logged-in facility's upazila for tenantId=" + tenantId, exception);
+            return null;
+        }
     }
 
     /**

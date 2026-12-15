@@ -28,6 +28,8 @@ public class MedicalReviewGlucoseLogDTO {
 
     private Double hba1c;
 
+    private String hba1cUnit;
+
     private Double ogtt;
 
     private String refId;

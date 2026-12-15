@@ -12,8 +12,6 @@ import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_SHAST
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_HE;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP;
 import static com.mdtlabs.coreplatform.commonservice.common.Constants.UPAZILA_HEALTH_COMPLEX;
-import static com.mdtlabs.coreplatform.commonservice.common.Constants.CHIEFDOM_SCOPED_ROLES;
-import static com.mdtlabs.coreplatform.commonservice.common.Constants.TELECOUNSELOR_ROLES;
 
 import com.mdtlabs.coreplatform.commonservice.common.contexts.AppTypesContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.InternalAssertionContextHolder;
@@ -117,6 +115,7 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExami
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.FormMetaService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
+import com.mdtlabs.coreplatform.spiceservice.featureflag.FeatureFlagService;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
 
 /**
@@ -225,7 +224,8 @@ public class StaticDataServiceImpl implements StaticDataService {
                                  RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate,
                                  ObstetricExaminationRepository obstetricExaminationRepository,
                                  MetaRepository metaRepository, FormMetaService formMetaService,
-                                 MessageRepository messageRepository) {
+                                 MessageRepository messageRepository, FeatureFlagService featureFlagService) {
+        this.featureFlagService = featureFlagService;
         this.formMetaRepository = formMetaRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.menuRepository = menuRepository;
@@ -260,6 +260,8 @@ public class StaticDataServiceImpl implements StaticDataService {
         this.messageRepository = messageRepository;
     }
 
+    private final FeatureFlagService featureFlagService;
+
     @Value("${app.smart-anc}")
     private Boolean isSmartAnc;
 
@@ -268,6 +270,18 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     @Value("${app.retry-call-attempts:5}")
     private Integer retryAttempts;
+
+    @Value("${app.followup.retry-attempts.screening:3}")
+    private int screeningRetryAttempts;
+
+    @Value("${app.followup.retry-attempts.overdue:3}")
+    private int overdueRetryAttempts;
+
+    @Value("${app.followup.retry-attempts.missed-visit:3}")
+    private int missedVisitRetryAttempts;
+
+    @Value("${app.followup.retry-attempts.lost-to:3}")
+    private int lostToRetryAttempts;
 
     @Value("${app.version-check-exempt-users}")
     private String versionCheckExemptUsers;
@@ -325,6 +339,8 @@ public class StaticDataServiceImpl implements StaticDataService {
             response.setSmartAncEnabled(isSmartAnc);
             response.setAppTypes(AppTypesContextHolder.get());
             response.setRemainingAttemptsCount(retryAttempts);
+            response.setRemainingAttemptsCountByType(buildRemainingAttemptsCountByType());
+            response.setFeatures(featureFlagService.getEnabledFeatures(userDTO));
             return response;
         }
 
@@ -376,7 +392,23 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setSmartAncEnabled(isSmartAnc);
         response.setAppTypes(AppTypesContextHolder.get());
         response.setRemainingAttemptsCount(retryAttempts);
+        response.setRemainingAttemptsCountByType(buildRemainingAttemptsCountByType());
+        response.setFeatures(featureFlagService.getEnabledFeatures(userDTO));
         return response;
+    }
+
+    /**
+     * Builds the per-follow-up-type call retry limits for the mobile app.
+     *
+     * @return map of follow-up list type to its retry limit, in a fixed order
+     */
+    private Map<String, Integer> buildRemainingAttemptsCountByType() {
+        Map<String, Integer> attempts = new LinkedHashMap<>();
+        attempts.put(Constants.SCREENED, screeningRetryAttempts);
+        attempts.put(Constants.OVERDUE, overdueRetryAttempts);
+        attempts.put(Constants.MISSED_VISIT, missedVisitRetryAttempts);
+        attempts.put(Constants.LTF, lostToRetryAttempts);
+        return attempts;
     }
 
     /**
@@ -1179,19 +1211,20 @@ public class StaticDataServiceImpl implements StaticDataService {
     }
 
     /**
-     * True for roles in {@link com.mdtlabs.coreplatform.commonservice.common.Constants#CHIEFDOM_SCOPED_ROLES}
-     * (e.g. HE) — allocated to a chiefdom (upazila) rather than linked to a tenant health facility directly.
+     * True for chiefdom-scoped roles (e.g. HE, flagged via {@code role.is_chiefdom_scoped}) —
+     * allocated to a chiefdom (upazila) rather than linked to a tenant health facility directly.
      */
     private boolean isChiefdomScopedRole(UserContextDTO userDTO) {
-        return userMatchesAnyRoleName(userDTO, CHIEFDOM_SCOPED_ROLES);
+        return userDTO.getRoles() != null && userDTO.getRoles().stream().anyMatch(RoleDTO::isChiefdomScoped);
     }
 
     /**
-     * True for Technical/Non-Technical Telecounselor roles — scoped to assigned districts and
-     * divisions rather than a tenant health facility or village allocation.
+     * True for Technical/Non-Technical Telecounselor roles (flagged via
+     * {@code role.is_telecounselor}) — scoped to assigned districts and divisions rather than a
+     * tenant health facility or village allocation.
      */
     private boolean isTelecounselor(UserContextDTO userDTO) {
-        return userMatchesAnyRoleName(userDTO, TELECOUNSELOR_ROLES);
+        return userDTO.getRoles() != null && userDTO.getRoles().stream().anyMatch(RoleDTO::isTelecounselor);
     }
 
     /**

@@ -19,6 +19,7 @@ import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionUploadResult;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DataRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
+import com.mdtlabs.coreplatform.commonservice.common.model.dto.ProgramOrganizerUserSummaryDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ShasthyaKormiLinkStatusDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -123,15 +124,25 @@ public class VillageController {
 
     /**
      * <p>
-     *     Lists every active Shasthya Kormi (SK) assigned to any of the given villages (unions),
-     *     linked and unlinked alike, each with its current linking status. Populates the SK picker
-     *     on the Program Organizer form.
+     *     Lists active Program Organizer (PO) users assigned to any of the given villages (unions).
+     *     Used by the SK creation/edit form to populate the "Program Organizer" dropdown, filtered
+     *     to POs eligible for the SK's selected village(s).
      * </p>
      *
+     * @param requestDTO Wraps the village (union) IDs selected for the SK.
+     * @return Matching PO user summaries; empty list when no villageIds or no matches.
+     */
+    @PostMapping("/program-organizers/by-village-ids")
+    public List<ProgramOrganizerUserSummaryDTO> getProgramOrganizersByVillageIds(@RequestBody DataRequestDTO requestDTO) {
+        return villageService.getProgramOrganizersByVillageIds(requestDTO.getVillageIds());
+    }
+
+    /**
      * <p>
-     *     Replaces {@code /program-organizers/by-village-ids}. The lookup now runs the other way
-     *     round: the SK form no longer carries a Program Organizer field, and the PO form asks
-     *     which Shasthya Kormis are available in its unions instead.
+     *     Lists every active Shasthya Kormi (SK) assigned to any of the given villages (unions),
+     *     linked and unlinked alike, each with its current linking status. Populates the SK picker
+     *     on the Program Organizer form. The SK form's Program Organizer field is fed by
+     *     {@code /program-organizers/by-village-ids}; both manage the same mapping.
      * </p>
      *
      * @param requestDTO Wraps the village (union) IDs selected in the PO form.

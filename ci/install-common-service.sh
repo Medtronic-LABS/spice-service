@@ -1,14 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Branch whose common-service this build needs. A PR *from* an environment branch (back-merge or
+# promotion) must follow the PR's destination; any other build follows its own branch.
+resolve_source_branch() {
+  case "${BITBUCKET_BRANCH:-}" in
+    uhis-dev|uhis-training) echo "${BITBUCKET_PR_DESTINATION_BRANCH:-${BITBUCKET_BRANCH}}" ;;
+    *) echo "${BITBUCKET_BRANCH:-}" ;;
+  esac
+}
+
 # S3 folder for common-service artifacts (build dependency)
 resolve_common_service_env() {
   if [[ -n "${COMMON_SERVICE_ENV:-}" ]]; then
     echo "${COMMON_SERVICE_ENV}"
     return
   fi
-  case "${BITBUCKET_BRANCH:-}" in
+  case "$(resolve_source_branch)" in
     uhis-dev) echo "dev"; return ;;
+    uhis-training) echo "training"; return ;;
+  esac
+  # PR build with no same-named common-service branch: follow the PR's destination branch
+  case "${BITBUCKET_PR_DESTINATION_BRANCH:-}" in
+    uhis-training) echo "training"; return ;;
+    uhis-dev)      echo "dev"; return ;;
   esac
   echo "dev"
 }
@@ -62,7 +77,8 @@ try_branch_match() {
   if [[ -z "${BITBUCKET_PR_ID:-}" ]]; then
     return 1
   fi
-  local branch="${BITBUCKET_BRANCH:-}"
+  local branch
+  branch="$(resolve_source_branch)"
   [[ -n "${branch}" ]] || return 1
   # CI_BOT_EMAIL pairs with CI_BOT_TOKEN for the REST API (Atlassian API
   # tokens require the account's registered email). CI_BOT_USER pairs with
