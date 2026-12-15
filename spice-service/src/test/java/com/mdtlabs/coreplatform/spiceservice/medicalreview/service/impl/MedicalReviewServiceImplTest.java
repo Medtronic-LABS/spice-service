@@ -367,6 +367,66 @@ class MedicalReviewServiceImplTest {
     }
 
     @Test
+    void testCreateMedicalReview_UnitsNotSent_DefaultsApplied() {
+        MedicalReviewGlucoseLogDTO reading = glucoseLog("fbs", 7.5, null);
+        reading.setGlucoseUnit(null);
+
+        GlucoseLogDTO saved = createAndCaptureGlucoseLog(reading);
+
+        assertEquals("mmol/L", saved.getGlucoseUnit());
+        assertEquals("%", saved.getHba1cUnit());
+    }
+
+    @Test
+    void testCreateMedicalReview_BlankUnits_DefaultsApplied() {
+        MedicalReviewGlucoseLogDTO reading = glucoseLog("fbs", 7.5, null);
+        reading.setGlucoseUnit(" ");
+        reading.setHba1cUnit("");
+
+        GlucoseLogDTO saved = createAndCaptureGlucoseLog(reading);
+
+        assertEquals("mmol/L", saved.getGlucoseUnit());
+        assertEquals("%", saved.getHba1cUnit());
+    }
+
+    @Test
+    void testCreateMedicalReview_UnitsSent_Kept() {
+        MedicalReviewGlucoseLogDTO reading = glucoseLog("rbs", 126.0, null);
+        reading.setGlucoseUnit("mg/dL");
+        reading.setHba1cUnit("mmol/mol");
+
+        GlucoseLogDTO saved = createAndCaptureGlucoseLog(reading);
+
+        assertEquals("mg/dL", saved.getGlucoseUnit());
+        assertEquals("mmol/mol", saved.getHba1cUnit());
+    }
+
+    @Test
+    void testCreateMedicalReview_NoReadings_NoUnits() {
+        MedicalReviewGlucoseLogDTO reading = new MedicalReviewGlucoseLogDTO();
+        reading.setGlucoseType("fbs");
+
+        GlucoseLogDTO saved = createAndCaptureGlucoseLog(reading);
+
+        assertNull(saved.getGlucoseUnit());
+        assertNull(saved.getHba1cUnit());
+    }
+
+    private GlucoseLogDTO createAndCaptureGlucoseLog(MedicalReviewGlucoseLogDTO reading) {
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))
+                .thenReturn(new HashMap<>());
+        MedicalReviewCreateDTO request = baseRequest();
+        request.setGlucoseLog(List.of(reading));
+
+        medicalReviewService.createMedicalReview(request);
+
+        ArgumentCaptor<GlucoseLogDTO> glucoseCaptor = ArgumentCaptor.forClass(GlucoseLogDTO.class);
+        verify(glucoseLogService, times(1)).addGlucoseLog(glucoseCaptor.capture());
+        return glucoseCaptor.getValue();
+    }
+
+    @Test
     void testCreateMedicalReview_PrescriptionEmptyList_Skipped() {
         TestDataProvider.getStaticMock();
         when(fhirServiceApiInterface.createNcdMedicalReview(anyString(), anyString(), any()))

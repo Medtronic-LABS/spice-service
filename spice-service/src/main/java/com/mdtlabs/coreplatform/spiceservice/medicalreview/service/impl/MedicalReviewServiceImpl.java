@@ -67,6 +67,7 @@ import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRep
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
@@ -972,8 +973,11 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         glucoseLog.setGlucoseDateTime(mobileLog.getGlucoseDate());
         glucoseLog.setGlucoseType(normalizeGlucoseType(mobileLog.getGlucoseType()));
         glucoseLog.setGlucoseValue(mobileLog.getGlucoseValue());
-        glucoseLog.setGlucoseUnit(mobileLog.getGlucoseUnit());
+        glucoseLog.setGlucoseUnit(resolveUnit(mobileLog.getGlucoseValue(), mobileLog.getGlucoseUnit(),
+                Constants.GLUCOSE_DEFAULT_UNIT));
         glucoseLog.setHba1c(mobileLog.getHba1c());
+        glucoseLog.setHba1cUnit(resolveUnit(mobileLog.getHba1c(), mobileLog.getHba1cUnit(),
+                Constants.HBA1C_DEFAULT_UNIT));
         glucoseLog.setRelatedPersonFhirId(request.getMemberReference());
         glucoseLog.setPatientId(request.getPatientReference());
         glucoseLog.setEncounterId(request.getEncounterReference());
@@ -983,6 +987,22 @@ public class MedicalReviewServiceImpl implements MedicalReviewService {
         glucoseLog.setBgTakenOn(Objects.nonNull(mobileLog.getGlucoseDate())
                 ? mobileLog.getGlucoseDate() : new Date());
         glucoseLogService.addGlucoseLog(glucoseLog);
+    }
+
+    /**
+     * Returns the unit to store with a reading. The medical review form labels its readings with a fixed
+     * unit but does not send it, so a reading without a unit gets the form's unit.
+     *
+     * @param value       the reading, may be {@code null}.
+     * @param unit        the unit sent with the reading, may be blank.
+     * @param defaultUnit the unit the medical review form records the reading in.
+     * @return the sent unit, the default when none was sent, or {@code null} when there is no reading.
+     */
+    private String resolveUnit(Double value, String unit, String defaultUnit) {
+        if (Objects.isNull(value)) {
+            return null;
+        }
+        return StringUtils.defaultIfBlank(unit, defaultUnit);
     }
 
     /**

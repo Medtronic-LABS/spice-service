@@ -319,6 +319,8 @@ public class Constants {
     public static final String BG_DEFAULT_FREQUENCY_PERIOD = "month";
     public static final Integer BG_DEFAULT_FRQUENCY_DURATION = 1;
     public static final String FREQUENCY_HBA1C_CHECK = "HbA1c Check";
+    public static final String GLUCOSE_DEFAULT_UNIT = "mmol/L";
+    public static final String HBA1C_DEFAULT_UNIT = "%";
 
     public static final String EVERY_ONE_WEEK = "Every 1 week";
     public static final String EVERY_TWO_WEEKS = "Every 2 weeks";
