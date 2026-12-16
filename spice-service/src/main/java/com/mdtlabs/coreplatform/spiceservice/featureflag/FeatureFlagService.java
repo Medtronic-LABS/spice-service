@@ -15,13 +15,12 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
  * <p>
  * On means the name is in the list; off means it is missing. Every enabled flag goes to every user. Flags are
  * read by the app at its next online login, so a change reaches a logged-in user only after they log in again.
+ * The known flags are listed in {@link FeatureFlag}; names are passed through as configured, so a flag the app
+ * knows can be switched on before the backend adds it to the enum.
  * </p>
  */
 @Service
 public class FeatureFlagService {
-
-    /** Follow-up tabs load from the cfr-service follow-up list (UHIS-3755 / UHIS-3778). */
-    public static final String FOLLOW_UP_LIST_V2 = "FOLLOW_UP_LIST_V2";
 
     private final FeatureFlagProperties properties;
 

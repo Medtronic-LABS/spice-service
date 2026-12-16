@@ -101,6 +101,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.common.model.SystemicExaminations;
 import com.mdtlabs.coreplatform.spiceservice.common.model.Unit;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl.StaticDataServiceImpl;
+import com.mdtlabs.coreplatform.spiceservice.featureflag.FeatureFlag;
 import com.mdtlabs.coreplatform.spiceservice.featureflag.FeatureFlagService;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -449,9 +450,9 @@ class StaticDataServiceTest {
                 UserContextHolder.getUserDto().getId())).thenReturn(new UserResponseDTO());
 
         when(menuRepository.findByRoleNameAndIsActiveTrueAndIsDeletedFalse(UserContextHolder.getUserDto().getRoles().get(0).getName())).thenReturn(menu);
-        when(featureFlagService.getEnabledFeatures(any())).thenReturn(List.of("FOLLOW_UP_LIST_V2"));
+        when(featureFlagService.getEnabledFeatures(any())).thenReturn(List.of(FeatureFlag.FOLLOW_UP_LIST_V2.name()));
         StaticUserDataResponseDTO actualResponse = staticDataService.getUserStaticData();
-        Assertions.assertEquals(List.of("FOLLOW_UP_LIST_V2"), actualResponse.getFeatures());
+        Assertions.assertEquals(List.of(FeatureFlag.FOLLOW_UP_LIST_V2.name()), actualResponse.getFeatures());
         Assertions.assertNotNull(actualResponse);
         Assertions.assertEquals(Map.of(Constants.SCREENED, 3, Constants.OVERDUE, 4,
                         Constants.MISSED_VISIT, 5, Constants.LTF, 6),
@@ -966,9 +967,9 @@ class StaticDataServiceTest {
         when(adminServiceApiInterface.getChiefdomsByDistrictIds(any(), any(), any(), eq(List.of(9L))))
                 .thenReturn(List.of(chiefdomDTO));
 
-        when(featureFlagService.getEnabledFeatures(any())).thenReturn(List.of("FOLLOW_UP_LIST_V2"));
+        when(featureFlagService.getEnabledFeatures(any())).thenReturn(List.of(FeatureFlag.FOLLOW_UP_LIST_V2.name()));
         StaticUserDataResponseDTO response = staticDataService.getUserStaticData();
-        Assertions.assertEquals(List.of("FOLLOW_UP_LIST_V2"), response.getFeatures());
+        Assertions.assertEquals(List.of(FeatureFlag.FOLLOW_UP_LIST_V2.name()), response.getFeatures());
 
         Assertions.assertNotNull(response);
         Assertions.assertNull(response.getDefaultHealthFacility());

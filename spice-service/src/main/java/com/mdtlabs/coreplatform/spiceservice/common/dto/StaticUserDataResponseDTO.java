@@ -83,7 +83,7 @@ public class StaticUserDataResponseDTO {
 
     /**
      * Backend feature flags on for this user, e.g. {@code FOLLOW_UP_LIST_V2}. On means the name is listed;
-     * off means it is missing. See {@code FeatureFlagService}.
+     * off means it is missing. Known flags: {@code FeatureFlag}; see {@code FeatureFlagService}.
      */
     private List<String> features;
 

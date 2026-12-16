@@ -9,6 +9,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.zip.GZIPOutputStream;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -29,18 +32,22 @@ import org.springframework.web.multipart.MultipartFile;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
+import com.mdtlabs.coreplatform.commonservice.common.storage.ObjectStorage;
 import com.mdtlabs.coreplatform.spiceservice.inappanalytics.service.impl.InAppAnalyticsServiceImpl;
-import com.mdtlabs.coreplatform.spiceservice.inappanalytics.storage.AnalyticsStorageService;
 
 /**
  * <p>
  * InAppAnalyticsServiceTest class used to test all possible positive
  * and negative cases for all methods and conditions used in InAppAnalyticsService class.
+ * Since UHIS-3757 the upload runs through the shared common-service uploader; these cases are the
+ * in-app-analytics regression run (folder and date path, gzip inflation, naming, error codes).
  * </p>
  *
  * @author Tamilarasi Shanmugasundaram created on july 03 2024
@@ -53,7 +60,7 @@ class InAppAnalyticsServiceTest {
     InAppAnalyticsServiceImpl inAppAnalyticsService;
 
     @Mock
-    private AnalyticsStorageService analyticsStorageService;
+    private ObjectStorage objectStorage;
 
     @Mock
     private MultipartFile multipartFile;
@@ -65,7 +72,12 @@ class InAppAnalyticsServiceTest {
         tempDir = Files.createTempDirectory("in-app-analytics-test-");
         ReflectionTestUtils.setField(inAppAnalyticsService, "tempDirPath", tempDir.toString());
         ReflectionTestUtils.setField(inAppAnalyticsService, "maxDecompressedSize", DataSize.ofMegabytes(200));
+        ReflectionTestUtils.setField(inAppAnalyticsService, "folder", "in-app-analytics/");
+        ReflectionTestUtils.setField(inAppAnalyticsService, "clock",
+                Clock.fixed(Instant.parse("2026-09-30T23:59:59Z"), ZoneOffset.UTC));
         ReflectionTestUtils.invokeMethod(inAppAnalyticsService, "init");
+        when(objectStorage.url(anyString()))
+                .thenAnswer(invocation -> "https://example-bucket.s3.amazonaws.com/" + invocation.getArgument(0));
     }
 
     @AfterEach
@@ -78,20 +90,35 @@ class InAppAnalyticsServiceTest {
         when(multipartFile.getOriginalFilename()).thenReturn("test.txt");
         when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream("Test Content".getBytes()));
         AtomicReference<String> tempPath = new AtomicReference<>();
-        when(analyticsStorageService.upload(any(File.class), eq("test.txt"))).thenAnswer(invocation -> {
+        doAnswer(invocation -> {
             File localFile = invocation.getArgument(0);
             tempPath.set(localFile.getAbsolutePath());
             Assertions.assertTrue(localFile.exists());
-            Assertions.assertTrue(localFile.getAbsolutePath().startsWith(privateTempDir()));
+            Assertions.assertTrue(localFile.getAbsolutePath().startsWith(tempDir.toString()));
             Assertions.assertTrue(localFile.getName().startsWith("in-app-analytics-"));
-            return "https://example-bucket.s3.amazonaws.com/test.txt";
-        });
+            return null;
+        }).when(objectStorage).put(any(File.class), eq(key("test.txt")));
 
         String response = inAppAnalyticsService.uploadFileInS3(multipartFile);
 
-        Assertions.assertNotNull(response);
-        verify(analyticsStorageService).upload(any(File.class), eq("test.txt"));
+        Assertions.assertEquals("https://example-bucket.s3.amazonaws.com/" + key("test.txt"), response);
+        verify(objectStorage).put(any(File.class), eq(key("test.txt")));
         Assertions.assertFalse(new File(tempPath.get()).exists());
+    }
+
+    @Test
+    void uploadFileInS3UsesConfiguredFolderWithoutTrailingSlashAndBlankFolder() throws IOException {
+        when(multipartFile.getOriginalFilename()).thenReturn("events.json");
+        when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream("{}".getBytes()));
+
+        ReflectionTestUtils.setField(inAppAnalyticsService, "folder", "configured-prefix");
+        inAppAnalyticsService.uploadFileInS3(multipartFile);
+        verify(objectStorage).put(any(File.class), eq("configured-prefix/2026/09/30/events.json"));
+
+        when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream("{}".getBytes()));
+        ReflectionTestUtils.setField(inAppAnalyticsService, "folder", "");
+        inAppAnalyticsService.uploadFileInS3(multipartFile);
+        verify(objectStorage).put(any(File.class), eq("2026/09/30/events.json"));
     }
 
     @Test
@@ -99,17 +126,17 @@ class InAppAnalyticsServiceTest {
         when(multipartFile.getOriginalFilename()).thenReturn("../evil.txt");
         when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream("payload".getBytes()));
         AtomicReference<String> tempPath = new AtomicReference<>();
-        when(analyticsStorageService.upload(any(File.class), eq("evil.txt"))).thenAnswer(invocation -> {
+        doAnswer(invocation -> {
             File localFile = invocation.getArgument(0);
             tempPath.set(localFile.getAbsolutePath());
-            Assertions.assertTrue(localFile.getAbsolutePath().startsWith(privateTempDir()));
-            return "https://example.com/evil.txt";
-        });
+            Assertions.assertTrue(localFile.getAbsolutePath().startsWith(tempDir.toString()));
+            return null;
+        }).when(objectStorage).put(any(File.class), anyString());
 
         String response = inAppAnalyticsService.uploadFileInS3(multipartFile);
 
         Assertions.assertNotNull(response);
-        verify(analyticsStorageService).upload(any(File.class), eq("evil.txt"));
+        verify(objectStorage).put(any(File.class), eq(key("evil.txt")));
         Assertions.assertFalse(new File(tempPath.get()).exists());
     }
 
@@ -118,13 +145,30 @@ class InAppAnalyticsServiceTest {
         when(multipartFile.getOriginalFilename()).thenReturn("test.txt");
         when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream("Test Content".getBytes()));
         AtomicReference<String> tempPath = new AtomicReference<>();
-        when(analyticsStorageService.upload(any(File.class), anyString())).thenAnswer(invocation -> {
+        doAnswer(invocation -> {
             tempPath.set(invocation.<File>getArgument(0).getAbsolutePath());
-            throw new SpiceValidation(1514, "upload failed");
-        });
+            throw new RuntimeException("access denied");
+        }).when(objectStorage).put(any(File.class), anyString());
 
-        Assertions.assertThrows(SpiceValidation.class, () -> inAppAnalyticsService.uploadFileInS3(multipartFile));
+        SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
+                () -> inAppAnalyticsService.uploadFileInS3(multipartFile));
+
+        Assertions.assertEquals(1514, exception.getCode());
         Assertions.assertFalse(new File(tempPath.get()).exists());
+    }
+
+    @Test
+    void uploadFileInS3ThrowsWhenBucketMissing() throws IOException {
+        when(multipartFile.getOriginalFilename()).thenReturn("test.txt");
+        when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream("x".getBytes()));
+        doThrow(new IllegalStateException("bucket not configured")).when(objectStorage)
+                .put(any(File.class), anyString());
+
+        SpiceValidation exception = Assertions.assertThrows(SpiceValidation.class,
+                () -> inAppAnalyticsService.uploadFileInS3(multipartFile));
+
+        Assertions.assertEquals(1514, exception.getCode());
+        assertTempDirEmpty();
     }
 
     @Test
@@ -133,7 +177,7 @@ class InAppAnalyticsServiceTest {
         when(multipartFile.getInputStream()).thenThrow(new IOException("disk full"));
 
         Assertions.assertThrows(SpiceValidation.class, () -> inAppAnalyticsService.uploadFileInS3(multipartFile));
-        verify(analyticsStorageService, never()).upload(any(), anyString());
+        verify(objectStorage, never()).put(any(), anyString());
     }
 
     @Test
@@ -143,16 +187,16 @@ class InAppAnalyticsServiceTest {
         when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream(gzip(json)));
         AtomicReference<String> stored = new AtomicReference<>();
         AtomicReference<String> tempPath = new AtomicReference<>();
-        when(analyticsStorageService.upload(any(File.class), anyString())).thenAnswer(invocation -> {
+        doAnswer(invocation -> {
             File localFile = invocation.getArgument(0);
             tempPath.set(localFile.getAbsolutePath());
             stored.set(Files.readString(localFile.toPath(), StandardCharsets.UTF_8));
-            return "https://example.com/events.json";
-        });
+            return null;
+        }).when(objectStorage).put(any(File.class), anyString());
 
         inAppAnalyticsService.uploadFileInS3(multipartFile);
 
-        verify(analyticsStorageService).upload(any(File.class), eq("events.json"));
+        verify(objectStorage).put(any(File.class), eq(key("events.json")));
         Assertions.assertEquals(json, stored.get());
         Assertions.assertFalse(new File(tempPath.get()).exists());
     }
@@ -163,14 +207,14 @@ class InAppAnalyticsServiceTest {
         when(multipartFile.getOriginalFilename()).thenReturn("events.json");
         when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream(gzip(json)));
         AtomicReference<String> stored = new AtomicReference<>();
-        when(analyticsStorageService.upload(any(File.class), anyString())).thenAnswer(invocation -> {
+        doAnswer(invocation -> {
             stored.set(Files.readString(invocation.<File>getArgument(0).toPath(), StandardCharsets.UTF_8));
-            return "https://example.com/events.json";
-        });
+            return null;
+        }).when(objectStorage).put(any(File.class), anyString());
 
         inAppAnalyticsService.uploadFileInS3(multipartFile);
 
-        verify(analyticsStorageService).upload(any(File.class), eq("events.json"));
+        verify(objectStorage).put(any(File.class), eq(key("events.json")));
         Assertions.assertEquals(json, stored.get());
     }
 
@@ -178,11 +222,10 @@ class InAppAnalyticsServiceTest {
     void uploadFileInS3PlainGzNameWithoutGzipContentKeepsName() throws IOException {
         when(multipartFile.getOriginalFilename()).thenReturn("events.json.gz");
         when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream("plain".getBytes()));
-        when(analyticsStorageService.upload(any(File.class), anyString())).thenReturn("url");
 
         inAppAnalyticsService.uploadFileInS3(multipartFile);
 
-        verify(analyticsStorageService).upload(any(File.class), eq("events.json.gz"));
+        verify(objectStorage).put(any(File.class), eq(key("events.json.gz")));
     }
 
     @Test
@@ -195,7 +238,7 @@ class InAppAnalyticsServiceTest {
                 () -> inAppAnalyticsService.uploadFileInS3(multipartFile));
 
         Assertions.assertEquals(1516, exception.getCode());
-        verify(analyticsStorageService, never()).upload(any(), anyString());
+        verify(objectStorage, never()).put(any(), anyString());
         assertTempDirEmpty();
     }
 
@@ -209,7 +252,7 @@ class InAppAnalyticsServiceTest {
                 () -> inAppAnalyticsService.uploadFileInS3(multipartFile));
 
         Assertions.assertEquals(1517, exception.getCode());
-        verify(analyticsStorageService, never()).upload(any(), anyString());
+        verify(objectStorage, never()).put(any(), anyString());
         assertTempDirEmpty();
     }
 
@@ -219,10 +262,10 @@ class InAppAnalyticsServiceTest {
             when(multipartFile.getOriginalFilename()).thenReturn("tiny.json");
             when(multipartFile.getInputStream()).thenReturn(new ByteArrayInputStream(content));
             AtomicReference<Long> size = new AtomicReference<>();
-            when(analyticsStorageService.upload(any(File.class), anyString())).thenAnswer(invocation -> {
+            doAnswer(invocation -> {
                 size.set(invocation.<File>getArgument(0).length());
-                return "url";
-            });
+                return null;
+            }).when(objectStorage).put(any(File.class), anyString());
 
             inAppAnalyticsService.uploadFileInS3(multipartFile);
 
@@ -240,7 +283,7 @@ class InAppAnalyticsServiceTest {
                 () -> inAppAnalyticsService.uploadFileInS3(multipartFile));
 
         Assertions.assertEquals(1513, exception.getCode());
-        verify(analyticsStorageService, never()).upload(any(), anyString());
+        verify(objectStorage, never()).put(any(), anyString());
         assertTempDirEmpty();
     }
 
@@ -254,7 +297,7 @@ class InAppAnalyticsServiceTest {
                 () -> inAppAnalyticsService.uploadFileInS3(multipartFile));
 
         Assertions.assertEquals(1513, exception.getCode());
-        verify(analyticsStorageService, never()).upload(any(), anyString());
+        verify(objectStorage, never()).put(any(), anyString());
         assertTempDirEmpty();
     }
 
@@ -289,7 +332,7 @@ class InAppAnalyticsServiceTest {
         return out.toByteArray();
     }
 
-    private String privateTempDir() {
-        return tempDir.toString();
+    private static String key(String objectName) {
+        return "in-app-analytics/2026/09/30/" + objectName;
     }
 }
