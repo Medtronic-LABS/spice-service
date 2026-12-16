@@ -25,8 +25,8 @@ import com.mdtlabs.coreplatform.adminservice.util.SimpleAppOperatorAccess;
  * <ul>
  *   <li>{@code GET /simpleapp-integration/outbox/{outboxId}}: the row (status, {@code resource_version}, the version in doubt
  *       {@code dispatched_version}, retries, last error)</li>
- *   <li>{@code POST /simpleapp-integration/outbox/sync-status} with {@code {resource_type, resource_id, partition_id, status, limit,
- *       after_outbox_id}}, all optional: read only, a page of records with whether each was SENT to SimpleApp, REJECTED, BLOCKED
+ *   <li>{@code POST /simpleapp-integration/outbox/sync-status} with {@code {resource_type, resource_id, partition_id,
+ *       parent_patient_id, resource_category, status, limit, after_outbox_id}}, all optional: read only, a page of records with whether each was SENT to SimpleApp, REJECTED, BLOCKED
  *       (and why), ...; nothing matching is answered 200 with {@code found: false}, not an error</li>
  *   <li>{@code POST /simpleapp-integration/outbox/{outboxId}/reprocess} with {@code {reason, acknowledge_duplicate_risk}}: queue a
  *       parked row again; an UNCONFIRMED row needs {@code acknowledge_duplicate_risk: true}</li>

@@ -18,8 +18,8 @@ import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppDistrictGateCons
 /**
  * <p>
  * Read only: {@code simple_app_integration_outbox} rows for the outbox sync-status API, filtered by any of resource type,
- * resource id, district ({@code partition_id}) and status, one page at a time in {@code outbox_id} order. The table is
- * simple-integration-service's (user-service Flyway {@code V2026_12_08_002}); {@code (resource_type, resource_id)} is unique, so
+ * resource id, district ({@code partition_id}), patient, category and status, one page at a time in {@code outbox_id} order. The table is
+ * simple-integration-service's (user-service Flyway {@code V2026_12_08_002}, {@code V2026_12_16_000}, {@code V2026_12_16_001}); {@code (resource_type, resource_id)} is unique, so
  * type + id select at most one row. Nothing here writes.
  * </p>
  *
@@ -29,36 +29,44 @@ import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppDistrictGateCons
 @Repository
 public class SimpleAppOutboxStatusRepository {
 
-    /** One outbox row as stored; {@code status} is the persisted outbox status (SUCCESS, FAILED, BLOCKED, ...). */
+    /**
+     * One outbox row as stored; {@code status} is the persisted outbox status (SUCCESS, FAILED, BLOCKED, ...).
+     * {@code parentPatientId} and {@code resourceCategory} are null on a row processed before they were stored.
+     */
     @SuppressWarnings("java:S107") // mirrors the persisted row
     public record OutboxRow(long outboxId, String resourceType, String resourceId, long resourceVersion, Long dispatchedVersion,
             String status, int retryCount, Instant nextRetryAt, String lastError, Integer partitionId, Instant createdAt,
-            Instant updatedAt) {
+            Instant updatedAt, String parentPatientId, String resourceCategory) {
     }
 
     /**
-     * What to select; a null filter selects everything. {@code statuses} are outbox statuses (empty = any); the page is the
-     * rows after {@code afterOutboxId}, at most {@code limit}.
+     * What to select; a null filter selects everything. {@code resourceCategories} are stored categories and {@code statuses}
+     * outbox statuses (empty = any); the page is the rows after {@code afterOutboxId}, at most {@code limit}.
      */
-    public record Filter(String resourceType, String resourceId, Integer partitionId, Set<String> statuses, long afterOutboxId,
-            int limit) {
+    public record Filter(String resourceType, String resourceId, Integer partitionId, String parentPatientId,
+            Set<String> resourceCategories, Set<String> statuses, long afterOutboxId, int limit) {
     }
 
     private static final String P_TYPE = "resourceType";
     private static final String P_ID = "resourceId";
     private static final String P_PARTITION = "partitionId";
+    private static final String P_PARENT_PATIENT = "parentPatientId";
+    private static final String P_CATEGORIES = "resourceCategories";
     private static final String P_STATUSES = "statuses";
     private static final String P_AFTER = "afterOutboxId";
     private static final String P_LIMIT = "limit";
     private static final String C_PARTITION_ID = "partition_id";
     private static final String C_DISPATCHED_VERSION = "dispatched_version";
     private static final String SELECT_SQL = "SELECT outbox_id, resource_type, resource_id, resource_version, dispatched_version,"
-            + " status, retry_count, next_retry_at, last_error, partition_id, created_at, updated_at FROM "
+            + " status, retry_count, next_retry_at, last_error, partition_id, created_at, updated_at, parent_patient_id,"
+            + " resource_category FROM "
             + SimpleAppDistrictGateConstants.OUTBOX_TABLE + " WHERE outbox_id > :" + P_AFTER;
     /* Fixed fragments, each added only when its filter is given; every value is a bound parameter. */
     private static final String AND_TYPE = " AND resource_type = :" + P_TYPE;
     private static final String AND_ID = " AND resource_id = :" + P_ID;
     private static final String AND_PARTITION = " AND partition_id = :" + P_PARTITION;
+    private static final String AND_PARENT_PATIENT = " AND parent_patient_id = :" + P_PARENT_PATIENT;
+    private static final String AND_CATEGORY = " AND resource_category IN (:" + P_CATEGORIES + ")";
     private static final String AND_STATUS = " AND status IN (:" + P_STATUSES + ")";
     private static final String PAGE_SQL = " ORDER BY outbox_id LIMIT :" + P_LIMIT;
 
@@ -88,6 +96,14 @@ public class SimpleAppOutboxStatusRepository {
             sql.append(AND_PARTITION);
             params.addValue(P_PARTITION, filter.partitionId());
         }
+        if (filter.parentPatientId() != null) {
+            sql.append(AND_PARENT_PATIENT);
+            params.addValue(P_PARENT_PATIENT, filter.parentPatientId());
+        }
+        if (filter.resourceCategories() != null && !filter.resourceCategories().isEmpty()) {
+            sql.append(AND_CATEGORY);
+            params.addValue(P_CATEGORIES, filter.resourceCategories());
+        }
         if (filter.statuses() != null && !filter.statuses().isEmpty()) {
             sql.append(AND_STATUS);
             params.addValue(P_STATUSES, filter.statuses());
@@ -103,7 +119,8 @@ public class SimpleAppOutboxStatusRepository {
         return new OutboxRow(rs.getLong("outbox_id"), rs.getString("resource_type"), rs.getString("resource_id"),
                 rs.getLong("resource_version"), dispatchedVersion, rs.getString("status"), rs.getInt("retry_count"),
                 instant(rs.getTimestamp("next_retry_at")), rs.getString("last_error"), partitionId,
-                instant(rs.getTimestamp("created_at")), instant(rs.getTimestamp("updated_at")));
+                instant(rs.getTimestamp("created_at")), instant(rs.getTimestamp("updated_at")),
+                rs.getString("parent_patient_id"), rs.getString("resource_category"));
     }
 
     private static Instant instant(Timestamp timestamp) {

@@ -127,7 +127,7 @@ class SimpleAppOutboxServiceImplTest {
 
     private static SimpleAppOutboxStatusRepository.OutboxRow outboxRow(long outboxId, String status, String lastError) {
         return new SimpleAppOutboxStatusRepository.OutboxRow(outboxId, "Observation", "100000000052", 3, null, status, 2, AT, lastError, 27,
-                AT, UPDATED);
+                AT, UPDATED, "100000000007", "BLOOD_PRESSURE");
     }
 
     private SimpleAppOutboxStatusRepository.Filter searched() {
@@ -142,7 +142,7 @@ class SimpleAppOutboxServiceImplTest {
 
         JsonNode answer = service.syncStatus(json("{\"resource_type\":\" Observation \",\"resource_id\":\" 100000000052 \",\"partition_id\":27}"));
 
-        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter("Observation", "100000000052", 27, Set.of(), 0, 51));
+        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter("Observation", "100000000052", 27, null, Set.of(), Set.of(), 0, 51));
         assertThat(answer.get("found").asBoolean()).isTrue();
         assertThat(answer.get("count").asInt()).isEqualTo(1);
         assertThat(answer.get("more").asBoolean()).isFalse();
@@ -154,6 +154,8 @@ class SimpleAppOutboxServiceImplTest {
         assertThat(record.get("outbox_id").asLong()).isEqualTo(41L);
         assertThat(record.get("resource_type").asText()).isEqualTo("Observation");
         assertThat(record.get("resource_id").asText()).isEqualTo("100000000052");
+        assertThat(record.get("parent_patient_id").asText()).isEqualTo("100000000007");
+        assertThat(record.get("resource_category").asText()).isEqualTo("BLOOD_PRESSURE");
         assertThat(record.get("resource_version").asLong()).isEqualTo(3L);
         assertThat(record.get("dispatched_version").isNull()).isTrue();
         assertThat(record.get("retry_count").asInt()).isEqualTo(2);
@@ -170,7 +172,7 @@ class SimpleAppOutboxServiceImplTest {
 
         service.syncStatus(json("{}"));
 
-        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter(null, null, null, Set.of(), 0,
+        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter(null, null, null, null, Set.of(), Set.of(), 0,
                 SimpleAppOutboxConstants.SYNC_STATUS_DEFAULT_LIMIT + 1));
     }
 
@@ -192,13 +194,43 @@ class SimpleAppOutboxServiceImplTest {
     }
 
     @Test
+    void syncStatus_byPatientAndCategory_takesThePlainIdAndTheCategoryInAnyCase() {
+        when(outboxStatus.find(any())).thenReturn(List.of());
+
+        service.syncStatus(json("{\"parent_patient_id\":\" 888577 \",\"resource_category\":\" blood_glucose \"}"));
+
+        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter(null, null, null, "888577",
+                Set.of("BLOOD_GLUCOSE"), Set.of(), 0, 51));
+    }
+
+    @Test
+    void syncStatus_byADiagnosis_alsoFindsAConditionThatNamesBoth() {
+        when(outboxStatus.find(any())).thenReturn(List.of());
+
+        service.syncStatus(json("{\"resource_category\":\"HYPERTENSION\"}"));
+
+        assertThat(searched().resourceCategories()).containsExactlyInAnyOrder("HYPERTENSION", "HYPERTENSION,DIABETES");
+    }
+
+    @Test
+    void syncStatus_ofARowProcessedBeforeThePatientWasStored_answersNulls() {
+        when(outboxStatus.find(any())).thenReturn(List.of(new SimpleAppOutboxStatusRepository.OutboxRow(1, "Patient", "1", 1, null,
+                "SUCCESS", 0, AT, null, 27, AT, UPDATED, null, null)));
+
+        JsonNode row = service.syncStatus(json("{}")).get("records").get(0);
+
+        assertThat(row.get("parent_patient_id").isNull()).isTrue();
+        assertThat(row.get("resource_category").isNull()).isTrue();
+    }
+
+    @Test
     void syncStatus_pages_withMoreAndWhereToContinue() {
         when(outboxStatus.find(any())).thenReturn(List.of(outboxRow(5, "FAILED", "PERMANENT: HTTP 422"), outboxRow(9, "FAILED", null),
                 outboxRow(12, "FAILED", null)));
 
         JsonNode answer = service.syncStatus(json("{\"status\":\"REJECTED\",\"limit\":2,\"after_outbox_id\":4}"));
 
-        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter(null, null, null, Set.of("FAILED"), 4, 3));
+        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter(null, null, null, null, Set.of(), Set.of("FAILED"), 4, 3));
         assertThat(answer.get("count").asInt()).isEqualTo(2);
         assertThat(answer.get("more").asBoolean()).isTrue();
         assertThat(answer.get("last_outbox_id").asLong()).isEqualTo(9L);
@@ -246,6 +278,10 @@ class SimpleAppOutboxServiceImplTest {
         refused.put("{\"partition_id\":\"27\"}", SimpleAppOutboxConstants.MSG_SYNC_STATUS_PARTITION);
         refused.put("{\"partition_id\":27.5}", SimpleAppOutboxConstants.MSG_SYNC_STATUS_PARTITION);
         refused.put("{\"partition_id\":3000000000}", SimpleAppOutboxConstants.MSG_SYNC_STATUS_PARTITION);
+        refused.put("{\"parent_patient_id\":\"Patient/1\"}", SimpleAppOutboxConstants.MSG_SYNC_STATUS_PARENT_PATIENT_ID);
+        refused.put("{\"parent_patient_id\":\"\"}", SimpleAppOutboxConstants.MSG_SYNC_STATUS_PARENT_PATIENT_ID);
+        refused.put("{\"resource_category\":\"STROKE\"}", SimpleAppOutboxConstants.MSG_SYNC_STATUS_RESOURCE_CATEGORY);
+        refused.put("{\"resource_category\":1}", SimpleAppOutboxConstants.MSG_SYNC_STATUS_RESOURCE_CATEGORY);
         refused.put("{\"status\":\"DONE\"}", SimpleAppOutboxConstants.MSG_SYNC_STATUS_STATUS);
         refused.put("{\"status\":\"NOT_FOUND\"}", SimpleAppOutboxConstants.MSG_SYNC_STATUS_STATUS);
         refused.put("{\"status\":1}", SimpleAppOutboxConstants.MSG_SYNC_STATUS_STATUS);
@@ -270,7 +306,7 @@ class SimpleAppOutboxServiceImplTest {
         JsonNode answer = service.syncStatus(json("{\"resource_type\": \"Patient\", \"resource_id\": \"123\", \"partition_id\": 27,"
                 + " \"status\": \"BLOCKED\", \"limit\": 50, \"after_outbox_id\": 0}"));
 
-        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter("Patient", "123", 27, Set.of("BLOCKED"), 0, 51));
+        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter("Patient", "123", 27, null, Set.of(), Set.of("BLOCKED"), 0, 51));
         assertThat(answer.get("found").asBoolean()).isFalse();
     }
 
@@ -278,10 +314,11 @@ class SimpleAppOutboxServiceImplTest {
     void syncStatus_takesJsonNullAsNotGiven() {
         when(outboxStatus.find(any())).thenReturn(List.of());
 
-        service.syncStatus(json("{\"resource_type\":null,\"resource_id\":null,\"partition_id\":null,\"status\":null,\"limit\":null,"
+        service.syncStatus(json("{\"resource_type\":null,\"resource_id\":null,\"partition_id\":null,\"parent_patient_id\":null,"
+                + "\"resource_category\":null,\"status\":null,\"limit\":null,"
                 + "\"after_outbox_id\":null}"));
 
-        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter(null, null, null, Set.of(), 0, 51));
+        assertThat(searched()).isEqualTo(new SimpleAppOutboxStatusRepository.Filter(null, null, null, null, Set.of(), Set.of(), 0, 51));
     }
 
     @Test

@@ -30,6 +30,10 @@ final class SimpleAppMigrationScripts {
     /** The outbox index the sync-status search by district uses. */
     static final Path OUTBOX_PARTITION_INDEX = MIGRATIONS.resolve("V2026_12_14_001__ADD_SIMPLEAPP_OUTBOX_PARTITION_INDEX.sql");
 
+    /** The outbox columns the sync-status search filters and answers by: the record's patient and its category. */
+    static final Path OUTBOX_PARENT_PATIENT = MIGRATIONS.resolve("V2026_12_16_000__ADD_PARENT_PATIENT_ID_TO_SIMPLEAPP_OUTBOX.sql");
+    static final Path OUTBOX_RESOURCE_CATEGORY = MIGRATIONS.resolve("V2026_12_16_001__ADD_RESOURCE_CATEGORY_TO_SIMPLEAPP_OUTBOX.sql");
+
     private SimpleAppMigrationScripts() {
     }
 
@@ -56,6 +60,11 @@ final class SimpleAppMigrationScripts {
     /** The outbox (partition_id, outbox_id) index. */
     static String readOutboxPartitionIndex() throws IOException {
         return readScript(OUTBOX_PARTITION_INDEX);
+    }
+
+    /** The outbox's parent_patient_id and resource_category columns. */
+    static String readOutboxDetailColumns() throws IOException {
+        return readScript(OUTBOX_PARENT_PATIENT) + "\n" + readScript(OUTBOX_RESOURCE_CATEGORY);
     }
 
     /** The backfill's one-active-run-per-district index. */

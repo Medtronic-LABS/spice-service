@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -77,11 +78,17 @@ public class SimpleAppOutboxServiceImpl implements SimpleAppOutboxService {
         if (partition != null && partition > Integer.MAX_VALUE) {
             throw SimpleAppRequestBodies.invalid(SimpleAppOutboxConstants.MSG_SYNC_STATUS_PARTITION);
         }
+        String parentPatientId = optionalMatching(request, SimpleAppOutboxConstants.FIELD_PARENT_PATIENT_ID,
+                SimpleAppOutboxConstants.RESOURCE_ID, SimpleAppOutboxConstants.MSG_SYNC_STATUS_PARENT_PATIENT_ID);
+        Set<String> categories = storedValues(request, SimpleAppOutboxConstants.FIELD_RESOURCE_CATEGORY,
+                SimpleAppOutboxConstants.CATEGORIES_BY_FILTER, SimpleAppOutboxConstants.MSG_SYNC_STATUS_RESOURCE_CATEGORY);
+        Set<String> statuses = storedValues(request, SimpleAppOutboxConstants.FIELD_STATUS,
+                SimpleAppOutboxConstants.OUTBOX_STATUSES_BY_STATUS_FILTER, SimpleAppOutboxConstants.MSG_SYNC_STATUS_STATUS);
         long after = afterOutboxId(request);
         int limit = syncStatusLimit(request);
         // One row more than the page: tells whether another page follows.
         List<SimpleAppOutboxStatusRepository.OutboxRow> rows = outboxStatusRepository.find(new SimpleAppOutboxStatusRepository.Filter(
-                resourceType, resourceId, partition == null ? null : partition.intValue(), statusFilter(request),
+                resourceType, resourceId, partition == null ? null : partition.intValue(), parentPatientId, categories, statuses,
                 after, limit + 1));
         return syncStatusPage(rows, limit);
     }
@@ -223,6 +230,8 @@ public class SimpleAppOutboxServiceImpl implements SimpleAppOutboxService {
         return objectMapper.createObjectNode()
                 .put(SimpleAppOutboxConstants.FIELD_RESOURCE_TYPE, row.resourceType())
                 .put(SimpleAppOutboxConstants.FIELD_RESOURCE_ID, row.resourceId())
+                .put(SimpleAppOutboxConstants.FIELD_RESOURCE_CATEGORY, row.resourceCategory())
+                .put(SimpleAppOutboxConstants.FIELD_PARENT_PATIENT_ID, row.parentPatientId())
                 .put(SimpleAppOutboxConstants.FIELD_SYNC_STATUS, SimpleAppOutboxConstants.SYNC_STATUS_BY_OUTBOX_STATUS
                         .getOrDefault(row.status(), SimpleAppOutboxConstants.SYNC_UNKNOWN))
                 .put(SimpleAppOutboxConstants.FIELD_OUTBOX_STATUS, row.status())
@@ -285,18 +294,21 @@ public class SimpleAppOutboxServiceImpl implements SimpleAppOutboxService {
         return number;
     }
 
-    /** The outbox statuses the optional {@code status} filter selects (a sync or an outbox status, any case); empty = any. */
-    private static Set<String> statusFilter(JsonNode request) {
-        JsonNode value = request.get(SimpleAppOutboxConstants.FIELD_STATUS);
+    /**
+     * The stored values an optional filter selects, looked up by name in any case ({@code status}: a sync or an outbox status;
+     * {@code resource_category}); empty = any. A name that is not in {@code storedByFilter} is refused.
+     */
+    private static Set<String> storedValues(JsonNode request, String field, Map<String, Set<String>> storedByFilter, String message) {
+        JsonNode value = request.get(field);
         if (value == null || value.isNull()) {
             return Set.of();
         }
-        String status = value.isTextual() ? value.asText().trim().toUpperCase(Locale.ROOT) : "";
-        Set<String> statuses = SimpleAppOutboxConstants.OUTBOX_STATUSES_BY_STATUS_FILTER.get(status);
-        if (statuses == null) {
-            throw SimpleAppRequestBodies.invalid(SimpleAppOutboxConstants.MSG_SYNC_STATUS_STATUS);
+        String name = value.isTextual() ? value.asText().trim().toUpperCase(Locale.ROOT) : "";
+        Set<String> stored = storedByFilter.get(name);
+        if (stored == null) {
+            throw SimpleAppRequestBodies.invalid(message);
         }
-        return statuses;
+        return stored;
     }
 
     /** The optional page size, 1-100, default 50. */
