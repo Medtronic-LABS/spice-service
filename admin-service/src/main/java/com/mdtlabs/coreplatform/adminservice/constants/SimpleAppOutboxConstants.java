@@ -46,14 +46,44 @@ public final class SimpleAppOutboxConstants {
             FIELD_AFTER_OUTBOX_ID, FIELD_LIMIT, FIELD_REASON, FIELD_ACKNOWLEDGE_DUPLICATE_RISK);
     /**
      * Sync status search, every field optional: the FHIR resource type (e.g. Patient), the logical id (e.g. 123), the district
-     * ({@link #FIELD_PARTITION_ID}, the district code = FHIR partition id), the {@link #FIELD_STATUS} (a sync status or an outbox
+     * ({@link #FIELD_PARTITION_ID}, the district code = FHIR partition id), the patient the record belongs to
+     * ({@link #FIELD_PARENT_PATIENT_ID}), what it is about ({@link #FIELD_RESOURCE_CATEGORY}), the {@link #FIELD_STATUS} (a sync status or an outbox
      * status, {@link #OUTBOX_STATUSES_BY_STATUS_FILTER}), and the page ({@link #FIELD_AFTER_OUTBOX_ID}, {@link #FIELD_LIMIT}).
      */
     public static final String FIELD_RESOURCE_TYPE = "resource_type";
     public static final String FIELD_RESOURCE_ID = "resource_id";
     public static final String FIELD_PARTITION_ID = "partition_id";
-    public static final Set<String> SYNC_STATUS_FIELDS = Set.of(FIELD_RESOURCE_TYPE, FIELD_RESOURCE_ID, FIELD_PARTITION_ID, FIELD_STATUS,
-            FIELD_AFTER_OUTBOX_ID, FIELD_LIMIT);
+    /** The FHIR id of the patient the record belongs to, without the type prefix; a Patient row holds its own id. */
+    public static final String FIELD_PARENT_PATIENT_ID = "parent_patient_id";
+    /** What the record is about, e.g. HYPERTENSION ({@link #CATEGORIES_BY_FILTER}). */
+    public static final String FIELD_RESOURCE_CATEGORY = "resource_category";
+    public static final Set<String> SYNC_STATUS_FIELDS = Set.of(FIELD_RESOURCE_TYPE, FIELD_RESOURCE_ID, FIELD_PARTITION_ID,
+            FIELD_PARENT_PATIENT_ID, FIELD_RESOURCE_CATEGORY, FIELD_STATUS, FIELD_AFTER_OUTBOX_ID, FIELD_LIMIT);
+    /** The categories simple-integration-service stores (its ResourceCategory). */
+    public static final String CATEGORY_PATIENT = "PATIENT";
+    public static final String CATEGORY_HYPERTENSION = "HYPERTENSION";
+    public static final String CATEGORY_DIABETES = "DIABETES";
+    /** One Condition that names both diagnoses. */
+    public static final String CATEGORY_HYPERTENSION_AND_DIABETES = CATEGORY_HYPERTENSION + "," + CATEGORY_DIABETES;
+    public static final String CATEGORY_BLOOD_PRESSURE = "BLOOD_PRESSURE";
+    public static final String CATEGORY_BLOOD_GLUCOSE = "BLOOD_GLUCOSE";
+    public static final String CATEGORY_APPOINTMENT = "APPOINTMENT";
+    public static final String CATEGORY_PRESCRIPTION = "PRESCRIPTION";
+    public static final String CATEGORY_OTHER = "OTHER";
+    /**
+     * {@link #FIELD_RESOURCE_CATEGORY} filter → the stored categories it selects: a diagnosis also selects the Conditions that
+     * name both diagnoses.
+     */
+    public static final Map<String, Set<String>> CATEGORIES_BY_FILTER = Map.of(
+            CATEGORY_PATIENT, Set.of(CATEGORY_PATIENT),
+            CATEGORY_HYPERTENSION, Set.of(CATEGORY_HYPERTENSION, CATEGORY_HYPERTENSION_AND_DIABETES),
+            CATEGORY_DIABETES, Set.of(CATEGORY_DIABETES, CATEGORY_HYPERTENSION_AND_DIABETES),
+            CATEGORY_HYPERTENSION_AND_DIABETES, Set.of(CATEGORY_HYPERTENSION_AND_DIABETES),
+            CATEGORY_BLOOD_PRESSURE, Set.of(CATEGORY_BLOOD_PRESSURE),
+            CATEGORY_BLOOD_GLUCOSE, Set.of(CATEGORY_BLOOD_GLUCOSE),
+            CATEGORY_APPOINTMENT, Set.of(CATEGORY_APPOINTMENT),
+            CATEGORY_PRESCRIPTION, Set.of(CATEGORY_PRESCRIPTION),
+            CATEGORY_OTHER, Set.of(CATEGORY_OTHER));
     /** Rows per sync status page when {@link #FIELD_LIMIT} is not given, and the most a page may ask for. */
     public static final int SYNC_STATUS_DEFAULT_LIMIT = 50;
     public static final int SYNC_STATUS_MAX_LIMIT = 100;
@@ -125,7 +155,8 @@ public final class SimpleAppOutboxConstants {
             Map.entry(OUTBOX_EXCLUDED, Set.of(OUTBOX_EXCLUDED)));
     public static final String MSG_SYNC_STATUS_NOT_FOUND = "No outbox entry matches: the record was never captured for SimpleApp"
             + " (its type or code is not sent, it was not swept yet, or its district is not configured), it is stored in another"
-            + " district, or it has another status";
+            + " district, or it has another status (a search by patient or category only finds records processed since those are"
+            + " stored)";
 
     /** The parked statuses simple-app-service reprocesses. */
     public static final Set<String> BULK_STATUSES = Set.of(OUTBOX_FAILED, OUTBOX_BLOCKED, OUTBOX_UNCONFIRMED, OUTBOX_EXCLUDED);
@@ -206,6 +237,10 @@ public final class SimpleAppOutboxConstants {
             + "' must be the FHIR logical id (1-64 letters, digits, '-' or '.'), without the type prefix or version, e.g. 123";
     public static final String MSG_SYNC_STATUS_PARTITION = FIELD_PREFIX + FIELD_PARTITION_ID
             + "' must be the district's code (its FHIR partition id), a positive number";
+    public static final String MSG_SYNC_STATUS_PARENT_PATIENT_ID = FIELD_PREFIX + FIELD_PARENT_PATIENT_ID
+            + "' must be the patient's FHIR logical id (1-64 letters, digits, '-' or '.'), without 'Patient/', e.g. 123";
+    public static final String MSG_SYNC_STATUS_RESOURCE_CATEGORY = FIELD_PREFIX + FIELD_RESOURCE_CATEGORY + "' must be one of PATIENT,"
+            + " HYPERTENSION, DIABETES, BLOOD_PRESSURE, BLOOD_GLUCOSE, APPOINTMENT, PRESCRIPTION, OTHER";
     public static final String MSG_SYNC_STATUS_STATUS = FIELD_PREFIX + FIELD_STATUS + "' must be one of SENT, REJECTED, BLOCKED,"
             + " IN_PROGRESS, UNCONFIRMED, EXCLUDED, or an outbox status: SUCCESS, FAILED, PENDING, PROCESSING";
     public static final String MSG_SYNC_STATUS_LIMIT = FIELD_PREFIX + FIELD_LIMIT + "' must be 1-" + SYNC_STATUS_MAX_LIMIT

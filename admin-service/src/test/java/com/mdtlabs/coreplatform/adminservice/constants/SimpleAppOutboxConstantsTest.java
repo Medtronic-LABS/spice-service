@@ -42,9 +42,21 @@ class SimpleAppOutboxConstantsTest {
     }
 
     @Test
+    void theSearchByPatientAndCategory_usesColumnsTheFlywayScriptsAdd_andEveryCategoryTheyList() throws Exception {
+        String scripts = SimpleAppMigrationScripts.readOutboxDetailColumns();
+        assertThat(scripts).contains("ADD COLUMN IF NOT EXISTS " + SimpleAppOutboxConstants.FIELD_PARENT_PATIENT_ID + " ")
+                .contains("ADD COLUMN IF NOT EXISTS " + SimpleAppOutboxConstants.FIELD_RESOURCE_CATEGORY + " ")
+                .contains("ON " + SimpleAppDistrictGateConstants.OUTBOX_TABLE + " (parent_patient_id)");
+        assertThat(SimpleAppOutboxConstants.CATEGORIES_BY_FILTER).hasSize(9);
+        SimpleAppOutboxConstants.CATEGORIES_BY_FILTER.forEach((filter, stored) -> assertThat(stored).as(filter).contains(filter));
+        SimpleAppOutboxConstants.CATEGORIES_BY_FILTER.keySet().stream().filter(category -> !category.contains(","))
+                .forEach(category -> assertThat(scripts).as(category).contains(category));
+    }
+
+    @Test
     void theSyncStatusRequest_namesTheRecordByTypeAndId() {
-        assertThat(SimpleAppOutboxConstants.SYNC_STATUS_FIELDS).containsExactlyInAnyOrder("resource_type", "resource_id", "partition_id", "status",
-                "limit", "after_outbox_id");
+        assertThat(SimpleAppOutboxConstants.SYNC_STATUS_FIELDS).containsExactlyInAnyOrder("resource_type", "resource_id", "partition_id",
+                "parent_patient_id", "resource_category", "status", "limit", "after_outbox_id");
         assertThat(SimpleAppOutboxConstants.OUTBOX_STATUSES_BY_STATUS_FILTER).containsOnlyKeys("SENT", "SUCCESS", "REJECTED", "FAILED",
                 "BLOCKED", "IN_PROGRESS", "PENDING", "PROCESSING", "UNCONFIRMED", "EXCLUDED");
         assertThat(SimpleAppOutboxConstants.OUTBOX_STATUSES_BY_STATUS_FILTER.get("IN_PROGRESS")).containsExactlyInAnyOrder("PENDING",

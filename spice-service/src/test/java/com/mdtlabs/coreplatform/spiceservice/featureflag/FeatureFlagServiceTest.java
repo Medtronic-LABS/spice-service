@@ -11,7 +11,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 
 class FeatureFlagServiceTest {
 
-    private static final String FLAG = FeatureFlagService.FOLLOW_UP_LIST_V2;
+    private static final String FLAG = FeatureFlag.FOLLOW_UP_LIST_V2.name();
 
     @Test
     void flagIsAbsentWhenNotEnabled() {
@@ -24,6 +24,15 @@ class FeatureFlagServiceTest {
 
         assertEquals(List.of(FLAG), service.getEnabledFeatures(new UserContextDTO()));
         assertEquals(List.of(FLAG), service.getEnabledFeatures(null));
+    }
+
+    @Test
+    void appFeaturesListWithSupportUploadFlagSendsBothFlags() {
+        FeatureFlagService service = service(
+                List.of(FeatureFlag.FOLLOW_UP_LIST_V2.name(), FeatureFlag.SEND_APP_DATA_TO_SUPPORT.name()));
+
+        assertEquals(List.of("FOLLOW_UP_LIST_V2", "SEND_APP_DATA_TO_SUPPORT"),
+                service.getEnabledFeatures(new UserContextDTO()));
     }
 
     @Test

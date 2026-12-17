@@ -24,14 +24,14 @@ public interface SimpleAppOutboxService {
     /**
      * <p>
      * Read only: the SimpleApp sync status of outbox records, a page at a time in {@code outbox_id} order. Every filter is
-     * optional: {@code resource_type}, {@code resource_id}, {@code partition_id} (district code) and {@code status} (SENT, REJECTED,
-     * BLOCKED, IN_PROGRESS, UNCONFIRMED, EXCLUDED, or an outbox status). Each record carries its {@code sync_status} next to the
-     * row's own {@code outbox_status}, {@code last_error} (the rejection or block reason) and timestamps. Nothing matching is
+     * optional: {@code resource_type}, {@code resource_id}, {@code partition_id} (district code), {@code parent_patient_id} (the
+     * patient's FHIR id), {@code resource_category} (e.g. HYPERTENSION) and {@code status} (SENT, REJECTED, BLOCKED, IN_PROGRESS,
+     * UNCONFIRMED, EXCLUDED, or an outbox status). Each record carries its {@code sync_status} next to the row's own {@code outbox_status}, {@code last_error} (the rejection or block reason) and timestamps. Nothing matching is
      * answered with {@code found: false} and an empty {@code records}, not refused.
      * </p>
      *
      * @param body JSON, every field optional: {@code {"resource_type": "Patient", "resource_id": "123", "partition_id": 27,
-     *             "status": "BLOCKED", "limit": 50, "after_outbox_id": 0}}
+     *             "parent_patient_id": "123", "resource_category": "PATIENT", "status": "BLOCKED", "limit": 50, "after_outbox_id": 0}}
      * @return {@code {"found", "count", "more", "last_outbox_id", "message", "records": [...]}}; repeat with
      *         {@code after_outbox_id = last_outbox_id} while {@code more} is true
      */
