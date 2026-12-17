@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -133,9 +134,13 @@ class GeoScopeServiceTest {
         assertEquals(List.of(100L, 200L), scope.getDistrictIds());
     }
 
+    /**
+     * No seeded role uses DIVISION after UHIS-3896, but the level is kept for a future role that needs
+     * whole divisions, so its resolution is still covered here with a role that exists only in this test.
+     */
     @Test
     void resolveForCurrentUser_returnsDivisionScopeFromUserDivision() {
-        UserContextDTO user = userWithRole(Constants.ROLE_TECHNICAL_TELECOUNSELOR);
+        UserContextDTO user = userWithRoleAtLevel("FUTURE_DIVISION_ROLE", GeoScopeResolver.LEVEL_DIVISION);
         userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
         when(userDivisionRepository.findDivisionIdsByUserId(1L)).thenReturn(List.of(7L));
         when(districtRepository.findDistrictIdsByDivisionIdIn(List.of(7L))).thenReturn(List.of(100L));
@@ -146,6 +151,41 @@ class GeoScopeServiceTest {
         assertEquals(GeoScope.ScopeType.DIVISION, scope.getScopeType());
         assertEquals(List.of(7L), scope.getDivisionIds());
         assertEquals(List.of(100L), scope.getDistrictIds());
+    }
+
+    /**
+     * UHIS-3896 acceptance criteria: a telecounselor tagged to a division and one of its districts is
+     * limited to that district in the facility list, not every district in the division.
+     */
+    @Test
+    void applyHealthFacilityListScope_telecounselorIsLimitedToAssignedDistrictsNotWholeDivision() {
+        UserContextDTO user = userWithRole(Constants.ROLE_TECHNICAL_TELECOUNSELOR);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+        lenient().when(userDivisionRepository.findDivisionIdsByUserId(1L)).thenReturn(List.of(7L));
+        lenient().when(districtRepository.findDistrictIdsByDivisionIdIn(List.of(7L)))
+                .thenReturn(List.of(100L, 200L, 300L));
+        when(userDistrictRepository.findDistrictIdsByUserId(1L)).thenReturn(List.of(200L));
+
+        SearchRequestDTO request = new SearchRequestDTO();
+        geoScopeService.applyHealthFacilityListScope(request);
+
+        assertEquals(GeoScope.ScopeType.DISTRICT, geoScopeService.resolveForCurrentUser().getScopeType());
+        assertEquals(List.of(200L), request.getDistrictIds());
+    }
+
+    /**
+     * UHIS-3896: a non-technical telecounselor with a division but no district has no access, instead of
+     * the whole division it had under DIVISION scope.
+     */
+    @Test
+    void isGeoScopedWithNoAccess_telecounselorWithDivisionButNoDistrict() {
+        UserContextDTO user = userWithRole(Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+        lenient().when(userDivisionRepository.findDivisionIdsByUserId(1L)).thenReturn(List.of(7L));
+        lenient().when(districtRepository.findDistrictIdsByDivisionIdIn(List.of(7L))).thenReturn(List.of(100L));
+        when(userDistrictRepository.findDistrictIdsByUserId(1L)).thenReturn(List.of());
+
+        assertTrue(geoScopeService.isGeoScopedWithNoAccess());
     }
 
     /**
@@ -779,11 +819,15 @@ class GeoScopeServiceTest {
      * since production code (correctly) no longer does.
      */
     private UserContextDTO userWithRole(String roleName) {
+        return userWithRoleAtLevel(roleName, geoScopeLevelFor(roleName));
+    }
+
+    private UserContextDTO userWithRoleAtLevel(String roleName, String geoScopeLevel) {
         UserContextDTO user = new UserContextDTO();
         user.setId(1L);
         Role role = new Role();
         role.setName(roleName);
-        role.setGeoScopeLevel(geoScopeLevelFor(roleName));
+        role.setGeoScopeLevel(geoScopeLevel);
         user.setRoles(List.of(role));
         return user;
     }
@@ -792,12 +836,10 @@ class GeoScopeServiceTest {
         if (Constants.ROLE_AREA_MANAGER.equals(roleName)) {
             return GeoScopeResolver.LEVEL_CHIEFDOM;
         }
-        if (Constants.ROLE_DIVISIONAL_MANAGER.equals(roleName) || Constants.ROLE_HO.equals(roleName)) {
-            return GeoScopeResolver.LEVEL_DISTRICT;
-        }
-        if (Constants.ROLE_TECHNICAL_TELECOUNSELOR.equals(roleName)
+        if (Constants.ROLE_DIVISIONAL_MANAGER.equals(roleName) || Constants.ROLE_HO.equals(roleName)
+                || Constants.ROLE_TECHNICAL_TELECOUNSELOR.equals(roleName)
                 || Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR.equals(roleName)) {
-            return GeoScopeResolver.LEVEL_DIVISION;
+            return GeoScopeResolver.LEVEL_DISTRICT;
         }
         return null;
     }
