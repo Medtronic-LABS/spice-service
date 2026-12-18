@@ -1,10 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.common;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-
-import java.io.IOException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
 /**
  * Custom Jackson deserializer that accepts "yes"/"no" string values (sent by
@@ -17,8 +15,8 @@ public class YesNoBooleanDeserializer extends StdDeserializer<Boolean> {
     }
 
     @Override
-    public Boolean deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-        return switch (p.getText().toLowerCase().trim()) {
+    public Boolean deserialize(JsonParser p, DeserializationContext ctxt) {
+        return switch (p.getString().toLowerCase().trim()) {
             case "yes", "true" -> Boolean.TRUE;
             case "no", "false" -> Boolean.FALSE;
             default -> null;

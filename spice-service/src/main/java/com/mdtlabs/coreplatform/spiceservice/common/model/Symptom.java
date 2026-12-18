@@ -3,13 +3,13 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 
-import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.hibernate.annotations.Type;
 
 import java.util.List;
 import java.util.Map;
@@ -43,7 +43,7 @@ public class Symptom extends MetaBaseEntity {
     @Column(name = FieldConstants.VALUE)
 	private String value;
 
-    @Type(value = JsonBinaryType.class)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = FieldConstants.CATEGORIES, columnDefinition = "jsonb")
     private Map<String, Boolean> categories;
 

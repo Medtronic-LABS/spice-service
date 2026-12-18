@@ -8,10 +8,10 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.hibernate.annotations.Type;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.TenantBaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
@@ -35,7 +35,7 @@ public class CustomizedModule extends TenantBaseEntity {
 
 	@NotNull
     @Column(name = FieldConstants.MODULE_VALUE, columnDefinition = "jsonb")
-    @Type(value = JsonBinaryType.class)
+    @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, Object> moduleValue;
 
     @NotBlank

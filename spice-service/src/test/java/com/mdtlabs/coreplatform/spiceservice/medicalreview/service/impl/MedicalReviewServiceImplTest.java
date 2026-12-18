@@ -1,6 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.medicalreview.service.impl;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.bplog.service.BpLogService;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
@@ -292,7 +292,7 @@ class MedicalReviewServiceImplTest {
 
     @Test
     void testMedicalReviewLabTestDTO_BindsNumericInvestigationIdSentByMobile() throws Exception {
-        MedicalReviewCreateDTO request = new ObjectMapper().readValue(
+        MedicalReviewCreateDTO request = JsonMapper.builder().build().readValue(
                 "{\"labTest\":[{\"id\":866901,\"labTestId\":1,\"labTestName\":\"Lipids\"}]}",
                 MedicalReviewCreateDTO.class);
 

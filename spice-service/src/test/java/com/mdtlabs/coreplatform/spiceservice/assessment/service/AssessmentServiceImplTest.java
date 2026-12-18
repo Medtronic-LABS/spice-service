@@ -48,7 +48,7 @@ import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusBatch;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusBatchContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;

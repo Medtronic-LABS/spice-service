@@ -30,7 +30,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.InAppNotificationDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.OfflineSyncLogDTO;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;

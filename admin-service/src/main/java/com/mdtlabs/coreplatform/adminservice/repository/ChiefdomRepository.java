@@ -48,13 +48,13 @@ public interface ChiefdomRepository extends JpaRepository<Chiefdom, Long> {
             + "chiefdom.countryId as countryId, chiefdom.id as id, district.name as districtName from Chiefdom "
             + "as chiefdom left join District district  on chiefdom.districtId = district.id "
             + "where (:searchTerm is null or lower(chiefdom.name) "
-            + " LIKE CONCAT('%',lower(:searchTerm),'%')) AND chiefdom.isDeleted=false AND "
+            + " LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%')) AND chiefdom.isDeleted=false AND "
             + "(:countryId is null or chiefdom.countryId=:countryId) AND (:districtId is null or "
             + "chiefdom.districtId=:districtId) AND chiefdom.isActive=true";
 
     public static String GET_ALL_CHIEFDOMS = "select chiefdom from Chiefdom "
             + "as chiefdom where lower(chiefdom.name) "
-            + " LIKE CONCAT('%',lower(:searchTerm),'%') AND chiefdom.isDeleted=false AND"
+            + " LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') AND chiefdom.isDeleted=false AND"
             + "(:countryId is null or chiefdom.countryId=:countryId) AND (:districtId is null or "
             + "chiefdom.districtId=:districtId) AND chiefdom.isActive=true ";
 

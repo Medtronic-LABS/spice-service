@@ -108,7 +108,7 @@ public class SimpleAppSpiceLinkController {
     }
 
     private SimpleAppIntegrationException tooLarge() {
-        return new SimpleAppIntegrationException(HttpStatus.PAYLOAD_TOO_LARGE, SimpleAppIntegrationConstants.ERR_BODY_TOO_LARGE,
+        return new SimpleAppIntegrationException(HttpStatus.CONTENT_TOO_LARGE, SimpleAppIntegrationConstants.ERR_BODY_TOO_LARGE,
                 "The request body is larger than " + maxRequestBytes + " bytes");
     }
 }

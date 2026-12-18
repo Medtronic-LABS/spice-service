@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.*;
+import tools.jackson.databind.json.JsonMapper;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -33,8 +34,8 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserSelectedTenantContextHolder;
@@ -1971,12 +1972,12 @@ public class StaticDataServiceImpl implements StaticDataService {
                 questions.get(question.getType()).add(question);
             }
 
-            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectMapper objectMapper = JsonMapper.builder().build();
             for (List<MetaDataDTO> question : questions.values()) {
                 try {
                     response.add(Map.of(Constants.TYPE, question.get(Constants.ZERO).getType(), Constants.QUESTIONS,
                             objectMapper.writeValueAsString(question)));
-                } catch (JsonProcessingException e) {
+                } catch (JacksonException e) {
                     Logger.logError(" Error while construct JSON object : " + e.getMessage());
                     throw new Validation(1001);
                 }

@@ -3,13 +3,13 @@ package com.mdtlabs.coreplatform.cqlservice.model.entity;
 import java.io.Serial;
 import java.util.Map;
 
-import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.hibernate.annotations.Type;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.cqlservice.constants.FieldConstants;
@@ -41,7 +41,7 @@ public class CqlResult extends BaseEntity {
     @Column(name = FieldConstants.PATIENT_ID)
     private String patientId;
 
-    @Type(value = JsonBinaryType.class)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = FieldConstants.RESULTS, columnDefinition = "jsonb")
     private Map<String, Object> results;
 

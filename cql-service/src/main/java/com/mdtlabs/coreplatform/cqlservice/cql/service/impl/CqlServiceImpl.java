@@ -13,8 +13,8 @@ import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.parser.IParser;
 import ca.uhn.fhir.rest.client.api.IGenericClient;
 import ca.uhn.fhir.util.BundleUtil;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import org.cqframework.cql.cql2elm.LibraryManager;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.CodeableConcept;
@@ -70,6 +70,8 @@ import com.mdtlabs.coreplatform.cqlservice.util.CqlUtils;
  */
 @Service
 public class CqlServiceImpl implements CqlService {
+    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
+
 
     private final CqlResultRepository cqlResultRepository;
 
@@ -250,7 +252,7 @@ public class CqlServiceImpl implements CqlService {
                         parameters.get(CqlConstants.PATIENT_FHIR_ID).toString());
         CqlResult cqlResult = new CqlResult();
         cqlResult.setResourceId(parameters.get(CqlConstants.PATIENT_FHIR_ID).toString());
-        cqlResult.setResults(new ObjectMapper().convertValue(results, Map.class));
+        cqlResult.setResults(JSON_MAPPER.convertValue(results, Map.class));
         cqlResult.setMemberId(parameters.getOrDefault(CqlConstants.MEMBER_IDENTIFIER, Constants.EMPTY).toString());
         cqlResult.setVillageId(parameters.getOrDefault(CqlConstants.VILLAGE_IDENTIFIER, Constants.EMPTY).toString());
         cqlResult.setPatientId(parameters.getOrDefault(CqlConstants.PATIENT_IDENTIFIER, Constants.EMPTY).toString());
@@ -564,9 +566,9 @@ public class CqlServiceImpl implements CqlService {
                 AncResultDTO ancResultDTO = new AncResultDTO();
                 try {
                     ancResultDTO.setSmartAncContactDetails(
-                            Objects.nonNull(result.getResults()) ? new ObjectMapper().writeValueAsString(
+                            Objects.nonNull(result.getResults()) ? JSON_MAPPER.writeValueAsString(
                                     mapAncContactResults(result.getResults())) : null);
-                } catch (JsonProcessingException _) {
+                } catch (JacksonException _) {
                     throw new ServicesException(1005);
                 }
                 ancResultDTO.setPatientId(result.getPatientId());

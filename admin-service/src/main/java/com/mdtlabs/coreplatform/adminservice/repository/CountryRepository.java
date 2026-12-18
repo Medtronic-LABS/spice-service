@@ -29,7 +29,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Country;
 public interface CountryRepository extends JpaRepository<Country, Long> {
 
     String GET_COUNTRIES_BY_NAME = "select country from Country as "
-            + "country where lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') "
+            + "country where lower(country.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') "
             + "AND country.isDeleted=false AND country.isActive = true order by country.updatedBy";
 
     String GET_COUNTRY_BY_ID = "select country from Country as "

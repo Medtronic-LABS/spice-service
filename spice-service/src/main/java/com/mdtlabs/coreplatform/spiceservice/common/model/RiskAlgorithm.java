@@ -3,10 +3,10 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
-import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.hibernate.annotations.Type;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -27,7 +27,7 @@ public class RiskAlgorithm extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
 	@Column(name = FieldConstants.RISK_ALGORITHM, columnDefinition = "jsonb")
-	@Type(value = JsonBinaryType.class)
+	@JdbcTypeCode(SqlTypes.JSON)
 	private Map<String, Object> cvdRiskAlgorithm;
 
 	@Column(name = FieldConstants.COUNTRY_ID)

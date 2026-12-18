@@ -511,7 +511,7 @@ class VillageServiceImplTest {
             commonUtilMock.when(CommonUtil::getAuthToken).thenReturn("Bearer test-token");
             commonUtilMock.when(CommonUtil::getClient).thenReturn("web");
             when(userServiceApiInterface.getProgramOrganizersByVillageIds(anyString(), anyString(), eq(villageIds)))
-                    .thenReturn(new ResponseEntity<>(null, HttpStatus.OK));
+                    .thenReturn(ResponseEntity.ok(null));
 
             List<ProgramOrganizerUserSummaryDTO> result = villageService.getProgramOrganizersByVillageIds(villageIds);
 
@@ -583,7 +583,7 @@ class VillageServiceImplTest {
             commonUtilMock.when(CommonUtil::getAuthToken).thenReturn("Bearer test-token");
             commonUtilMock.when(CommonUtil::getClient).thenReturn("web");
             when(userServiceApiInterface.getShasthyaKormiLinkStatus(anyString(), anyString(), eq(villageIds)))
-                    .thenReturn(new ResponseEntity<>(null, HttpStatus.OK));
+                    .thenReturn(new ResponseEntity<>((List<ShasthyaKormiLinkStatusDTO>) null, HttpStatus.OK));
 
             List<ShasthyaKormiLinkStatusDTO> result = villageService.getShasthyaKormiLinkStatus(villageIds);
 

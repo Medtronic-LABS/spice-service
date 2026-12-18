@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppIntegrationConstants;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppSpiceLinkConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
@@ -171,7 +171,7 @@ class SimpleAppSpiceLinkServiceImplTest {
         assertCode("{\"partition_id\":49,\"run_label\":\"a\",\"records\":[]}", SimpleAppIntegrationConstants.ERR_INVALID_REQUEST,
                 HttpStatus.BAD_REQUEST);
         assertCode("{\"partition_id\":12,\"records\":[]}", SimpleAppIntegrationConstants.ERR_NOT_FOUND, HttpStatus.NOT_FOUND);
-        assertCode(upload("[{},{},{},{}]"), SimpleAppSpiceLinkConstants.ERR_TOO_MANY_RECORDS, HttpStatus.PAYLOAD_TOO_LARGE);
+        assertCode(upload("[{},{},{},{}]"), SimpleAppSpiceLinkConstants.ERR_TOO_MANY_RECORDS, HttpStatus.CONTENT_TOO_LARGE);
         verify(links, never()).link(anyInt(), anyBoolean(), anyString(), anyList());
     }
 

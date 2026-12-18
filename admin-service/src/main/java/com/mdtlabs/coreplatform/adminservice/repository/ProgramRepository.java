@@ -29,7 +29,7 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
     public static final String GET_ALL_PROGRAMS = "select program from Program as program where (:countryId is null or program.country.id=:countryId) "
         + "AND  (:tenantId is null or program.tenantId=:tenantId) "
         + " and program.isDeleted=false and (:searchTerm is null or lower(program.name)"
-        + " LIKE CONCAT('%',lower(:searchTerm),'%')) order by program.updatedAt DESC";
+        + " LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%')) order by program.updatedAt DESC";
         
     public static final String GET_PROGRAM_BY_HEALTH_FACILITY_IDS = "select distinct program from Program as program"
         + " join program.healthFacilities as hf where hf.id in (:healthFacilityIds) and program.isActive = true and program.isDeleted = false";

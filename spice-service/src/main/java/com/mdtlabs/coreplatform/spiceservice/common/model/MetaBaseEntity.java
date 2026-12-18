@@ -2,11 +2,11 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 
 import java.util.Map;
 
-import org.hibernate.annotations.Type;
 
 import com.mdtlabs.coreplatform.commonservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
-import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
@@ -24,7 +24,7 @@ import lombok.EqualsAndHashCode;
 public class MetaBaseEntity extends BaseEntity {
 
     @Column(name = FieldConstants.DISPLAY_VALUES) 
-    @Type(value = JsonBinaryType.class)
+    @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, String> displayValues;
     
 }

@@ -18,8 +18,7 @@ import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusServic
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
@@ -1091,8 +1090,6 @@ public class AssessmentServiceImpl implements AssessmentService {
                 Map<String, Object> requestData = assessmentDTO instanceof Map
                         ? (Map<String, Object>) assessmentDTO
                         : objectMapper.convertValue(assessmentDTO, Map.class);
-                objectMapper.setDefaultPropertyInclusion(JsonInclude.Value.construct(
-                        JsonInclude.Include.NON_NULL, JsonInclude.Include.ALWAYS));
                 offlineSyncLog.setRequestData(requestData);
                 offlineSyncLog.setMethodName(Constants.OFFLINE_ASSESSMENT_CREATE);
                 offlineApiInterface.saveOfflineSyncLog(CommonUtil.getAuthToken(), userDTO.getClient(), offlineSyncLog);

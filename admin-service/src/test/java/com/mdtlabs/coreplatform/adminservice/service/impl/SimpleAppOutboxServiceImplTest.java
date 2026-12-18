@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppIntegrationConstants;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppOutboxConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
@@ -96,7 +96,7 @@ class SimpleAppOutboxServiceImplTest {
 
         JsonNode body = sent(SimpleAppOutboxConstants.UPSTREAM_REPROCESS_PATH);
         assertThat(body.has("actor")).isFalse();
-        assertThat(body.get("reason").asText()).isEqualTo("verified not in SimpleApp");
+        assertThat(body.get("reason").asString()).isEqualTo("verified not in SimpleApp");
         assertThat(body.get("acknowledge_duplicate_risk").asBoolean()).isTrue();
         assertThat(body.size()).isEqualTo(2);
     }
@@ -149,20 +149,20 @@ class SimpleAppOutboxServiceImplTest {
         assertThat(answer.get("last_outbox_id").asLong()).isEqualTo(41L);
         assertThat(answer.get("message").isNull()).isTrue();
         JsonNode record = answer.get("records").get(0);
-        assertThat(record.get("sync_status").asText()).isEqualTo("BLOCKED");
-        assertThat(record.get("outbox_status").asText()).isEqualTo("BLOCKED");
+        assertThat(record.get("sync_status").asString()).isEqualTo("BLOCKED");
+        assertThat(record.get("outbox_status").asString()).isEqualTo("BLOCKED");
         assertThat(record.get("outbox_id").asLong()).isEqualTo(41L);
-        assertThat(record.get("resource_type").asText()).isEqualTo("Observation");
-        assertThat(record.get("resource_id").asText()).isEqualTo("100000000052");
-        assertThat(record.get("parent_patient_id").asText()).isEqualTo("100000000007");
-        assertThat(record.get("resource_category").asText()).isEqualTo("BLOOD_PRESSURE");
+        assertThat(record.get("resource_type").asString()).isEqualTo("Observation");
+        assertThat(record.get("resource_id").asString()).isEqualTo("100000000052");
+        assertThat(record.get("parent_patient_id").asString()).isEqualTo("100000000007");
+        assertThat(record.get("resource_category").asString()).isEqualTo("BLOOD_PRESSURE");
         assertThat(record.get("resource_version").asLong()).isEqualTo(3L);
         assertThat(record.get("dispatched_version").isNull()).isTrue();
         assertThat(record.get("retry_count").asInt()).isEqualTo(2);
-        assertThat(record.get("last_error").asText()).isEqualTo("DISTRICT_NOT_LIVE (partition:27)");
+        assertThat(record.get("last_error").asString()).isEqualTo("DISTRICT_NOT_LIVE (partition:27)");
         assertThat(record.get("partition_id").asInt()).isEqualTo(27);
-        assertThat(record.get("next_retry_at").asText()).isEqualTo("2026-12-14T09:10:00Z");
-        assertThat(record.get("updated_at").asText()).isEqualTo("2026-12-14T09:10:02Z");
+        assertThat(record.get("next_retry_at").asString()).isEqualTo("2026-12-14T09:10:00Z");
+        assertThat(record.get("updated_at").asString()).isEqualTo("2026-12-14T09:10:02Z");
         verifyNoInteractions(client);
     }
 
@@ -235,8 +235,8 @@ class SimpleAppOutboxServiceImplTest {
         assertThat(answer.get("more").asBoolean()).isTrue();
         assertThat(answer.get("last_outbox_id").asLong()).isEqualTo(9L);
         assertThat(answer.get("records")).hasSize(2);
-        assertThat(answer.get("records").get(0).get("sync_status").asText()).isEqualTo("REJECTED");
-        assertThat(answer.get("records").get(0).get("last_error").asText()).isEqualTo("PERMANENT: HTTP 422");
+        assertThat(answer.get("records").get(0).get("sync_status").asString()).isEqualTo("REJECTED");
+        assertThat(answer.get("records").get(0).get("last_error").asString()).isEqualTo("PERMANENT: HTTP 422");
     }
 
     @Test
@@ -246,7 +246,7 @@ class SimpleAppOutboxServiceImplTest {
                 "SOMETHING_NEW", "UNKNOWN");
         expected.forEach((outbox, sync) -> {
             when(outboxStatus.find(any())).thenReturn(List.of(outboxRow(1, outbox, null)));
-            assertThat(service.syncStatus(json("{}")).get("records").get(0).get("sync_status").asText()).as(outbox).isEqualTo(sync);
+            assertThat(service.syncStatus(json("{}")).get("records").get(0).get("sync_status").asString()).as(outbox).isEqualTo(sync);
         });
     }
 
@@ -262,7 +262,7 @@ class SimpleAppOutboxServiceImplTest {
         assertThat(answer.get("more").asBoolean()).isFalse();
         assertThat(answer.get("last_outbox_id").isNull()).isTrue();
         assertThat(answer.get("records")).isEmpty();
-        assertThat(answer.get("message").asText()).isEqualTo(SimpleAppOutboxConstants.MSG_SYNC_STATUS_NOT_FOUND);
+        assertThat(answer.get("message").asString()).isEqualTo(SimpleAppOutboxConstants.MSG_SYNC_STATUS_NOT_FOUND);
     }
 
     @Test
@@ -327,7 +327,7 @@ class SimpleAppOutboxServiceImplTest {
 
         JsonNode body = sent(SimpleAppOutboxConstants.UPSTREAM_CONFIRM_DELIVERED_PATH);
         assertThat(body.has("actor")).isFalse();
-        assertThat(body.get("reason").asText()).isEqualTo("v4 seen in SimpleApp");
+        assertThat(body.get("reason").asString()).isEqualTo("v4 seen in SimpleApp");
         assertThat(body.get("delivered_version").asLong()).isEqualTo(4L);
         assertThat(body.size()).isEqualTo(2);
     }
@@ -391,11 +391,11 @@ class SimpleAppOutboxServiceImplTest {
 
         JsonNode body = sentBulk();
         assertThat(body.has("actor")).isFalse();
-        assertThat(body.get("status").asText()).isEqualTo("UNCONFIRMED");
-        assertThat(body.get("reason").asText()).isEqualTo("SimpleApp outage");
-        assertThat(body.get("error_prefix").asText()).isEqualTo("UNCONFIRMED_OUTCOME: SERVER_ERROR");
-        assertThat(body.get("parked_from").asText()).isEqualTo("2026-12-08T09:00:00Z");
-        assertThat(body.get("parked_to").asText()).isEqualTo("2026-12-08T12:00:00Z");
+        assertThat(body.get("status").asString()).isEqualTo("UNCONFIRMED");
+        assertThat(body.get("reason").asString()).isEqualTo("SimpleApp outage");
+        assertThat(body.get("error_prefix").asString()).isEqualTo("UNCONFIRMED_OUTCOME: SERVER_ERROR");
+        assertThat(body.get("parked_from").asString()).isEqualTo("2026-12-08T09:00:00Z");
+        assertThat(body.get("parked_to").asString()).isEqualTo("2026-12-08T12:00:00Z");
         assertThat(body.get("after_outbox_id").asLong()).isEqualTo(400L);
         assertThat(body.get("limit").asInt()).isEqualTo(100);
         assertThat(body.get("acknowledge_duplicate_risk").asBoolean()).isTrue();

@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import tools.jackson.databind.json.JsonMapper;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -39,9 +40,8 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.DiseaseConditionDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
@@ -236,7 +236,7 @@ class StaticDataServiceMetaCacheIT {
     }
 
     @Test
-    void getModelQuestionsRebuildsAColdCacheAndKeepsFilteringAndOrdering() throws JsonProcessingException {
+    void getModelQuestionsRebuildsAColdCacheAndKeepsFilteringAndOrdering() throws JacksonException {
         seedModelQuestions();
         // entities stamp the request user on construction and MetaDataDTO resolves its display value from the caller's
         // culture, so a request user must exist
@@ -249,7 +249,7 @@ class StaticDataServiceMetaCacheIT {
 
         assertEquals(1, response.size());
         assertEquals(QUESTION_TYPE, response.get(0).get(Constants.TYPE));
-        List<Map<String, Object>> questions = new ObjectMapper().readValue(response.get(0).get(Constants.QUESTIONS),
+        List<Map<String, Object>> questions = JsonMapper.builder().build().readValue(response.get(0).get(Constants.QUESTIONS),
                 new TypeReference<>() {
                 });
         assertEquals(List.of(SECOND_QUESTION, FIRST_QUESTION),

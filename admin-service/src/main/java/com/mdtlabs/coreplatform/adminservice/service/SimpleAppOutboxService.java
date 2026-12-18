@@ -1,6 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * <p>

@@ -25,9 +25,9 @@ class SimpleAppIntegrationExceptionHandlerTest {
     @Test
     void aRefusalKeepsItsStatusCodeAndDetails() {
         ResponseEntity<SimpleAppIntegrationErrorResponse> response = handler.handle(
-                new SimpleAppIntegrationException(HttpStatus.PAYLOAD_TOO_LARGE, "BATCH_TOO_LARGE", "too many", List.of("d")));
+                new SimpleAppIntegrationException(HttpStatus.CONTENT_TOO_LARGE, "BATCH_TOO_LARGE", "too many", List.of("d")));
 
-        assertEquals(HttpStatus.PAYLOAD_TOO_LARGE, response.getStatusCode());
+        assertEquals(HttpStatus.CONTENT_TOO_LARGE, response.getStatusCode());
         assertEquals(MediaType.APPLICATION_JSON, response.getHeaders().getContentType());
         assertFalse(response.getBody().success());
         assertEquals("BATCH_TOO_LARGE", response.getBody().error().code());

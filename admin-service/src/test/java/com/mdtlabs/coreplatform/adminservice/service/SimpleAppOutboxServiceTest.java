@@ -2,7 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.service;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.repository.SimpleAppOutboxStatusRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.SimpleAppOutboxServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.SimpleAppOutboxClient;

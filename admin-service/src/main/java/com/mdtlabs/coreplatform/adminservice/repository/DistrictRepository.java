@@ -35,10 +35,10 @@ public interface DistrictRepository extends JpaRepository<District, Long> {
 
     public static final String GET_DISTRICT_LIST = "SELECT district FROM District as district"
             + ACTIVE_DISTRICT_BY_COUNTRY_AND_OPTIONAL_DIVISION_WHERE
-            + " AND (:searchTerm is null or lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%'))";
+            + " AND (:searchTerm is null or lower(district.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%'))";
 
     public static final String GET_DEACTIVATED_DISTRICTS = "SELECT district FROM District AS district WHERE "
-            + " (:searchTerm IS null OR lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%')) "
+            + " (:searchTerm IS null OR lower(district.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%')) "
             + " AND (:countryId IS NULL or district.countryId=:countryId) AND district.isActive=false AND "
             + " district.isDeleted = false";
 

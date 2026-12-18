@@ -34,12 +34,12 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     + " AND (:districtId is null OR village.districtId=:districtId) AND (:chiefdomId is null OR village.chiefdomId=:chiefdomId)"
     + " AND (COALESCE(:chiefdomIds, NULL) IS NULL OR village.chiefdomId IN (:chiefdomIds))"
     + " AND village.isDeleted=false AND village.isActive=true"
-    + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) " ;
+    + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE LOWER(CONCAT('%', CAST(:searchTerm AS text), '%')))) " ;
 
     String GET_VILLAGES_BY_CHIEFDOM_IDS = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
             + " AND (:districtId is null OR village.districtId=:districtId) AND village.chiefdomId IN (:chiefdomIds)"
             + " AND village.isDeleted=false AND village.isActive=true"
-            + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) ";
+            + " AND (COALESCE(:searchTerm) IS NULL OR (LOWER(village.name) LIKE LOWER(CONCAT('%', CAST(:searchTerm AS text), '%')))) ";
 
     String GET_VILLAGES_BY_COUNTRY = "FROM Village as village WHERE (:countryId is null OR village.countryId=:countryId)"
             + " AND village.isDeleted=false AND village.isActive=true";
@@ -95,12 +95,12 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     String GET_VILLAGES_BY_COUNTRY_ID = SELECTION_PARAMS_FOR_VILLAGE + GET_REGION_DETAILS_QUERY_JOIN + "WHERE country.id=:countryId";
 
     String GET_REGION_DETAILS_BY_SEARCH = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_JOIN + "WHERE country.id=:countryId"
-            + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
-            + " lower(division.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR lower(division.code) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
-            + " lower(chiefdom.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
-            + "lower(district.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
-            + "lower(village.name) LIKE CONCAT('%',lower(:searchTerm),'%') OR "
-            + "lower(sub_village.name) LIKE CONCAT('%',lower(:searchTerm),'%')))"
+            + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR "
+            + " lower(division.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR lower(division.code) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR "
+            + " lower(chiefdom.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR "
+            + "lower(district.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR "
+            + "lower(village.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR "
+            + "lower(sub_village.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%')))"
             // Optional request filters. A boolean flag gates each IN clause because binding a null or
             // empty list into a native IN (...) is not portable; the service passes a placeholder list
             // with the flag set to false when a filter is not requested.
@@ -125,7 +125,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             + " (:districtId IS NULL OR v.district_id=:districtId) AND (:chiefdomId IS NULL OR v.chiefdom_id=:chiefdomId)"
             + " AND (hfv.health_facility_id IS NULL OR hfv.health_facility_id = :healthFacilityId)"
             + " AND v.is_deleted=false AND v.is_active=true AND (COALESCE(:searchTerm) IS NULL OR (LOWER(v.name) "
-            + " LIKE LOWER(CONCAT('%', :searchTerm, '%'))))";
+            + " LIKE LOWER(CONCAT('%', CAST(:searchTerm AS text), '%'))))";
 
     String FIND_UNLINKED_VILLAGES_WITHOUT_USERS = "SELECT DISTINCT v.id AS id , v.name AS name, v.code AS villagecode,"
             + " v.country_id AS countryId, v.district_id AS districtId,v.chiefdom_id AS chiefdomId, hfv.health_facility_id as healthFacilityId "

@@ -102,7 +102,7 @@ class SimpleAppSpiceLinkControllerTest {
     @Test
     void aBodyOverTheLimit_isRefused() throws Exception {
         mvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content("{\"x\":\"" + "a".repeat(300) + "\"}"))
-                .andExpect(status().isPayloadTooLarge())
+                .andExpect(status().isContentTooLarge())
                 .andExpect(jsonPath("$.error.code").value(SimpleAppIntegrationConstants.ERR_BODY_TOO_LARGE));
     }
 

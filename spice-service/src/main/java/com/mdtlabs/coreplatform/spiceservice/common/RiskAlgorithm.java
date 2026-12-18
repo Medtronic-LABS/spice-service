@@ -5,7 +5,6 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.Symptom;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import com.mdtlabs.coreplatform.spiceservice.symptom.service.SymptomService;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -302,13 +301,13 @@ public class RiskAlgorithm {
         }
 
         if (((avgSystolic >= 141 && avgSystolic <= 160) || (avgDiastolic >= 91 && avgDiastolic <= 99))
-                && StringUtils.equals(existingRiskLevel, Constants.HIGH)) {
+                && Objects.equals(existingRiskLevel, Constants.HIGH)) {
             riskLevel = Constants.MODERATE;
         }
 
         if ((avgSystolic > systolicThreshold && avgSystolic <= 179) || (avgDiastolic > diastolicThreshold
-                && avgDiastolic <= 109 && (StringUtils.equals(existingRiskLevel, Constants.MODERATE)
-                || StringUtils.equals(existingRiskLevel, Constants.LOW)))) {
+                && avgDiastolic <= 109 && (Objects.equals(existingRiskLevel, Constants.MODERATE)
+                || Objects.equals(existingRiskLevel, Constants.LOW)))) {
             riskLevel = Constants.MODERATE;
         }
         return riskLevel;

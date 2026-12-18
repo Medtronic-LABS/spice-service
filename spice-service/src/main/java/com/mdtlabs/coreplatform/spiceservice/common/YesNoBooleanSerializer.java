@@ -1,10 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.common;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
-
-import java.io.IOException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ser.std.StdSerializer;
 
 /**
  * Custom Jackson serializer that writes Boolean values as "yes"/"no" strings
@@ -17,7 +15,7 @@ public class YesNoBooleanSerializer extends StdSerializer<Boolean> {
     }
 
     @Override
-    public void serialize(Boolean value, JsonGenerator gen, SerializerProvider provider) throws IOException {
+    public void serialize(Boolean value, JsonGenerator gen, SerializationContext provider) {
         if (value == null) {
             gen.writeNull();
         } else {

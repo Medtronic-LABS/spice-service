@@ -2,7 +2,7 @@ package com.mdtlabs.coreplatform.adminservice.service;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.service.impl.SimpleAppSpiceLinkServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.service.impl.SimpleAppSpiceUploadSupport;
 

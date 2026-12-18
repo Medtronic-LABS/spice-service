@@ -11,8 +11,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppOutboxConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.InternalAssertionContextHolder;
@@ -70,7 +70,7 @@ class SimpleAppOutboxClientTest {
 
         JsonNode row = client.get(10);
 
-        assertThat(row.get("status").asText()).isEqualTo("UNCONFIRMED");
+        assertThat(row.get("status").asString()).isEqualTo("UNCONFIRMED");
         assertThat(row.get("dispatched_version").asLong()).isEqualTo(4L);
         server.verify();
     }
@@ -83,7 +83,7 @@ class SimpleAppOutboxClientTest {
                 .andExpect(content().json("{\"reason\":\"r\",\"acknowledge_duplicate_risk\":true}"))
                 .andRespond(withSuccess("{\"outbox_id\":10,\"status\":\"PENDING\"}", MediaType.APPLICATION_JSON));
 
-        assertThat(client.post(SimpleAppOutboxConstants.UPSTREAM_REPROCESS_PATH, 10, body()).get("status").asText()).isEqualTo("PENDING");
+        assertThat(client.post(SimpleAppOutboxConstants.UPSTREAM_REPROCESS_PATH, 10, body()).get("status").asString()).isEqualTo("PENDING");
         server.verify();
     }
 

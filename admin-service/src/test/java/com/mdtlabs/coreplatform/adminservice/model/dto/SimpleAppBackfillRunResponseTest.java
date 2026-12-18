@@ -4,8 +4,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,8 +18,8 @@ class SimpleAppBackfillRunResponseTest {
 
         assertThat(json.get("run_id").asLong()).isEqualTo(12);
         assertThat(json.get("partition_id").asInt()).isEqualTo(27);
-        assertThat(json.get("resource_types").get(1).asText()).isEqualTo("Patient");
-        assertThat(json.get("status").asText()).isEqualTo("REQUESTED");
+        assertThat(json.get("resource_types").get(1).asString()).isEqualTo("Patient");
+        assertThat(json.get("status").asString()).isEqualTo("REQUESTED");
         assertThat(json.has("held_by_district")).isTrue();
         assertThat(json.get("finished_at").isNull()).isTrue();
     }

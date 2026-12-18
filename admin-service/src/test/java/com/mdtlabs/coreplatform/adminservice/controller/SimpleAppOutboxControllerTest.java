@@ -10,7 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppIntegrationConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
 import com.mdtlabs.coreplatform.adminservice.service.SimpleAppOutboxService;
@@ -139,7 +139,7 @@ class SimpleAppOutboxControllerTest {
                 .andExpect(status().isUnsupportedMediaType());
         mvc.perform(post(ROW + "/reprocess").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"reason\":\"" + "x".repeat(20_000) + "\"}"))
-                .andExpect(status().isPayloadTooLarge());
+                .andExpect(status().isContentTooLarge());
 
         verify(service, never()).reprocess(any(), any());
     }

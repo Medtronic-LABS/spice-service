@@ -144,7 +144,7 @@ class SimpleAppDistrictGateControllerTest {
     @Test
     void anOversizedBody_is413() throws Exception {
         mvc.perform(put(BASE + "/47").contentType(MediaType.APPLICATION_JSON).content("x".repeat(9000)))
-                .andExpect(status().isPayloadTooLarge())
+                .andExpect(status().isContentTooLarge())
                 .andExpect(jsonPath("$.error.code").value(SimpleAppIntegrationConstants.ERR_BODY_TOO_LARGE));
     }
 

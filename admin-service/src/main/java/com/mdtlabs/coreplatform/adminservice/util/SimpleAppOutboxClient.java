@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.adminservice.util;
 
-import java.io.IOException;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
@@ -17,8 +16,9 @@ import org.springframework.util.StreamUtils;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppOutboxConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
@@ -115,7 +115,7 @@ public class SimpleAppOutboxClient {
             }
             return request.exchange((sent, response) ->
                     answer(response.getStatusCode(), StreamUtils.copyToByteArray(response.getBody()), write));
-        } catch (ResourceAccessException | IOException e) {
+        } catch (ResourceAccessException | JacksonException e) {
             Logger.logError("SimpleApp outbox API: simple-app-service could not be reached (" + e.getClass().getSimpleName() + ")");
             throw new SimpleAppIntegrationException(HttpStatus.SERVICE_UNAVAILABLE, SimpleAppOutboxConstants.ERR_UNAVAILABLE,
                     SimpleAppOutboxConstants.MSG_UNREACHABLE + (write ? SimpleAppOutboxConstants.MSG_OUTCOME_UNKNOWN : ""));
@@ -157,14 +157,14 @@ public class SimpleAppOutboxClient {
         }
         try {
             return objectMapper.readTree(bytes);
-        } catch (IOException _) {
+        } catch (JacksonException _) {
             return null;
         }
     }
 
     private static String text(JsonNode json, String field) {
         JsonNode value = json == null ? null : json.get(field);
-        return value != null && value.isTextual() && !value.asText().isBlank() ? value.asText() : null;
+        return value != null && value.isString() && !value.asString().isBlank() ? value.asString() : null;
     }
 
     private static String trimTrailingSlash(String url) {

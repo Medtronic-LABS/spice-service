@@ -809,7 +809,7 @@ class StaticDataServiceTest {
 
     @Test
     void chiefdomIsDefaultIsOmittedFromJsonWhenUnset() throws Exception {
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        tools.jackson.databind.ObjectMapper objectMapper = new tools.jackson.databind.ObjectMapper();
         HealthFacilityDTO.ChiefdomDTO chiefdom = nurseChiefdom(1L, "x", 10L);
 
         Assertions.assertFalse(objectMapper.writeValueAsString(chiefdom).contains("isDefault"));

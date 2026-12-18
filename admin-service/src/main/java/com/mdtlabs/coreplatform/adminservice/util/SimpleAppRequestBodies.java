@@ -12,8 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppIntegrationConstants;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppSpiceLinkConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
@@ -60,7 +61,7 @@ public final class SimpleAppRequestBodies {
         JsonNode node;
         try {
             node = body == null || body.length == 0 ? null : objectMapper.readTree(body);
-        } catch (IOException _) {
+        } catch (JacksonException _) {
             throw new SimpleAppIntegrationException(HttpStatus.BAD_REQUEST, SimpleAppIntegrationConstants.ERR_INVALID_JSON,
                     "The request body is not valid JSON");
         }
@@ -69,7 +70,7 @@ public final class SimpleAppRequestBodies {
                     "The request body must be a JSON object");
         }
         List<String> unknown = new ArrayList<>();
-        for (Iterator<String> names = node.fieldNames(); names.hasNext(); ) {
+        for (Iterator<String> names = node.propertyNames().iterator(); names.hasNext(); ) {
             String name = names.next();
             if (!allowedFields.contains(name)) {
                 unknown.add("unknown field '" + clip(name, MAX_ECHOED_NAME_LENGTH) + "'");
@@ -94,7 +95,7 @@ public final class SimpleAppRequestBodies {
 
     public static String requireText(JsonNode request, String field, int maxLength) {
         JsonNode value = request.get(field);
-        String text = value != null && value.isTextual() ? value.asText().trim() : "";
+        String text = value != null && value.isString() ? value.asString().trim() : "";
         if (text.isEmpty() || text.length() > maxLength) {
             throw invalid("Field '" + field + "' is required (1-" + maxLength + " characters)");
         }
@@ -131,10 +132,10 @@ public final class SimpleAppRequestBodies {
 
     /** Text of a JSON string or whole number, trimmed; null for absent, JSON null, blank or any other JSON type. */
     public static String scalar(JsonNode value) {
-        if (value == null || value.isNull() || !(value.isTextual() || value.isIntegralNumber())) {
+        if (value == null || value.isNull() || !(value.isString() || value.isIntegralNumber())) {
             return null;
         }
-        String text = value.asText().trim();
+        String text = value.asString().trim();
         return text.isEmpty() ? null : text;
     }
 
@@ -158,7 +159,7 @@ public final class SimpleAppRequestBodies {
     }
 
     private static SimpleAppIntegrationException tooLarge(int maxBytes) {
-        return new SimpleAppIntegrationException(HttpStatus.PAYLOAD_TOO_LARGE, SimpleAppIntegrationConstants.ERR_BODY_TOO_LARGE,
+        return new SimpleAppIntegrationException(HttpStatus.CONTENT_TOO_LARGE, SimpleAppIntegrationConstants.ERR_BODY_TOO_LARGE,
                 "The request body is larger than " + maxBytes + " bytes");
     }
 }

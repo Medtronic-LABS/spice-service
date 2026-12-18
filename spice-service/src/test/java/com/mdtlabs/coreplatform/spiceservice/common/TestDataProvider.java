@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common;
 
 import java.text.MessageFormat;
+import tools.jackson.databind.json.JsonMapper;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Arrays;
@@ -12,8 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Calendar;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.util.DateUtil;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.*;
@@ -1738,9 +1738,9 @@ public class TestDataProvider {
 
     public static LifestyleResponseDTO getPatientLifestyleDetails() {
         try {
-            return new ObjectMapper().readValue(getPatientLifestyleDetailsJsonString(),
+            return JsonMapper.builder().build().readValue(getPatientLifestyleDetailsJsonString(),
                     LifestyleResponseDTO.class);
-        } catch (JsonProcessingException _) {
+        } catch (JacksonException _) {
             return null;
         }
     }
@@ -1788,9 +1788,9 @@ public class TestDataProvider {
 
     public static EnrollmentRequestDTO getEnrollmentRequestDto() {
         try {
-            return new ObjectMapper().readValue(getEnrollmentRequestDtoJsonString(),
+            return JsonMapper.builder().build().readValue(getEnrollmentRequestDtoJsonString(),
                     EnrollmentRequestDTO.class);
-        } catch (JsonProcessingException _) {
+        } catch (JacksonException _) {
             return null;
         }
     }

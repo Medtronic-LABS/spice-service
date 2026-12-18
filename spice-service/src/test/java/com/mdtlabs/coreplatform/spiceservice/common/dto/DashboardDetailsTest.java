@@ -1,7 +1,7 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +41,7 @@ class DashboardDetailsTest {
         details.setDiabetesOnly(10L);
         details.setHypertensionAndDiabetes(5L);
 
-        JsonNode json = new ObjectMapper().valueToTree(details);
+        JsonNode json = JsonMapper.builder().build().valueToTree(details);
 
         Assertions.assertEquals(15, json.get("hypertensionOnly").asLong());
         Assertions.assertEquals(10, json.get("diabetesOnly").asLong());
@@ -57,7 +57,7 @@ class DashboardDetailsTest {
         details.setDiabetesOnly(null);
         details.setHypertensionAndDiabetes(null);
 
-        JsonNode json = new ObjectMapper().valueToTree(details);
+        JsonNode json = JsonMapper.builder().build().valueToTree(details);
 
         Assertions.assertTrue(json.has("hypertensionOnly") && json.get("hypertensionOnly").isNull());
         Assertions.assertTrue(json.has("diabetesOnly") && json.get("diabetesOnly").isNull());
@@ -72,7 +72,7 @@ class DashboardDetailsTest {
         details.setDiabetesOnly(0L);
         details.setHypertensionAndDiabetes(0L);
 
-        JsonNode json = new ObjectMapper().valueToTree(details);
+        JsonNode json = JsonMapper.builder().build().valueToTree(details);
 
         Assertions.assertTrue(json.get("hypertensionOnly").isNumber());
         Assertions.assertEquals(0, json.get("hypertensionOnly").asLong());
