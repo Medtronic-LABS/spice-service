@@ -30,6 +30,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.UserChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.UserDistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.UserDivisionRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.UserRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.ForbiddenException;
@@ -38,6 +39,7 @@ import com.mdtlabs.coreplatform.commonservice.common.geoscope.GeoScopeResolver;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Role;
@@ -65,6 +67,9 @@ class GeoScopeServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private VillageRepository villageRepository;
 
     private MockedStatic<UserContextHolder> userContextHolderMock;
 
@@ -818,6 +823,94 @@ class GeoScopeServiceTest {
      * that has to know AREA_MANAGER/DIVISIONAL_MANAGER/HO still map to CHIEFDOM/DISTRICT/DISTRICT,
      * since production code (correctly) no longer does.
      */
+    // ---- UHIS-3796: upazila and union checks for District-scoped users ----
+
+    private void districtScopedUser(List<Long> districtIds) {
+        UserContextDTO user = userWithRole(Constants.ROLE_DIVISIONAL_MANAGER);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+        when(userDistrictRepository.findDistrictIdsByUserId(1L)).thenReturn(districtIds);
+    }
+
+    private static Village village(Long id, Long districtId, Long chiefdomId) {
+        Village village = new Village();
+        village.setId(id);
+        village.setDistrictId(districtId);
+        village.setChiefdomId(chiefdomId);
+        return village;
+    }
+
+    @Test
+    void assertDistrictAndChiefdomAccessible_districtScoped_allowsUpazilaInAnAssignedDistrict() {
+        districtScopedUser(List.of(100L));
+        Chiefdom chiefdom = buildChiefdom(10L, 100L);
+        when(chiefdomRepository.findById(10L)).thenReturn(java.util.Optional.of(chiefdom));
+
+        geoScopeService.assertDistrictAndChiefdomAccessible(100L, 10L);
+    }
+
+    @Test
+    void assertDistrictAndChiefdomAccessible_districtScoped_rejectsUpazilaOfAnotherDistrict() {
+        districtScopedUser(List.of(100L));
+        Chiefdom chiefdom = buildChiefdom(10L, 200L);
+        when(chiefdomRepository.findById(10L)).thenReturn(java.util.Optional.of(chiefdom));
+
+        assertThrows(ForbiddenException.class,
+                () -> geoScopeService.assertDistrictAndChiefdomAccessible(100L, 10L));
+    }
+
+    @Test
+    void assertDistrictAndChiefdomAccessible_districtScoped_rejectsUnknownUpazila() {
+        districtScopedUser(List.of(100L));
+        when(chiefdomRepository.findById(10L)).thenReturn(java.util.Optional.empty());
+
+        assertThrows(ForbiddenException.class,
+                () -> geoScopeService.assertDistrictAndChiefdomAccessible(100L, 10L));
+    }
+
+    @Test
+    void assertVillagesAccessible_districtScoped_allowsUnionsInAssignedDistricts() {
+        districtScopedUser(List.of(100L, 300L));
+        List<Village> villages = List.of(village(1L, 100L, 10L), village(2L, 300L, 30L));
+        when(villageRepository.findByIdInAndIsDeletedAndIsActive(List.of(1L, 2L), false, true)).thenReturn(villages);
+
+        geoScopeService.assertVillagesAccessible(List.of(1L, 2L));
+    }
+
+    @Test
+    void assertVillagesAccessible_districtScoped_rejectsAUnionOfAnotherDistrict() {
+        districtScopedUser(List.of(100L));
+        List<Village> villages = List.of(village(1L, 100L, 10L), village(2L, 200L, 20L));
+        when(villageRepository.findByIdInAndIsDeletedAndIsActive(List.of(1L, 2L), false, true)).thenReturn(villages);
+
+        assertThrows(ForbiddenException.class, () -> geoScopeService.assertVillagesAccessible(List.of(1L, 2L)));
+    }
+
+    @Test
+    void assertVillagesAccessible_chiefdomScoped_checksTheUnionsUpazila() {
+        UserContextDTO user = userWithRole(Constants.ROLE_AREA_MANAGER);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+        when(userChiefdomRepository.findChiefdomIdsByUserId(1L)).thenReturn(List.of(10L));
+        List<Chiefdom> chiefdoms = List.of(buildChiefdom(10L, 100L));
+        when(chiefdomRepository.findAllById(List.of(10L))).thenReturn(chiefdoms);
+        // same district, different upazila
+        List<Village> villages = List.of(village(1L, 100L, 11L));
+        when(villageRepository.findByIdInAndIsDeletedAndIsActive(List.of(1L), false, true)).thenReturn(villages);
+
+        assertThrows(ForbiddenException.class, () -> geoScopeService.assertVillagesAccessible(List.of(1L)));
+    }
+
+    @Test
+    void assertVillagesAccessible_unrestrictedUserOrNoIds_readsNothing() {
+        UserContextDTO user = userWithRole(Constants.ROLE_SUPER_ADMIN);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+
+        geoScopeService.assertVillagesAccessible(List.of(1L));
+        geoScopeService.assertVillagesAccessible(null);
+        geoScopeService.assertVillagesAccessible(List.of());
+
+        Mockito.verifyNoInteractions(villageRepository);
+    }
+
     private UserContextDTO userWithRole(String roleName) {
         return userWithRoleAtLevel(roleName, geoScopeLevelFor(roleName));
     }
@@ -855,5 +948,40 @@ class GeoScopeServiceTest {
         District district = new District();
         district.setId(id);
         return district;
+    }
+
+    // ---- UHIS-3796: currentUserHasRole (Area Manager region-upload block) ----
+
+    @Test
+    void currentUserHasRole_trueWhenTheTokenHoldsTheRole() {
+        UserContextDTO user = userWithRole(Constants.ROLE_AREA_MANAGER);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+
+        assertTrue(geoScopeService.currentUserHasRole(Constants.ROLE_AREA_MANAGER));
+    }
+
+    @Test
+    void currentUserHasRole_trueWhenOnlyTheDatabaseHoldsTheRole() {
+        UserContextDTO user = userWithRole(Constants.ROLE_SUPER_ADMIN);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+        when(userRepository.existsByIdAndRoles_NameAndIsDeletedFalseAndIsActiveTrue(1L, Constants.ROLE_AREA_MANAGER))
+                .thenReturn(true);
+
+        assertTrue(geoScopeService.currentUserHasRole(Constants.ROLE_AREA_MANAGER));
+    }
+
+    @Test
+    void currentUserHasRole_falseWhenNeitherHoldsTheRole() {
+        UserContextDTO user = userWithRole(Constants.ROLE_SUPER_ADMIN);
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(user);
+
+        assertFalse(geoScopeService.currentUserHasRole(Constants.ROLE_AREA_MANAGER));
+    }
+
+    @Test
+    void currentUserHasRole_falseForAnAnonymousCaller() {
+        userContextHolderMock.when(UserContextHolder::getUserDto).thenReturn(null);
+
+        assertFalse(geoScopeService.currentUserHasRole(Constants.ROLE_AREA_MANAGER));
     }
 }

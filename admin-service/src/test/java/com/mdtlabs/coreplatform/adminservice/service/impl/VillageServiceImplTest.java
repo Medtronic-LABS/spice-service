@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
@@ -80,6 +81,9 @@ class VillageServiceImplTest {
 
     @InjectMocks
     private VillageServiceImpl villageService;
+
+    @Mock
+    private GeoScopeService geoScopeService;
 
     @BeforeEach
     void clearCache() {

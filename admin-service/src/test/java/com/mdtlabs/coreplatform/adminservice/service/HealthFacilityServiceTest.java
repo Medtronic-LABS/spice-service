@@ -1079,13 +1079,19 @@ class HealthFacilityServiceTest {
             request.setId(1L);
             request.setTenantId(1L);
             TestDataProvider.getHealthFacilityStaticMock();
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 1L, false, false))
+                .thenReturn(healthFacility);
             when(userServiceApiInterface.activateHealthFacilityUser(anyString(), anyString(), anyString(),
                 any(SearchRequestDTO.class))).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
             healthFacilityService.activateHealthFacility(request);
 
-            verify(userServiceApiInterface).activateHealthFacilityUser(anyString(), anyString(), anyString(), eq(request));
-            verify(healthFacilityTransactionalService).activateHealthFacility(request);
+            org.mockito.InOrder inOrder = Mockito.inOrder(geoScopeService, userServiceApiInterface,
+                healthFacilityTransactionalService);
+            inOrder.verify(geoScopeService).assertHealthFacilityAccessible(healthFacility);
+            inOrder.verify(userServiceApiInterface).activateHealthFacilityUser(anyString(), anyString(), anyString(), eq(request));
+            inOrder.verify(healthFacilityTransactionalService).activateHealthFacility(request);
         } finally {
             TestDataProvider.cleanUp();
         }
@@ -1099,12 +1105,17 @@ class HealthFacilityServiceTest {
             request.setId(1L);
             request.setTenantId(1L);
             TestDataProvider.getHealthFacilityStaticMock();
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 1L, false, true))
+                .thenReturn(healthFacility);
             when(userServiceApiInterface.deactivateHealthFacilityUser(anyString(), anyString(), anyString(),
                 any(SearchRequestDTO.class))).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
             healthFacilityService.deactivateHealthFacility(request);
 
-            org.mockito.InOrder inOrder = Mockito.inOrder(userServiceApiInterface, healthFacilityTransactionalService);
+            org.mockito.InOrder inOrder = Mockito.inOrder(geoScopeService, userServiceApiInterface,
+                healthFacilityTransactionalService);
+            inOrder.verify(geoScopeService).assertHealthFacilityAccessible(healthFacility);
             inOrder.verify(userServiceApiInterface).deactivateHealthFacilityUser(anyString(), anyString(), anyString(), eq(request));
             inOrder.verify(healthFacilityTransactionalService).deactivateHealthFacility(request);
         } finally {
@@ -1381,4 +1392,154 @@ class HealthFacilityServiceTest {
         }
     }
 
+
+    // ---- UHIS-3796: a District-scoped caller (DSO, HO, DM) can create and update facilities only in scope ----
+
+    @Test
+    void createHealthFacility_locationOutsideScope_isForbiddenAndNothingIsSaved() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getStaticMock();
+            HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+            org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+                    .assertDistrictAndChiefdomAccessible(any(), any());
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.createHealthFacility(requestDTO));
+            verify(healthFacilityRepository, never()).save(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void createHealthFacility_linkedUnionOutsideScope_isForbiddenAndNothingIsSaved() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getStaticMock();
+            HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+            requestDTO.setLinkedVillageIds(List.of(7L));
+            org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+                    .assertVillagesAccessible(List.of(7L));
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.createHealthFacility(requestDTO));
+            verify(healthFacilityRepository, never()).save(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void updateHealthFacility_linkedUnionOutsideScope_isForbiddenAndNothingIsSaved() {
+        HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+        requestDTO.setLinkedVillageIds(List.of(7L));
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(),
+                    requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+            org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+                    .assertVillagesAccessible(List.of(7L));
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.updateHealthFacility(requestDTO));
+            verify(healthFacilityRepository, never()).save(any());
+            verify(fhirServiceApiInterface, never()).updateOrganization(any(), any(), any(), any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    // ---- UHIS-3796: activate/deactivate check the facility's scope before user-service changes its users ----
+
+    @Test
+    void deactivateHealthFacility_facilityOutsideScope_isForbiddenBeforeUsersAreChanged() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getHealthFacilityStaticMock();
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(1L);
+            request.setTenantId(1L);
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 1L, false, true))
+                .thenReturn(healthFacility);
+            org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+                .assertHealthFacilityAccessible(healthFacility);
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.deactivateHealthFacility(request));
+            verify(userServiceApiInterface, never()).deactivateHealthFacilityUser(any(), any(), any(), any());
+            verify(healthFacilityTransactionalService, never()).deactivateHealthFacility(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void activateHealthFacility_facilityOutsideScope_isForbiddenBeforeUsersAreChanged() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getHealthFacilityStaticMock();
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(1L);
+            request.setTenantId(1L);
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 1L, false, false))
+                .thenReturn(healthFacility);
+            org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+                .assertHealthFacilityAccessible(healthFacility);
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.activateHealthFacility(request));
+            verify(userServiceApiInterface, never()).activateHealthFacilityUser(any(), any(), any(), any());
+            verify(healthFacilityTransactionalService, never()).activateHealthFacility(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void deactivateHealthFacility_unknownFacility_isNotFoundAndUserServiceIsNotCalled() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getHealthFacilityStaticMock();
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(1L);
+            request.setTenantId(2L);
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 2L, false, true))
+                .thenReturn(null);
+
+            assertThrows(DataNotFoundException.class, () -> healthFacilityService.deactivateHealthFacility(request));
+            verify(userServiceApiInterface, never()).deactivateHealthFacilityUser(any(), any(), any(), any());
+            verify(healthFacilityTransactionalService, never()).deactivateHealthFacility(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void activateHealthFacility_unknownFacility_isNotFoundAndUserServiceIsNotCalled() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getHealthFacilityStaticMock();
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(1L);
+            request.setTenantId(2L);
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 2L, false, false))
+                .thenReturn(null);
+
+            assertThrows(DataNotFoundException.class, () -> healthFacilityService.activateHealthFacility(request));
+            verify(userServiceApiInterface, never()).activateHealthFacilityUser(any(), any(), any(), any());
+            verify(healthFacilityTransactionalService, never()).activateHealthFacility(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getHealthFacilityById_facilityOutsideScope_isForbidden() {
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        when(healthFacilityRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(healthFacility);
+        org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+            .assertHealthFacilityAccessible(healthFacility);
+
+        assertThrows(ForbiddenException.class, () -> healthFacilityService.getHealthFacilityById(1L));
+    }
 }

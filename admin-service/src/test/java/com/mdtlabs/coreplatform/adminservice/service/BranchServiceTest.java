@@ -18,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.common.TestCommonMethods;
 import com.mdtlabs.coreplatform.adminservice.model.dto.BranchByRegionRequest;
 import com.mdtlabs.coreplatform.adminservice.repository.BranchRepository;
@@ -63,6 +64,9 @@ class BranchServiceTest {
 
     @InjectMocks
     BranchServiceImpl branchService;
+
+    @Mock
+    private GeoScopeService geoScopeService;
 
     @Mock
     BranchRepository branchRepository;

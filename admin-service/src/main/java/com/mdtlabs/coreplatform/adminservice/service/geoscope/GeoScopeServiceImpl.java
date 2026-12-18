@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.service.geoscope;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -14,6 +15,7 @@ import com.mdtlabs.coreplatform.adminservice.repository.UserChiefdomRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.UserDistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.UserDivisionRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.UserRepository;
+import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.ForbiddenException;
 import com.mdtlabs.coreplatform.commonservice.common.geoscope.GeoScope;
@@ -23,6 +25,7 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.Chiefdom;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.HealthFacility;
+import com.mdtlabs.coreplatform.commonservice.common.model.entity.Village;
 
 /**
  * Resolves allowed district/chiefdom IDs for AM/DM/HO from {@code user_chiefdom} and {@code user_district}.
@@ -38,19 +41,22 @@ public class GeoScopeServiceImpl implements GeoScopeService {
     private final ChiefdomRepository chiefdomRepository;
     private final DistrictRepository districtRepository;
     private final UserRepository userRepository;
+    private final VillageRepository villageRepository;
 
     public GeoScopeServiceImpl(UserChiefdomRepository userChiefdomRepository,
                                UserDistrictRepository userDistrictRepository,
                                UserDivisionRepository userDivisionRepository,
                                ChiefdomRepository chiefdomRepository,
                                DistrictRepository districtRepository,
-                               UserRepository userRepository) {
+                               UserRepository userRepository,
+                               VillageRepository villageRepository) {
         this.userChiefdomRepository = userChiefdomRepository;
         this.userDistrictRepository = userDistrictRepository;
         this.userDivisionRepository = userDivisionRepository;
         this.chiefdomRepository = chiefdomRepository;
         this.districtRepository = districtRepository;
         this.userRepository = userRepository;
+        this.villageRepository = villageRepository;
     }
 
     @Override
@@ -94,6 +100,17 @@ public class GeoScopeServiceImpl implements GeoScopeService {
     }
 
     @Override
+    public boolean currentUserHasRole(String roleName) {
+        UserContextDTO user = UserContextHolder.getUserDto();
+        if (user == null || user.getId() == null) {
+            return false;
+        }
+        boolean inToken = user.getRoles() != null
+                && user.getRoles().stream().anyMatch(role -> roleName.equalsIgnoreCase(role.getName()));
+        return inToken || userRepository.existsByIdAndRoles_NameAndIsDeletedFalseAndIsActiveTrue(user.getId(), roleName);
+    }
+
+    @Override
     public void applyHealthFacilityListScope(SearchRequestDTO request) {
         GeoScope scope = resolveForCurrentUser();
         if (!scope.isGeoScoped()) {
@@ -130,7 +147,49 @@ public class GeoScopeServiceImpl implements GeoScopeService {
 
     @Override
     public void assertDistrictAndChiefdomAccessible(Long districtId, Long chiefdomId) {
-        assertDistrictAndChiefdomAccessible(districtId, chiefdomId, resolveForCurrentUser());
+        GeoScope scope = resolveForCurrentUser();
+        assertDistrictAndChiefdomAccessible(districtId, chiefdomId, scope);
+        assertChiefdomInScopedDistricts(chiefdomId, scope);
+    }
+
+    /**
+     * A District- or Division-scoped check above looks at the district only, so a request pairing an assigned
+     * district with an upazila of another district would pass. This closes that gap for request ids.
+     */
+    private void assertChiefdomInScopedDistricts(Long chiefdomId, GeoScope scope) {
+        if (!scope.isGeoScoped() || scope.getScopeType() == GeoScope.ScopeType.CHIEFDOM || chiefdomId == null) {
+            return;
+        }
+        Chiefdom chiefdom = chiefdomRepository.findById(chiefdomId).orElse(null);
+        if (chiefdom == null || !scope.getDistrictIds().contains(chiefdom.getDistrictId())) {
+            throw new ForbiddenException(FORBIDDEN_ERROR_CODE);
+        }
+    }
+
+    @Override
+    public void assertVillagesAccessible(Collection<Long> villageIds) {
+        if (villageIds == null || villageIds.isEmpty()) {
+            return;
+        }
+        GeoScope scope = resolveForCurrentUser();
+        if (!scope.isGeoScoped()) {
+            return;
+        }
+        if (scope.hasNoAccess()) {
+            throw new ForbiddenException(FORBIDDEN_ERROR_CODE);
+        }
+        List<Long> ids = villageIds.stream().filter(Objects::nonNull).distinct().toList();
+        if (ids.isEmpty()) {
+            return;
+        }
+        boolean chiefdomScoped = scope.getScopeType() == GeoScope.ScopeType.CHIEFDOM;
+        for (Village village : villageRepository.findByIdInAndIsDeletedAndIsActive(ids, false, true)) {
+            boolean inScope = chiefdomScoped ? scope.getChiefdomIds().contains(village.getChiefdomId())
+                    : scope.getDistrictIds().contains(village.getDistrictId());
+            if (!inScope) {
+                throw new ForbiddenException(FORBIDDEN_ERROR_CODE);
+            }
+        }
     }
 
     private void assertDistrictAndChiefdomAccessible(Long districtId, Long chiefdomId, GeoScope scope) {

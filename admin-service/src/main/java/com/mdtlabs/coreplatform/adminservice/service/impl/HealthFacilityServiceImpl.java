@@ -143,6 +143,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         Long districtId = request.getDistrict() != null ? request.getDistrict().getId() : null;
         Long chiefdomId = request.getChiefdom() != null ? request.getChiefdom().getId() : null;
         geoScopeService.assertDistrictAndChiefdomAccessible(districtId, chiefdomId);
+        geoScopeService.assertVillagesAccessible(request.getLinkedVillageIds());
         List<Village> villages = villageRepository.findByIdInAndIsDeletedAndIsActive(request.getLinkedVillageIds(), false, true);
         List<Long> workflowIds = new ArrayList<>();
         workflowIds.addAll(request.getClinicalWorkflowIds());
@@ -234,6 +235,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         geoScopeService.assertHealthFacilityAccessible(healthFacility);
         mapper.map(request, healthFacility);
         assertUpdatedDistrictAndChiefdomAccessible(request, healthFacility);
+        geoScopeService.assertVillagesAccessible(request.getLinkedVillageIds());
         validateRemovedLinkedVillages(healthFacility.getId(), request.getLinkedVillageIds(), request.getTenantId());
         applyLinkedVillagesToHealthFacility(request, healthFacility);
         applyWorkflowsToHealthFacility(request, healthFacility);
@@ -597,6 +599,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     @Override
     public void deactivateHealthFacility(SearchRequestDTO request) {
         assertCallerCanModifyHealthFacility();
+        assertFacilityInScopeBeforeUserHop(request, true);
         userServiceApiInterface.deactivateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
         healthFacilityTransactionalService.deactivateHealthFacility(request);
@@ -667,6 +670,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     @Override
     public void activateHealthFacility(SearchRequestDTO request) {
         assertCallerCanModifyHealthFacility();
+        assertFacilityInScopeBeforeUserHop(request, false);
         userServiceApiInterface.activateHealthFacilityUser(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
         healthFacilityTransactionalService.activateHealthFacility(request);
@@ -786,7 +790,34 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         if (Objects.isNull(id) || Constants.LONG_ZERO.equals(id)) {
             throw new BadRequestException(1002);
         }
-        return HealthFacilityInitializer.initialize(healthFacilityRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(id));
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(id);
+        // UHIS-3796: a geo-scoped caller (DSO, HO, DM, AM) may read only a facility in its own area. The user-service
+        // hops that call this forward the caller's token, and in those flows the facility is in the caller's area.
+        geoScopeService.assertHealthFacilityAccessible(healthFacility);
+        return HealthFacilityInitializer.initialize(healthFacility);
+    }
+
+    /**
+     * <p>
+     * UHIS-3796: activate and deactivate first call user-service, which changes the facility's users in its own
+     * transaction, and only then update the facility here. The scope check in {@link HealthFacilityTransactionalService}
+     * therefore ran too late: for a facility outside the caller's area the users were already changed when the 403
+     * came back. Check the facility before that call instead, and refuse an id and tenant id that do not match a
+     * facility, so user-service is never asked to act on one.
+     * </p>
+     *
+     * @param request  the activate or deactivate request (facility id and tenant id)
+     * @param isActive the state the facility must be in now: {@code true} to deactivate, {@code false} to activate
+     * @throws DataNotFoundException if no such facility is in that state
+     * @throws ForbiddenException    if the facility is outside the caller's area
+     */
+    private void assertFacilityInScopeBeforeUserHop(SearchRequestDTO request, boolean isActive) {
+        HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
+                request.getId(), request.getTenantId(), false, isActive);
+        if (Objects.isNull(healthFacility)) {
+            throw new DataNotFoundException(27007);
+        }
+        geoScopeService.assertHealthFacilityAccessible(healthFacility);
     }
 
 

@@ -6,6 +6,8 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,6 +31,14 @@ public final class XlsxTestFiles {
     private static final String REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private static final String PKG_REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships";
     private static final int LETTERS = 26;
+    /**
+     * A fixed last-modified time for every zip entry. {@link ZipEntry} otherwise stamps the time of writing, which
+     * a zip stores with two-second resolution, so two workbooks written from the same rows were byte-identical only
+     * when both writes fell inside the same two-second slot. Tests that fingerprint an upload by its bytes then
+     * failed intermittently, more often on a slow CI agent.
+     */
+    private static final long FIXED_ENTRY_TIME =
+            LocalDateTime.of(2020, 1, 1, 0, 0).toInstant(ZoneOffset.UTC).toEpochMilli();
 
     private XlsxTestFiles() {
     }
@@ -70,7 +80,7 @@ public final class XlsxTestFiles {
         Map<String, Integer> strings = new LinkedHashMap<>();
         try (OutputStream file = Files.newOutputStream(out); ZipOutputStream zip = new ZipOutputStream(file)) {
             writeCommonParts(zip, !inline, 1);
-            zip.putNextEntry(new ZipEntry("xl/worksheets/sheet1.xml"));
+            zip.putNextEntry(entry("xl/worksheets/sheet1.xml"));
             writeText(zip, XML_HEADER + "<worksheet xmlns=\"" + MAIN_NS + "\"><sheetData>");
             int rowNumber = 0;
             while (rows.hasNext()) {
@@ -80,7 +90,7 @@ public final class XlsxTestFiles {
             writeText(zip, "</sheetData></worksheet>");
             zip.closeEntry();
             if (!inline) {
-                zip.putNextEntry(new ZipEntry("xl/sharedStrings.xml"));
+                zip.putNextEntry(entry("xl/sharedStrings.xml"));
                 writeText(zip, XML_HEADER + "<sst xmlns=\"" + MAIN_NS + "\" count=\"" + strings.size()
                         + "\" uniqueCount=\"" + strings.size() + "\">");
                 for (String value : strings.keySet()) {
@@ -155,8 +165,15 @@ public final class XlsxTestFiles {
                 + "</styleSheet>");
     }
 
+    /** A zip entry with a fixed timestamp, so the same rows always produce the same bytes. */
+    private static ZipEntry entry(String name) {
+        ZipEntry entry = new ZipEntry(name);
+        entry.setTime(FIXED_ENTRY_TIME);
+        return entry;
+    }
+
     private static void putEntry(ZipOutputStream zip, String name, String content) throws IOException {
-        zip.putNextEntry(new ZipEntry(name));
+        zip.putNextEntry(entry(name));
         writeText(zip, content);
         zip.closeEntry();
     }

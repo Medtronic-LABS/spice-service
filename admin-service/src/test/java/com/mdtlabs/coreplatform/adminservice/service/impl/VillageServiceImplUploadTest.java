@@ -53,6 +53,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.zaxxer.hikari.HikariDataSource;
 
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RegionUploadResult;
 import com.mdtlabs.coreplatform.adminservice.repository.ChiefdomRepository;
@@ -97,6 +98,9 @@ class VillageServiceImplUploadTest {
 
     @InjectMocks
     private VillageServiceImpl villageService;
+
+    @Mock
+    private GeoScopeService geoScopeService;
 
     @Mock
     private VillageRepository villageRepository;

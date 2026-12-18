@@ -32,6 +32,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.repository.CountryRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
@@ -57,6 +58,9 @@ class VillageServiceImplDownloadTest {
 
     @InjectMocks
     private VillageServiceImpl villageService;
+
+    @Mock
+    private GeoScopeService geoScopeService;
 
     @Mock
     private VillageRepository villageRepository;
