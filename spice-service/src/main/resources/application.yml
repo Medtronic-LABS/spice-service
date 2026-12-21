@@ -15,6 +15,16 @@ spring:
       name: spice-service
    main:
       allow-bean-definition-overriding: true
+   cloud:
+      openfeign:
+         client:
+            config:
+               # The Tele Support KPIs are fetched after the FHIR counts on /screening/dashboard-count. A short
+               # timeout keeps a slow report DB from holding the dashboard for the global 300 s; on a timeout the
+               # KPI values are returned as null (UHIS-3838). Milliseconds; overrides app.connectionTimeOut/readTimeOut.
+               cfr-service:
+                  connect-timeout: ${CFR_SERVICE_CONNECT_TIMEOUT_MS:2000}
+                  read-timeout: ${CFR_SERVICE_READ_TIMEOUT_MS:5000}
    datasource:
       driver-class-name: org.postgresql.Driver
       url: ${DATABASE_URL}
@@ -112,6 +122,8 @@ app:
      enabled: ${APP_FEATURES:}
    notification-service: ${NOTIFICATION_SERVICE}
    offline-service: ${OFFLINE_SERVICE}
+   # cfr-service base URL: Tele Support KPIs on /screening/dashboard-count (UHIS-3838).
+   cfr-service: ${CFR_SERVICE}
    enable-red-risk-notification: ${ENABLE_RED_RISK_NOTIFICATION:true}
    allowed-origins: ${ALLOWED_ORIGINS:*}
    domain-name: ${DOMAIN_NAME}

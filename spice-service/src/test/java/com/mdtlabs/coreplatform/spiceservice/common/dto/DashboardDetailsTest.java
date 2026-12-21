@@ -79,4 +79,37 @@ class DashboardDetailsTest {
         Assertions.assertEquals(0, json.get("diabetesOnly").asLong());
         Assertions.assertEquals(0, json.get("hypertensionAndDiabetes").asLong());
     }
+
+    @Test
+    void kpisAreSerializedAsAListOfLabelledCards() {
+        DashboardDetails details = new DashboardDetails();
+        details.setKpis(java.util.List.of(new DashboardKpiDTO("total_calls", "Total Calls", "মোট কল", "50")));
+
+        JsonNode json = JsonMapper.builder().build().valueToTree(details);
+
+        Assertions.assertEquals("total_calls", json.get("kpis").get(0).get("key").asString());
+        Assertions.assertEquals("50", json.get("kpis").get(0).get("value").asString());
+    }
+
+    @Test
+    void kpisAreNullUntilSet() {
+        Assertions.assertNull(new DashboardDetails().getKpis());
+    }
+
+    @Test
+    void fieldsKeepTheOldOrderWithKpisLastEvenWhenTheMapperSortsAlphabetically() throws Exception {
+        DashboardDetails details = new DashboardDetails();
+        details.setKpis(java.util.List.of(new DashboardKpiDTO("medical_review", "Follow-up", "ফলো-আপ", "4")));
+        JsonMapper sortingMapper = JsonMapper.builder()
+                .enable(tools.jackson.databind.MapperFeature.SORT_PROPERTIES_ALPHABETICALLY).build();
+
+        JsonNode json = sortingMapper.valueToTree(details);
+
+        Assertions.assertEquals(java.util.List.of("screened", "assessed", "registered", "referred", "dispensed",
+                "investigated", "nutritionistLifestyleCount", "psychologicalNotesCount", "medicalReview",
+                "hypertensionOnly", "diabetesOnly", "hypertensionAndDiabetes", "kpis"),
+                java.util.List.copyOf(json.propertyNames()));
+        Assertions.assertEquals(java.util.List.of("key", "en", "bn", "value"),
+                java.util.List.copyOf(json.get("kpis").get(0).propertyNames()));
+    }
 }

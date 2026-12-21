@@ -1,6 +1,9 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.Data;
 
 /**
@@ -11,6 +14,9 @@ import lombok.Data;
  * @author shrikanth Created on September 17, 2024.
  */
 @Data
+@JsonPropertyOrder({"screened", "assessed", "registered", "referred", "dispensed", "investigated",
+        "nutritionistLifestyleCount", "psychologicalNotesCount", "medicalReview", "hypertensionOnly", "diabetesOnly",
+        "hypertensionAndDiabetes", "kpis"})
 public class DashboardDetails {
 
     private long screened;
@@ -54,4 +60,12 @@ public class DashboardDetails {
      */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     private Long hypertensionAndDiabetes = 0L;
+
+    /**
+     * The dashboard cards with their English and Bangla labels (UHIS-3838): Follow-up ({@link #medicalReview}),
+     * Registered and the three diagnosis counts, repeated with the same values, then the nine Tele Support KPIs.
+     * Filled for the Tele Support roles (Nurse, HE, CHCP, SK and both Tele Counsellors), {@code null} for every
+     * other role.
+     */
+    private List<DashboardKpiDTO> kpis;
 }

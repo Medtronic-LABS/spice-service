@@ -4,6 +4,7 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.SelectedAppTypeContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
+import com.mdtlabs.coreplatform.spiceservice.apiinterface.CfrServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
@@ -43,6 +44,9 @@ class ScreeningServiceTest {
 
     @Mock
     FhirServiceApiInterface fhirServiceApiInterface;
+
+    @Mock
+    CfrServiceApiInterface cfrServiceApiInterface;
 
     @Mock
     CommunityChiefdomVillageResolver communityChiefdomVillageResolver;
