@@ -95,12 +95,12 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     String GET_VILLAGES_BY_COUNTRY_ID = SELECTION_PARAMS_FOR_VILLAGE + GET_REGION_DETAILS_QUERY_JOIN + "WHERE country.id=:countryId";
 
     String GET_REGION_DETAILS_BY_SEARCH = SELECTION_PARAMS + GET_REGION_DETAILS_QUERY_JOIN + "WHERE country.id=:countryId"
-            + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR "
-            + " lower(division.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR lower(division.code) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR "
-            + " lower(chiefdom.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR "
-            + "lower(district.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR "
-            + "lower(village.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') OR "
-            + "lower(sub_village.name) LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%')))"
+            + " AND (:searchTerm is null OR (lower(country.name) LIKE CONCAT('%',lower(cast(:searchTerm as text)),'%') OR "
+            + " lower(division.name) LIKE CONCAT('%',lower(cast(:searchTerm as text)),'%') OR lower(division.code) LIKE CONCAT('%',lower(cast(:searchTerm as text)),'%') OR "
+            + " lower(chiefdom.name) LIKE CONCAT('%',lower(cast(:searchTerm as text)),'%') OR "
+            + "lower(district.name) LIKE CONCAT('%',lower(cast(:searchTerm as text)),'%') OR "
+            + "lower(village.name) LIKE CONCAT('%',lower(cast(:searchTerm as text)),'%') OR "
+            + "lower(sub_village.name) LIKE CONCAT('%',lower(cast(:searchTerm as text)),'%')))"
             // Optional request filters. A boolean flag gates each IN clause because binding a null or
             // empty list into a native IN (...) is not portable; the service passes a placeholder list
             // with the flag set to false when a filter is not requested.
