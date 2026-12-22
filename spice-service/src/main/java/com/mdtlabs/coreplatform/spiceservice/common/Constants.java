@@ -248,6 +248,7 @@ public class Constants {
     public static final String META_FREQUENCY = "Frequency";
     public static final String META_FREQUENCY_TYPE = "FrequencyType";
     public static final String META_DOSAGE_FREQUENCY = "DosageFrequency";
+    public static final List<String> DEFAULT_DOSAGE_FREQUENCIES = List.of("OD", "BD", "TDS");
     public static final String META_MODEL_QUESTIONS = "ModelQuestions";
     public static final String META_SIDE_MENU = "SideMenu";
     public static final String META_MESSAGE = "Messages";

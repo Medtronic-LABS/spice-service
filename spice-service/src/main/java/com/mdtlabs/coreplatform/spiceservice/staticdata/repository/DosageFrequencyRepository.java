@@ -21,18 +21,19 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.DosageFrequency;
 public interface DosageFrequencyRepository extends JpaRepository<DosageFrequency, Long> {
 
     /**
-	 * Gets Complication entity list by isDeleted and isActive fields.
-	 *
-	 * @return List of Complication entities.
-	 */
-	List<DosageFrequency> findByIsDeletedFalseAndIsActiveTrue();
-
-
-    /**
      * Finds all dosage frequency by isActive and isDeleted.
      *
      * @return List of dosage frequency
      */
     List<DosageFrequency> findAllByIsActiveTrueAndIsDeletedFalse();
+
+    /**
+     * Finds active, non-deleted dosage frequencies whose name is in the given list,
+     * ordered by display order (e.g. OD, BD, TDS).
+     *
+     * @param names list of dosage frequency names to include
+     * @return List of dosage frequency ordered by display order
+     */
+    List<DosageFrequency> findByNameInAndIsActiveTrueAndIsDeletedFalseOrderByDisplayOrderAsc(List<String> names);
 
 }

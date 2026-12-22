@@ -2012,7 +2012,8 @@ public class StaticDataServiceImpl implements StaticDataService {
         metas.put(Constants.META_DOSAGE_FORM, modelMapper.map(dosageForms, new TypeToken<List<MetaDataDTO>>() {
         }.getType()));
 
-        List<DosageFrequency> dosageFrequencies = dosageFrequencyRepository.findByIsDeletedFalseAndIsActiveTrue();
+        List<DosageFrequency> dosageFrequencies = dosageFrequencyRepository
+                .findByNameInAndIsActiveTrueAndIsDeletedFalseOrderByDisplayOrderAsc(Constants.DEFAULT_DOSAGE_FREQUENCIES);
         metas.put(Constants.META_DOSAGE_FREQUENCY,
                 modelMapper.map(dosageFrequencies, new TypeToken<List<MetaDataDTO>>() {
                 }.getType()));
