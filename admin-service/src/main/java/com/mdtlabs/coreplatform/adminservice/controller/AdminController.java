@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityUpdateRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
@@ -298,8 +299,8 @@ public class AdminController {
      * @return A {@link SuccessResponse<HealthFacility>} indicating the successful update of the health facility.
      */
     @PutMapping("/healthfacility/update")
-    public SuccessResponse<HealthFacility> updateHealthFacility(@RequestBody HealthFacilityRequestDTO request) {
-        healthFacilityService.updateHealthFacility(request);
+    public SuccessResponse<HealthFacility> updateHealthFacility(@RequestBody HealthFacilityUpdateRequestDTO request) {
+        healthFacilityService.updateHealthFacility(request, request.getUnselectedItems());
         return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_UPDATE, HttpStatus.OK);
     }
 

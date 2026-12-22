@@ -1,7 +1,6 @@
 package com.mdtlabs.coreplatform.spiceservice.staticdata.service.impl;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -10,6 +9,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.FormMetaUi;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.FormMetaUiRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.FormMetaService;
 import com.mdtlabs.coreplatform.spiceservice.common.CommonUtil;
+import com.mdtlabs.coreplatform.spiceservice.common.ConfigVersionService;
 
 
 /**
@@ -25,15 +25,24 @@ public class FormMetaServiceImpl implements FormMetaService {
 
     private final FormMetaUiRepository formMetaUiRepository;
 
+    private final ConfigVersionService configVersionService;
+
+    /** UHIS-3200: used only while config.version.enabled is on; reloads when config:version moves. */
+    private final ConfigVersionService.Cache<List<FormMetaUi>> formMetaUis = new ConfigVersionService.Cache<>();
+
     @Autowired
-    public FormMetaServiceImpl(FormMetaUiRepository formMetaUiRepository) {
+    public FormMetaServiceImpl(FormMetaUiRepository formMetaUiRepository, ConfigVersionService configVersionService) {
         this.formMetaUiRepository = formMetaUiRepository;
+        this.configVersionService = configVersionService;
     }
 
     /**
      * {@inheritDoc}
      */
     public List<FormMetaUi> getMetaForms() {
+        if (configVersionService.isEnabled()) {
+            return formMetaUis.get(configVersionService, formMetaUiRepository::findByIsDeletedFalseAndIsActiveTrue);
+        }
         if (CommonUtil.getCommonListsInstance().getFormMetaUis().isEmpty()) {
             CommonUtil.getCommonListsInstance().setFormMetaUis(formMetaUiRepository.findByIsDeletedFalseAndIsActiveTrue());
         }
@@ -44,10 +53,6 @@ public class FormMetaServiceImpl implements FormMetaService {
      * {@inheritDoc}
      */
     public FormMetaUi getMetaForms(String formName) {
-        if (CommonUtil.getCommonListsInstance().getFormMetaUis().isEmpty()) {
-            CommonUtil.getCommonListsInstance().setFormMetaUis(formMetaUiRepository.findByIsDeletedFalseAndIsActiveTrue());
-        }
-        Optional<FormMetaUi> formMetaUiOptional = CommonUtil.getCommonListsInstance().getFormMetaUis().stream().filter(obj -> formName.equals(obj.getFormName())).findFirst();
-        return formMetaUiOptional.isPresent()? formMetaUiOptional.get() : null;
+        return getMetaForms().stream().filter(obj -> formName.equals(obj.getFormName())).findFirst().orElse(null);
     }
 }

@@ -3,6 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.model.dto;
 import java.util.List;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.CultureDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserResponseDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.VillageDTO;
@@ -62,6 +63,10 @@ public class HealthFacilityDTO {
     private Culture culture;
 
     private boolean isActive;
+
+    /** The KPIs and service recipients of the facility's workflows, only in the details of one facility (UHIS-3825). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private List<WorkflowItemDTO> workflowItems;
 
     public CultureDTO getCulture() {
         if (!Objects.isNull(this.culture)) {

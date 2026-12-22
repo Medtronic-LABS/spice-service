@@ -509,4 +509,12 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      */
     @Query(value = GET_LINKED_VILLAGE_IDS_BY_TENANT_IDS)
     List<Long> findLinkedVillageIdsByTenantIds(@Param(Constants.TENANT_IDS) List<Long> tenantIds);
+
+    /** Ids of the clinical workflows ticked for a facility. */
+    @Query("select w.id from HealthFacility h join h.clinicalWorkflows w where h.id = :id")
+    Set<Long> findClinicalWorkflowIds(@Param("id") Long id);
+
+    /** Ids of the customized workflows ticked for a facility. */
+    @Query("select w.id from HealthFacility h join h.customizedWorkflows w where h.id = :id")
+    Set<Long> findCustomizedWorkflowIds(@Param("id") Long id);
 }

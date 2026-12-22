@@ -57,4 +57,8 @@ public class EncounterDetailsDTO {
     /** Clinical labels from mobile; stored on Encounter as FHIR extensions. */
     private List<String> customStatus;
 
+    /**
+     * UHIS-3826 (WB1-B8): the forms and versions this record was captured on; optional (null from older apps).
+     */
+    private List<FormVersionRefDTO> formVersions;
 }

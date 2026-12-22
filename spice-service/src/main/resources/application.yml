@@ -145,6 +145,12 @@ app:
          lost-to: ${LOST_TO_RETRY_ATTEMPTS:3}
          red-risk: ${RED_RISK_RETRY_ATTEMPTS:3}
 
+# Workflow Builder V1 (UHIS-3819..3828) is switched on with config.version.enabled (CONFIG_VERSION_ENABLED): a publish
+# reaches running phones only through the config version. Off: the builder APIs answer 404 and the Clinical Forms
+# screen saves forms directly, as before. The edit policy says what a draft may change.
+workflow-builder:
+  edit-policy: ${WORKFLOW_BUILDER_EDIT_POLICY:v1}
+
 cloud:
   aws:
     region:
@@ -185,3 +191,8 @@ management:
 info:
   git:
     commit: ${GIT_COMMIT:unknown}
+
+config:
+  version:
+    # UHIS-3192: Redis config:version cache invalidation. Off by default; off = caches never invalidate (legacy behaviour).
+    enabled: ${CONFIG_VERSION_ENABLED:false}

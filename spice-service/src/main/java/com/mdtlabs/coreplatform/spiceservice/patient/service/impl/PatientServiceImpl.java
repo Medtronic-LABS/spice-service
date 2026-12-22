@@ -84,6 +84,8 @@ import com.mdtlabs.coreplatform.spiceservice.patient.service.CommunityChiefdomVi
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientService;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.TeleSupportFacilityFilter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import com.mdtlabs.coreplatform.spiceservice.patienttransfer.repository.PatientTransferRepository;
@@ -171,6 +173,14 @@ public class PatientServiceImpl implements PatientService {
         this.userServiceApiInterface = userServiceApiInterface;
         this.staticDataService = staticDataService;
         this.communityChiefdomVillageResolver = communityChiefdomVillageResolver;
+    }
+
+    /** Tele support on or off per facility (PRD UC-09); absent in tests that do not need it. */
+    private TeleSupportFacilityFilter teleSupportFilter;
+
+    @Autowired(required = false)
+    void setTeleSupportFilter(TeleSupportFacilityFilter teleSupportFilter) {
+        this.teleSupportFilter = teleSupportFilter;
     }
 
     /**
@@ -540,6 +550,10 @@ public class PatientServiceImpl implements PatientService {
      */
     @Override
     public ResponseListDTO<FollowUpListDTO> getFollowUpListByUnionIds(PatientRequestDTO patientRequestDTO) {
+        if (!isTeleSupportListOnForUser(patientRequestDTO.getFollowUpType())) {
+            // The user's own facility has this tele support list unchecked (PRD UC-09): nothing to show, FHIR is not asked.
+            return new ResponseListDTO<>(new ArrayList<>(), 0L);
+        }
         applyFollowUpGeographicScope(patientRequestDTO);
         parseDaysSinceLastCallFilter(daysSinceLastCallFrom(patientRequestDTO));
 
@@ -730,6 +744,34 @@ public class PatientServiceImpl implements PatientService {
         if (!upazilaIds.isEmpty() && isUnionBasedFollowUp(patientRequestDTO.getFollowUpType())) {
             applyUpazilaUnionScope(patientRequestDTO, upazilaIds);
         }
+    }
+
+    /**
+     * PRD UC-09 (Selva, 16 Dec 2026): a facility's tele support choice is about the users of that facility, never about
+     * which patients they see. So a list is off for a user whose own facility has no active item covering it; the
+     * patients in the list are chosen exactly as without the Workflow Builder. A user who is not under a facility
+     * (a country or region level telecounselor) has no facility choice, so nothing is hidden for them.
+     */
+    private boolean isTeleSupportListOnForUser(String followUpType) {
+        if (Objects.isNull(teleSupportFilter)) {
+            return true;
+        }
+        List<TeleSupportFacilityFilter.Item> items = teleSupportFilter.itemsCovering(followUpType);
+        if (items.isEmpty()) {
+            return true;
+        }
+        Long tenantId = resolveTenantId();
+        if (Objects.isNull(tenantId)) {
+            return true;
+        }
+        HealthFacility healthFacility;
+        try {
+            healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), tenantId, tenantId);
+        } catch (RuntimeException _) {
+            // the user's tenant is not a health facility (country or region level user)
+            return true;
+        }
+        return Objects.isNull(healthFacility) || !teleSupportFilter.isListOff(items, healthFacility.getId());
     }
 
     private boolean isUnionBasedFollowUp(String followUpType) {

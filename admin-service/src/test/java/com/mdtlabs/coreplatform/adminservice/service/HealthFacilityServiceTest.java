@@ -42,6 +42,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import com.mdtlabs.coreplatform.adminservice.util.FacilityWorkflowAuditLogger;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
@@ -55,12 +56,12 @@ import com.mdtlabs.coreplatform.adminservice.repository.UserRepository;
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.util.ConfigVersionService;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityTransactionalService;
 import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
-import com.mdtlabs.coreplatform.adminservice.service.SimpleAppFacilityRegistrationService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
@@ -90,6 +91,15 @@ class HealthFacilityServiceTest {
     
     @InjectMocks
     HealthFacilityServiceImpl healthFacilityService;
+
+    @Mock
+    ConfigVersionService configVersionService;
+
+    @Mock
+    FacilityWorkflowItemService facilityWorkflowItemService;
+
+    @Mock
+    FacilityWorkflowAuditLogger facilityWorkflowAuditLogger;
 
     @Mock
     UserServiceApiInterface userServiceApiInterface;
@@ -303,6 +313,84 @@ class HealthFacilityServiceTest {
         } finally {
             TestDataProvider.cleanUp();
         }
+    }
+
+    private HealthFacilityRequestDTO stubbedUpdate(List<Long> workflowIds) {
+        HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+        requestDTO.setClinicalWorkflowIds(workflowIds);
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+        when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
+        when(userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(new ResponseEntity<>(Boolean.TRUE, HttpStatus.CREATED));
+        when(fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
+        return requestDTO;
+    }
+
+    @Test
+    void changingTheTickedWorkflowsBumpsTheVersionAfterTheSave() {
+        HealthFacilityRequestDTO requestDTO = stubbedUpdate(List.of(21L, 22L));
+        when(healthFacilityRepository.findClinicalWorkflowIds(any())).thenReturn(Set.of(21L, 22L, 23L), Set.of(21L, 22L));
+
+        healthFacilityService.updateHealthFacility(requestDTO);
+
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(healthFacilityRepository, configVersionService);
+        order.verify(healthFacilityRepository).save(any(HealthFacility.class));
+        order.verify(configVersionService).bump();
+        // findClinicalWorkflowIds returns before then after; customized ids are empty in this stub
+        org.mockito.Mockito.verify(facilityWorkflowAuditLogger).workflowsChanged(any(),
+                org.mockito.ArgumentMatchers.eq(Set.of(21L, 22L, 23L)), org.mockito.ArgumentMatchers.eq(Set.of(21L, 22L)));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void anEditThatLeavesTheTickedWorkflowsAloneDoesNotBump() {
+        HealthFacilityRequestDTO requestDTO = stubbedUpdate(List.of(21L, 22L));
+        when(healthFacilityRepository.findClinicalWorkflowIds(any())).thenReturn(Set.of(21L, 22L));
+
+        healthFacilityService.updateHealthFacility(requestDTO);
+
+        org.mockito.Mockito.verify(configVersionService, org.mockito.Mockito.never()).bump();
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void uncheckingAKpiBumpsTheVersionThoughTheWorkflowsAreTheSame() {
+        HealthFacilityRequestDTO requestDTO = stubbedUpdate(List.of(21L, 22L));
+        when(healthFacilityRepository.findClinicalWorkflowIds(any())).thenReturn(Set.of(21L, 22L));
+        when(facilityWorkflowItemService.save(any(), org.mockito.ArgumentMatchers.eq(List.of("ncd.kpi.linkage")), any())).thenReturn(true);
+
+        healthFacilityService.updateHealthFacility(requestDTO, List.of("ncd.kpi.linkage"));
+
+        org.mockito.Mockito.verify(configVersionService).bump();
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void aRefusedItemStopsTheUpdateBeforeAnythingIsSaved() {
+        HealthFacilityRequestDTO requestDTO = stubbedUpdate(List.of(21L));
+        org.mockito.Mockito.doThrow(new BadRequestException(20004)).when(facilityWorkflowItemService).validate(any(), any());
+
+        List<String> unknown = List.of("nope");
+        assertThrows(BadRequestException.class, () -> healthFacilityService.updateHealthFacility(requestDTO, unknown));
+
+        org.mockito.Mockito.verify(healthFacilityRepository, org.mockito.Mockito.never()).save(any());
+        org.mockito.Mockito.verifyNoInteractions(fhirServiceApiInterface);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void aRequestWithoutWorkflowsDoesNotLookThemUpOrBump() {
+        HealthFacilityRequestDTO requestDTO = stubbedUpdate(List.of());
+
+        healthFacilityService.updateHealthFacility(requestDTO);
+
+        org.mockito.Mockito.verify(healthFacilityRepository, org.mockito.Mockito.never()).findClinicalWorkflowIds(any());
+        org.mockito.Mockito.verify(configVersionService, org.mockito.Mockito.never()).bump();
+        org.mockito.Mockito.verifyNoInteractions(facilityWorkflowAuditLogger);
+        TestDataProvider.cleanUp();
     }
 
     @Test

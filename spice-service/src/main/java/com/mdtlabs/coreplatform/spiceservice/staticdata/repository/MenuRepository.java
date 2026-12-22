@@ -48,5 +48,14 @@ public interface MenuRepository extends JpaRepository<Menu, Long> {
      */
     @Query(value = GET_MENU, nativeQuery = true)
     List<Menu> getMenuByRole(@Param("name") String name, @Param("countryId") Long countryId, @Param("appType") String appType);
+
+    /** The row the menu admin API upserts: same key as uq_menu_role_country_app_types (UHIS-3208), NULL country = 0. */
+    String GET_MENU_FOR_UPSERT = "SELECT * FROM Menu WHERE role_name = :name AND COALESCE(country_id, 0) = COALESCE(:countryId, 0) "
+            + "AND app_types = ARRAY[CAST(:appType AS varchar)] AND is_deleted = false";
+
+    @Query(value = GET_MENU_FOR_UPSERT, nativeQuery = true)
+    Menu findForUpsert(@Param("name") String name, @Param("countryId") Long countryId, @Param("appType") String appType);
+
+    boolean existsByRoleNameAndIsDeletedFalse(String roleName);
     
 }

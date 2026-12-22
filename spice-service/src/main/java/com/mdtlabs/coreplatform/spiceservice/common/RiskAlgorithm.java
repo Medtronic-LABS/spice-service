@@ -7,6 +7,9 @@ import com.mdtlabs.coreplatform.spiceservice.symptom.service.SymptomService;
 
 import org.springframework.stereotype.Component;
 
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.RiskBandService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.RiskBands;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -29,9 +32,22 @@ public class RiskAlgorithm {
 
     private final SymptomService symptomService;
 
-    public RiskAlgorithm(StaticDataService staticDataService, SymptomService symptomService) {
+    private final RiskBandService riskBandService;
+
+    public RiskAlgorithm(StaticDataService staticDataService, SymptomService symptomService,
+                         RiskBandService riskBandService) {
         this.staticDataService = staticDataService;
         this.symptomService = symptomService;
+        this.riskBandService = riskBandService;
+    }
+
+    /** UHIS-3413: the thresholds in force for a domain; the built-in values when there is no store (tests, older data). */
+    private Map<String, Object> bands(String domain) {
+        return Objects.isNull(riskBandService) ? RiskBands.defaults(domain) : riskBandService.effective(domain);
+    }
+
+    private static double band(Map<String, Object> bands, String key) {
+        return ((Number) bands.get(key)).doubleValue();
     }
 
     /**
@@ -92,26 +108,33 @@ public class RiskAlgorithm {
         if (Objects.isNull(glucoseValue)) {
             return null;
         }
-        if ((glucoseType.equals(Constants.FBS) && (glucoseValue >= 4.4 && glucoseValue <= 7.2))
-                || (glucoseType.equals(Constants.RBS) && (glucoseValue >= 4.4 && glucoseValue <= 9.9))) {
+        Map<String, Object> g = bands(RiskBands.GLUCOSE);
+        double hypoglycemia = band(g, "hypoglycemia");
+        double lowFrom = band(g, "serverLowFrom");
+        double moderateFrom = band(g, "moderateFrom");
+        double higherModerateFrom = band(g, "higherModerateFrom");
+        double highAbove = band(g, "highAbove");
+        if ((glucoseType.equals(Constants.FBS) && (glucoseValue >= lowFrom && glucoseValue <= band(g, "serverFbsLowTo")))
+                || (glucoseType.equals(Constants.RBS) && (glucoseValue >= lowFrom && glucoseValue <= band(g, "serverRbsLowTo")))) {
             riskLevel = Constants.LOW;
         }
 
-        if (((glucoseType.equals(Constants.FBS) && ((glucoseValue >= 7.3 && glucoseValue <= 13.9) || (glucoseValue >= 3.9 && glucoseValue <= 4.4)))
-                || (glucoseType.equals(Constants.RBS) && ((glucoseValue >= 10 && glucoseValue <= 13.9)
-                || (glucoseValue >= 3.9 && glucoseValue <= 4.4)))) && !isRedRiskSymptoms) {
+        if (((glucoseType.equals(Constants.FBS) && ((glucoseValue >= band(g, "serverFbsRaisedFrom") && glucoseValue <= moderateFrom)
+                || (glucoseValue >= hypoglycemia && glucoseValue <= lowFrom)))
+                || (glucoseType.equals(Constants.RBS) && ((glucoseValue >= band(g, "serverRbsRaisedFrom") && glucoseValue <= moderateFrom)
+                || (glucoseValue >= hypoglycemia && glucoseValue <= lowFrom)))) && !isRedRiskSymptoms) {
             riskLevel = Constants.LOWER_MODERATE;
         }
 
-        if ((glucoseValue >= 13.9 && glucoseValue <= 16.7) && !isRedRiskSymptoms) {
+        if ((glucoseValue >= moderateFrom && glucoseValue <= higherModerateFrom) && !isRedRiskSymptoms) {
             riskLevel = Constants.MODERATE;
         }
 
-        if (((glucoseValue >= 16.7 && glucoseValue <= 27.8) || glucoseValue < 3.9) && !isRedRiskSymptoms) {
+        if (((glucoseValue >= higherModerateFrom && glucoseValue <= highAbove) || glucoseValue < hypoglycemia) && !isRedRiskSymptoms) {
             riskLevel = Constants.HIGHER_MODERATE;
         }
 
-        if (glucoseValue > 27.8 || isRedRiskSymptoms) {
+        if (glucoseValue > highAbove || isRedRiskSymptoms) {
             riskLevel = Constants.HIGH;
         }
         return riskLevel;
@@ -258,19 +281,31 @@ public class RiskAlgorithm {
      * @return The method returns a String representing the calculated risk level based on the average
      * systolic and diastolic blood pressure readings, along with the existing risk level is returned
      */
+    // S2589 is a false positive here: below crisis does not imply "up to crisis - 1" for fractional averages (179.5)
+    @SuppressWarnings("java:S2589")
     public String calculateRiskLevelFromBpReading(Double avgSystolic, Double avgDiastolic, String existingRiskLevel, List<Symptom> symptoms) {
-        int maxSystolic = 140;
-        int maxDiastolic = 90;
-        int minSystolic = 90;
-        int minDiastolic = 60;
+        Map<String, Object> b = bands(RiskBands.BLOOD_PRESSURE);
+        double maxSystolic = band(b, "raisedSystolic");
+        double maxDiastolic = band(b, "raisedDiastolic");
+        double minSystolic = band(b, "hypotensionSystolic");
+        double minDiastolic = band(b, "hypotensionDiastolic");
+        double crisisSystolic = band(b, "crisisSystolic");
+        double crisisDiastolic = band(b, "crisisDiastolic");
+        double highSystolic = band(b, "highSystolic");
+        double highDiastolic = band(b, "highDiastolic");
+        // Averages can be fractional (e.g. 179.5), so "up to crisis - 1" is a real upper limit, not the same as "below crisis".
+        double moderateSystolicTo = crisisSystolic - 1;
+        double moderateDiastolicTo = crisisDiastolic - 1;
         String riskLevel = null;
         List<Symptom> bpSymptoms = symptoms.stream().filter(symptom -> symptom.getType().equals(Constants.HYPERTENSION)).toList();
         boolean isRedRiskSymptoms = bpSymptoms.stream().anyMatch(obj -> obj.getCategory().equals(Constants.RED_RISK));
-        if ((avgSystolic >= 180 || avgDiastolic >= 110) || (avgSystolic < 90 || avgDiastolic < 60)) {
+        if ((avgSystolic >= crisisSystolic || avgDiastolic >= crisisDiastolic) || (avgSystolic < minSystolic || avgDiastolic < minDiastolic)) {
             riskLevel = isRedRiskSymptoms ? Constants.HIGH : Constants.HIGHER_MODERATE;
-        } else if ((avgSystolic >= 160 && avgSystolic <= 179) || (avgDiastolic >= 100 && avgDiastolic <= 109)) {
+        } else if ((avgSystolic >= highSystolic && avgSystolic <= moderateSystolicTo)
+                || (avgDiastolic >= highDiastolic && avgDiastolic <= moderateDiastolicTo)) {
             riskLevel = Constants.MODERATE;
-        } else if ((avgSystolic >= 140 && avgSystolic <= 159) || (avgDiastolic >= 90 && avgDiastolic <= 99)) {
+        } else if ((avgSystolic >= maxSystolic && avgSystolic <= highSystolic - 1)
+                || (avgDiastolic >= maxDiastolic && avgDiastolic <= highDiastolic - 1)) {
             riskLevel = Constants.LOWER_MODERATE;
         } else if ((avgSystolic >= minSystolic && avgSystolic < maxSystolic) &&
                 (avgDiastolic >= minDiastolic && avgDiastolic < maxDiastolic)) {

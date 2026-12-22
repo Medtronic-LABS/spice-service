@@ -37,6 +37,8 @@ public class Constants {
     public static final String HOUSEHOLD_REGISTER = "household_registration";
     public static final String HOUSEHOLD_MEMBER_REGISTER = "household_member_registration";
     public static final String EXTERNAL_MEMBER_REGISTER = "external_member_registration";
+    /** UHIS-3406: the community patient-edit form; it belongs to no clinical workflow, so it is sent with the default forms. */
+    public static final String PATIENT_EDIT_FORM = "registration";
     public static final String COMMUNITY_PROFILE = "community_profile";
     public static final String ANC_CBS = "anc_cbs";
 
@@ -68,7 +70,7 @@ public class Constants {
     public static final String TB_SYMPTOMS = "TB Symptoms";
     public static final String TB_SITE_OF_DISEASE = "TB_SITE_OF_DISEASE";
     public static final String TB_ORGAN_AFFECTED = "TB_ORGAN_AFFECTED";
-    public static final List<String> DEFAULT_FORMS = List.of( HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER,EXTERNAL_MEMBER_REGISTER);
+    public static final List<String> DEFAULT_FORMS = List.of( HOUSEHOLD_REGISTER, HOUSEHOLD_MEMBER_REGISTER,EXTERNAL_MEMBER_REGISTER, PATIENT_EDIT_FORM);
     public static final String SYMPTOM = "symptom";
     public static final String SYMPTOMS_BY_CATEGORY = "symptomByCategory";
     public static final String FEVER = "Fever";

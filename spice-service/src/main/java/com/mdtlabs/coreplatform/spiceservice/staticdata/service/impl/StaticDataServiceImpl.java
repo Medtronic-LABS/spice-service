@@ -52,6 +52,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DiseaseCategoryDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.WorkflowManifestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FrequencyDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.NearestHealthFacilityDTO;
@@ -102,6 +103,11 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.FrequencyRepo
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.FrequencyTypeRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.LifestyleRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MedicalComplianceRepository;
+import com.mdtlabs.coreplatform.spiceservice.common.model.HealthFacilityWorkflowItem;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ClinicalWorkflowManifestRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.HealthFacilityWorkflowItemRepository;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.FacilityManifestFilter;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.RiskBandService;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MenuRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.MetaRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.ModelQuestionsRepository;
@@ -115,6 +121,8 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SymptomReposi
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.SystemicExaminationRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.UnitRepository;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.FormMetaService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.PublishedFormVersions;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.WorkflowBuilderFeature;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import com.mdtlabs.coreplatform.spiceservice.featureflag.FeatureFlagService;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
@@ -137,6 +145,18 @@ public class StaticDataServiceImpl implements StaticDataService {
     private final UserServiceApiInterface userServiceApiInterface;
 
     private final MenuRepository menuRepository;
+
+    private final ClinicalWorkflowManifestRepository clinicalWorkflowManifestRepository;
+
+    private final RiskBandService riskBandService;
+    /** UHIS-3826: the published version of each form sent to the phone (none when not wired, e.g. in unit tests). */
+    private PublishedFormVersions publishedFormVersions;
+
+    private static final String WORKFLOWS_MENU_ITEM = "WORKFLOWS";
+
+    /** Whether the Workflow Builder is on (not wired in unit tests). */
+    private WorkflowBuilderFeature workflowBuilder;
+    private HealthFacilityWorkflowItemRepository facilityItemRepository;
 
     private final MetaRepository metaRepository;
 
@@ -218,6 +238,7 @@ public class StaticDataServiceImpl implements StaticDataService {
                                  FormMetaRepository formMetaRepository,
                                  UserServiceApiInterface userServiceApiInterface,
                                  MenuRepository menuRepository,
+                                 ClinicalWorkflowManifestRepository clinicalWorkflowManifestRepository,
                                  PresentingComplaintsRepository presentingComplaintsRepository,
                                  SystemicExaminationRepository systemicExaminationRepository,
                                  DiseaseCategoryRepository diseaseCategoryRepository,
@@ -225,11 +246,14 @@ public class StaticDataServiceImpl implements StaticDataService {
                                  RedisTemplate<String, Map<String, List<MetaDataDTO>>> redisTemplate,
                                  ObstetricExaminationRepository obstetricExaminationRepository,
                                  MetaRepository metaRepository, FormMetaService formMetaService,
-                                 MessageRepository messageRepository, FeatureFlagService featureFlagService) {
+                                 MessageRepository messageRepository,
+                                 RiskBandService riskBandService, FeatureFlagService featureFlagService) {
+        this.riskBandService = riskBandService;
         this.featureFlagService = featureFlagService;
         this.formMetaRepository = formMetaRepository;
         this.userServiceApiInterface = userServiceApiInterface;
         this.menuRepository = menuRepository;
+        this.clinicalWorkflowManifestRepository = clinicalWorkflowManifestRepository;
         this.presentingComplaintsRepository = presentingComplaintsRepository;
         this.systemicExaminationRepository = systemicExaminationRepository;
         this.diseaseCategoryRepository = diseaseCategoryRepository;
@@ -445,7 +469,8 @@ public class StaticDataServiceImpl implements StaticDataService {
         response.setMedicationInstructions(instructionMeta.isEmpty()
                 ? new ArrayList<>()
                 : instructionMeta.stream().map(Meta::getName).toList());
-        response.setMenu(getUserMenus(userDTO.getRoles().stream().toList()));
+        response.setMenu(getUserMenus(userDTO.getRoles().stream().toList(),
+                Objects.isNull(userDTO.getCountry()) ? null : userDTO.getCountry().getId()));
     }
 
     private record Wave2GeoContext(String authToken, String client, String commonClient, Long tenantId,
@@ -1283,25 +1308,73 @@ public class StaticDataServiceImpl implements StaticDataService {
      * Get User Menus
      *
      * @param roles List of Roles
+     * @param countryId the user's country, null when the user has none
      * @return Menu
      */
-    private Menu getUserMenus(List<RoleDTO> roles) {
+    private Menu getUserMenus(List<RoleDTO> roles, Long countryId) {
         List<String> roleNames = roles.stream().map(RoleDTO::getName).toList();
-        List<Menu> menus = menuRepository.findByRoleNameInAndIsActiveTrueAndIsDeletedFalse(roleNames);
-        Menu menu = (!Objects.isNull(menus) && !menus.isEmpty()) ? menus.getFirst() : null;
-        if (!Objects.isNull(menu)) {
-            List<Map<String, Object>> mergedMenus = new ArrayList<>();
-            Set<Object> menuNames = new HashSet<>();
-            menus.forEach(value -> {
-                value.getMenus().forEach(menuItem -> {
-                    if (menuNames.add(menuItem.get(Constants.NAME))) {
-                        mergedMenus.add(menuItem);
-                    }
-                });
-            });
-            menu.setMenus(mergedMenus);
+        List<Menu> rows = menuRepository.findByRoleNameInAndIsActiveTrueAndIsDeletedFalse(roleNames);
+        return resolveUserMenu(rows, roleNames, countryId, AppTypesContextHolder.get());
+    }
+
+    /**
+     * UHIS-3209: picks, per role, the row for the user's country (a country row beats a null-country row) and
+     * app type, then merges the items across roles by name. Metadata ({@code meta}, {@code metaForms}) is the
+     * union over the picked rows instead of whichever row sorted first. A null or empty {@code appTypes}
+     * (or a row without app types) does not filter.
+     */
+    static Menu resolveUserMenu(List<Menu> rows, List<String> roleNames, Long countryId, List<String> appTypes) {
+        if (Objects.isNull(rows)) {
+            return null;
         }
+        List<Menu> picked = new ArrayList<>();
+        for (String roleName : roleNames) {
+            rows.stream()
+                    .filter(row -> roleName.equals(row.getRoleName()))
+                    .filter(row -> Objects.isNull(row.getCountryId()) || row.getCountryId().equals(countryId))
+                    .filter(row -> Objects.isNull(appTypes) || appTypes.isEmpty() || Objects.isNull(row.getAppTypes())
+                            || row.getAppTypes().isEmpty() || row.getAppTypes().stream().anyMatch(appTypes::contains))
+                    .max(Comparator.comparing(row -> Objects.nonNull(row.getCountryId())))
+                    .ifPresent(picked::add);
+        }
+        if (picked.isEmpty()) {
+            return null;
+        }
+        Menu menu = picked.getFirst();
+        List<Map<String, Object>> mergedMenus = new ArrayList<>();
+        Set<Object> menuNames = new HashSet<>();
+        Set<String> meta = new LinkedHashSet<>();
+        Set<String> metaForms = new LinkedHashSet<>();
+        picked.forEach(value -> {
+            value.getMenus().forEach(menuItem -> {
+                if (menuNames.add(menuItem.get(Constants.NAME))) {
+                    mergedMenus.add(menuItem);
+                }
+            });
+            Optional.ofNullable(value.getMeta()).ifPresent(meta::addAll);
+            Optional.ofNullable(value.getMetaForms()).ifPresent(metaForms::addAll);
+        });
+        menu.setMenus(mergedMenus);
+        menu.setMeta(meta.isEmpty() ? menu.getMeta() : new ArrayList<>(meta));
+        menu.setMetaForms(metaForms.isEmpty() ? menu.getMetaForms() : new ArrayList<>(metaForms));
         return menu;
+    }
+
+    @Autowired(required = false)
+    void setWorkflowBuilder(WorkflowBuilderFeature workflowBuilder) {
+        this.workflowBuilder = workflowBuilder;
+    }
+
+    @Autowired(required = false)
+    void setPublishedFormVersions(PublishedFormVersions publishedFormVersions) {
+        this.publishedFormVersions = publishedFormVersions;
+    }
+
+    /** UHIS-3826: marks each form with the published version it is, so the phone can send it back with records. */
+    private void attachVersions(List<FormMetaDTO> forms) {
+        if (Objects.nonNull(publishedFormVersions)) {
+            publishedFormVersions.attach(forms);
+        }
     }
 
     /**
@@ -1313,7 +1386,9 @@ public class StaticDataServiceImpl implements StaticDataService {
         if (null == formMeta) {
             return null;
         }
-        return modelMapper.map(formMeta, FormMetaDTO.class);
+        FormMetaDTO form = modelMapper.map(formMeta, FormMetaDTO.class);
+        attachVersions(List.of(form));
+        return form;
     }
 
     /**
@@ -1324,7 +1399,9 @@ public class StaticDataServiceImpl implements StaticDataService {
         if (null == formMeta) {
             return null;
         }
-        return modelMapper.map(formMeta, FormMetaDTO.class);
+        FormMetaDTO form = modelMapper.map(formMeta, FormMetaDTO.class);
+        attachVersions(List.of(form));
+        return form;
     }
 
     /**
@@ -1359,13 +1436,67 @@ public class StaticDataServiceImpl implements StaticDataService {
                 Constants.DEFAULT_FORMS, AppTypesContextHolder.get().toArray(new String[]{}));
         List<FormMetaDTO> responseForms = new ArrayList<>();
         if (!Objects.isNull(formMetas) && !formMetas.isEmpty()) {
-            formMetas.forEach(formMeta -> responseForms.add(mapper.map(formMeta, FormMetaDTO.class)));
+            formMetas.forEach(formMeta -> responseForms.add(toFormDto(mapper, formMeta)));
         }
+        attachVersions(responseForms);
         response.setFormData(responseForms);
         List<ClinicalWorkflow> tools = adminServiceApiInterface.getClinicalWorkflows(CommonUtil.getAuthToken(),
                 CommonUtil.getClient(), request.getWorkflowIds());
-        response.setClinicalTools(filterOtherServicesForNonShasthyaKormi(tools, UserContextHolder.getUserDto()));
+        List<ClinicalWorkflow> visibleTools = filterOtherServicesForNonShasthyaKormi(tools,
+                UserContextHolder.getUserDto());
+        response.setClinicalTools(visibleTools);
+        response.setWorkflowManifests(getWorkflowManifests(visibleTools, healthFacility.getId()));
+        response.setRiskBands(riskBandService.storedForHandset());
         return response;
+    }
+
+    /** UHIS-3403: the form as sent to the handset, with its last-changed time as {@code version}. */
+    static FormMetaDTO toFormDto(ModelMapper mapper, FormMeta formMeta) {
+        FormMetaDTO dto = mapper.map(formMeta, FormMetaDTO.class);
+        dto.setVersion(Objects.nonNull(formMeta.getUpdatedAt()) ? formMeta.getUpdatedAt().getTime() : null);
+        return dto;
+    }
+
+    /**
+     * Manifests of the given workflows. A workflow without a row simply has no manifest, so the handset behaves as
+     * before for it. The cards and filters unchecked at the user's facility are left out (UHIS-3825).
+     */
+    private List<WorkflowManifestDTO> getWorkflowManifests(List<ClinicalWorkflow> workflows, Long healthFacilityId) {
+        return manifestsFor(clinicalWorkflowManifestRepository, workflows, unselectedItemsOf(healthFacilityId),
+                Objects.nonNull(workflowBuilder) && workflowBuilder.isEnabled());
+    }
+
+    private List<String> unselectedItemsOf(Long healthFacilityId) {
+        if (Objects.isNull(facilityItemRepository) || Objects.isNull(workflowBuilder) || !workflowBuilder.isEnabled()) {
+            return List.of();
+        }
+        HealthFacilityWorkflowItem row = facilityItemRepository.findByHealthFacilityId(healthFacilityId);
+        return Objects.isNull(row) || Objects.isNull(row.getUnselectedItems()) ? List.of() : row.getUnselectedItems();
+    }
+
+    @Autowired(required = false)
+    void setFacilityItemRepository(HealthFacilityWorkflowItemRepository facilityItemRepository) {
+        this.facilityItemRepository = facilityItemRepository;
+    }
+
+    static List<WorkflowManifestDTO> manifestsFor(ClinicalWorkflowManifestRepository repository,
+            List<ClinicalWorkflow> workflows, List<String> unselectedItems) {
+        return manifestsFor(repository, workflows, unselectedItems, true);
+    }
+
+    static List<WorkflowManifestDTO> manifestsFor(ClinicalWorkflowManifestRepository repository,
+            List<ClinicalWorkflow> workflows, List<String> unselectedItems, boolean builderOn) {
+        if (Objects.isNull(workflows) || workflows.isEmpty()) {
+            return List.of();
+        }
+        return repository
+                .findByClinicalWorkflowIdInAndIsDeletedFalseAndIsActiveTrue(
+                        workflows.stream().map(BaseEntity::getId).toList())
+                .stream()
+                .map(m -> new WorkflowManifestDTO(m.getClinicalWorkflowId(),
+                        FacilityManifestFilter.apply(m.getManifest(), unselectedItems, builderOn),
+                        m.getManifestVersion()))
+                .toList();
     }
 
     /**
@@ -2064,10 +2195,30 @@ public class StaticDataServiceImpl implements StaticDataService {
      */
     public MenuDTO getMenu(SearchRequestDTO searchRequestDTO) {
         if (Objects.nonNull(searchRequestDTO.getRoleName()) && !searchRequestDTO.getRoleName().isEmpty()) {
-            return modelMapper.map(getMenuByRoleName(searchRequestDTO.getRoleName(), searchRequestDTO.getCountryId(),
+            MenuDTO menu = modelMapper.map(getMenuByRoleName(searchRequestDTO.getRoleName(), searchRequestDTO.getCountryId(),
                     searchRequestDTO.getAppTypes()), MenuDTO.class);
+            if (Objects.nonNull(workflowBuilder) && !workflowBuilder.isEnabled() && Objects.nonNull(menu.getMenus())) {
+                menu.setMenus(withoutWorkflows(menu.getMenus()));
+            }
+            return menu;
         }
         return new MenuDTO();
+    }
+
+    /** The portal's left menu without its Workflows item, in every section: shown only while the Workflow Builder is on. */
+    static List<Map<String, Object>> withoutWorkflows(List<Map<String, Object>> menus) {
+        if (Objects.isNull(menus)) {
+            return List.of();
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> sections : menus) {
+            Map<String, Object> copy = new LinkedHashMap<>(sections);
+            copy.replaceAll((section, items) -> items instanceof List<?> list
+                    ? list.stream().filter(item -> !(item instanceof Map<?, ?> m && WORKFLOWS_MENU_ITEM.equals(m.get(Constants.NAME)))).toList()
+                    : items);
+            out.add(copy);
+        }
+        return out;
     }
 
     /**

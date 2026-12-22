@@ -129,6 +129,13 @@ public interface HealthFacilityService {
     HealthFacility updateHealthFacility(HealthFacilityRequestDTO request);
 
     /**
+     * The same update, with the dashboard KPIs and service recipients unchecked at the facility (UHIS-3825).
+     *
+     * @param unselectedItems keys of the unchecked items; null leaves the stored choice alone
+     */
+    HealthFacility updateHealthFacility(HealthFacilityRequestDTO request, List<String> unselectedItems);
+
+    /**
      * Deletes an administrator from a health facility.
      * <p>
      * This method removes an administrator's association with a health facility based on the criteria specified in the {@link SearchRequestDTO}.

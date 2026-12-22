@@ -4,6 +4,7 @@ import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.RoleDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.UserContextDTO;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.PublishedFormVersions;
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
@@ -17,6 +18,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mdtlabs.coreplatform.spiceservice.household.service.HouseholdService;
@@ -48,10 +50,30 @@ public class HouseholdServiceImpl implements HouseholdService {
 
     private final CallRegisterRepository callRegisterRepository;
 
+    private PublishedFormVersions publishedFormVersions;
+
     public HouseholdServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService, CallRegisterRepository callRegisterRepository) {
         this.fhirServiceApiInterface = fhirServiceApiInterface;
         this.followUpService = followUpService;
         this.callRegisterRepository = callRegisterRepository;
+    }
+
+    /** UHIS-3826 (PRD UC-07): records which registration form version the phone captured the record on. */
+    @Autowired(required = false)
+    void setPublishedFormVersions(PublishedFormVersions publishedFormVersions) {
+        this.publishedFormVersions = publishedFormVersions;
+    }
+
+    private void resolveFormVersions(HouseholdDTO household) {
+        if (Objects.nonNull(publishedFormVersions)) {
+            publishedFormVersions.resolve(household);
+        }
+    }
+
+    private void resolveFormVersions(HouseholdMemberDTO member) {
+        if (Objects.nonNull(publishedFormVersions)) {
+            publishedFormVersions.resolve(member);
+        }
     }
 
     /**
@@ -59,6 +81,7 @@ public class HouseholdServiceImpl implements HouseholdService {
      */
     @Override
     public HouseholdDTO createHousehold(HouseholdDTO householdDTO) {
+        resolveFormVersions(householdDTO);
         return fhirServiceApiInterface.createHouseHold(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdDTO);
     }
 
@@ -67,6 +90,7 @@ public class HouseholdServiceImpl implements HouseholdService {
      */
     @Override
     public HouseholdDTO updateHousehold(HouseholdDTO householdDTO) {
+        resolveFormVersions(householdDTO);
         return fhirServiceApiInterface.updateHouseHold(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdDTO);
     }
 
@@ -84,6 +108,7 @@ public class HouseholdServiceImpl implements HouseholdService {
     @Override
     public HouseholdMemberDTO createHouseholdMember(HouseholdMemberDTO householdMemberDTO) {
         enrichHouseholdMemberCreatorFromContext(householdMemberDTO);
+        resolveFormVersions(householdMemberDTO);
         // fhir-mapper's createHouseholdMember already creates the household_member_link row
         // when householdId is null (see its HouseholdServiceImpl) - do not duplicate it here (UHIS-2713).
         HouseholdMemberDTO householdMemberDTOResponse = fhirServiceApiInterface.createHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
@@ -149,6 +174,7 @@ public class HouseholdServiceImpl implements HouseholdService {
      */
     @Override
     public HouseholdMemberDTO updateHouseholdMember(HouseholdMemberDTO householdMemberDTO) {
+        resolveFormVersions(householdMemberDTO);
         HouseholdMemberDTO householdMemberDTOResponse = fhirServiceApiInterface.updateHouseHoldMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), householdMemberDTO);
         createContactTracingFollowUp(householdMemberDTOResponse);
         return householdMemberDTOResponse;

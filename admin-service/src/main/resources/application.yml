@@ -149,3 +149,8 @@ management:
 info:
   git:
     commit: ${GIT_COMMIT:unknown}
+
+config:
+  version:
+    # UHIS-3192: Redis config:version cache invalidation. Off by default; off = caches never invalidate (legacy behaviour).
+    enabled: ${CONFIG_VERSION_ENABLED:false}

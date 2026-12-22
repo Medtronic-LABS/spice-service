@@ -54,6 +54,11 @@ public class Menu extends BaseEntity {
     @JdbcTypeCode(SqlTypes.ARRAY)
     private List<String> appTypes;
 
+    /** The {@code menu} column as stored (default language), unlike {@link #getMenus()} which follows the caller's culture. */
+    public List<Map<String, Object>> menusIgnoringCulture() {
+        return this.menus;
+    }
+
     public List<Map<String, Object>> getMenus() {
         List<Map<String, Object>> menus = this.menus;
         if (CommonUtil.isCultureCodeNull()) {

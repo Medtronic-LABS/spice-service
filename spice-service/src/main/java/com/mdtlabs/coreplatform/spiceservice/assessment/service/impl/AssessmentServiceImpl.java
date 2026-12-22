@@ -16,6 +16,7 @@ import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusBatch;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusBatchContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.patient.service.PatientStatusService;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -68,6 +69,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.PublishedFormVersions;
 import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import com.mdtlabs.coreplatform.spiceservice.common.MetaUtils;
 
@@ -112,6 +114,8 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private final PatientStatusService patientStatusService;
 
+    private PublishedFormVersions publishedFormVersions;
+
     private final MetaUtils metaUtils;
 
     public AssessmentServiceImpl(FhirServiceApiInterface fhirServiceApiInterface, FollowUpService followUpService,
@@ -136,11 +140,20 @@ public class AssessmentServiceImpl implements AssessmentService {
         this.patientStatusService = patientStatusService;
     }
 
+    /** UHIS-3836: records which form version the phone captured the assessment on. */
+    @Autowired(required = false)
+    void setPublishedFormVersions(PublishedFormVersions publishedFormVersions) {
+        this.publishedFormVersions = publishedFormVersions;
+    }
+
     /**
      * {@inheritDoc}
      */
     @Override
     public AssessmentDTO createAssessment(AssessmentDTO assessmentDTO) {
+        if (Objects.nonNull(publishedFormVersions)) {
+            publishedFormVersions.resolve(assessmentDTO);
+        }
         if (Constants.NON_COMMUNITY.equals(assessmentDTO.getAssessmentType())) {
             assessmentDTO = createNcdAssessment(assessmentDTO);
         } else {

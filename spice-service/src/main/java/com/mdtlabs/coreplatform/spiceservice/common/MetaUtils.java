@@ -4,7 +4,7 @@ import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.MetaDataDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.MetaCodeDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.Repository.MetaCodeDetailsRepository;
-import com.mdtlabs.coreplatform.spiceservice.staticdata.controller.StaticDataController;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.StaticDataService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -37,7 +37,17 @@ public class MetaUtils {
     private Map<String, MetaCodeDetails> codeDetails = new HashMap<>();
 
     @Autowired
-    private StaticDataController staticDataController;
+    private StaticDataService staticDataService;
+
+    private ConfigVersionService configVersionService;
+
+    /** UHIS-3200: used only while config.version.enabled is on; reloads when config:version moves. */
+    private final ConfigVersionService.Cache<Map<String, MetaCodeDetails>> codeDetailsCache = new ConfigVersionService.Cache<>();
+
+    @Autowired
+    public void setConfigVersionService(ConfigVersionService configVersionService) {
+        this.configVersionService = configVersionService;
+    }
 
     /**
      * Initializes the roles map in Redis with MetaCodeDetails.
@@ -77,6 +87,21 @@ public class MetaUtils {
      * @param roleListRedis The current list of MetaCodeDetails in Redis to be refreshed.
      * @return The refreshed list of MetaCodeDetails from Redis.
      */
+    /**
+     * Loads the codes from the DB and REPLACES the shared Redis list (fhir-mapper reads it), so it holds exactly one
+     * entry however many pods load at once. Delete first, then push.
+     */
+    private Map<String, MetaCodeDetails> loadCodes() {
+        Map<String, MetaCodeDetails> codes = initiateMap();
+        try {
+            redisTemplate.delete(Constants.META_CODE_DETAILS_REDIS_KEY);
+            redisTemplate.opsForList().leftPush(Constants.META_CODE_DETAILS_REDIS_KEY, codes);
+        } catch (Exception exception) {
+            Logger.logError(exception.getMessage(), exception);
+        }
+        return codes;
+    }
+
     private List<Map<String, MetaCodeDetails>> loadRedisData(List<Map<String, MetaCodeDetails>> roleListRedis) {
         try {
             roleListRedis.clear();
@@ -122,7 +147,10 @@ public class MetaUtils {
      * @return The current map of MetaCodeDetails.
      */
     public Map<String, MetaCodeDetails> getCodeDetails() {
-         initiateCodesMap();
+        if (configVersionService.isEnabled()) {
+            return codeDetailsCache.get(configVersionService, this::loadCodes);
+        }
+        initiateCodesMap();
         return codeDetails;
     }
 
@@ -141,7 +169,7 @@ public class MetaUtils {
         MetaCodeDetails codeDetails = getCodeDetails().get(key);
         Map<String, List<MetaDataDTO>> valuesMap = metaRedisTemplate.opsForValue().get(Constants.META);
         if (Objects.isNull(valuesMap) || valuesMap.isEmpty()) {
-            staticDataController.setMetaData();
+            valuesMap = staticDataService.setMetaDateCache();
         }
         if (Objects.nonNull(valuesMap) && !valuesMap.isEmpty() && Objects.nonNull(codeDetails) &&
                 Objects.nonNull(valuesMap.get(codeDetails.getFormName()))) {

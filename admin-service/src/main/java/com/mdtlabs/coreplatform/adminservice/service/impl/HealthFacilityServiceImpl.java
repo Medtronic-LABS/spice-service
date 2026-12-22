@@ -30,9 +30,12 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
 import com.mdtlabs.coreplatform.adminservice.repository.HealthFacilityRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.UserRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
+import com.mdtlabs.coreplatform.adminservice.util.ConfigVersionService;
+import com.mdtlabs.coreplatform.adminservice.util.FacilityWorkflowAuditLogger;
 import com.mdtlabs.coreplatform.adminservice.util.HealthFacilityInitializer;
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.service.ClinicalWorkflowService;
+import com.mdtlabs.coreplatform.adminservice.service.FacilityWorkflowItemService;
 import com.mdtlabs.coreplatform.adminservice.service.HealthFacilityService;
 import com.mdtlabs.coreplatform.adminservice.service.SimpleAppFacilityRegistrationService;
 import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
@@ -76,8 +79,12 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
     private final SuperUserGuard superUserGuard;
     private final GeoScopeService geoScopeService;
     private final HealthFacilityTransactionalService healthFacilityTransactionalService;
+    private final ConfigVersionService configVersionService;
     private final UserRepository userRepository;
     private final SimpleAppFacilityRegistrationService simpleAppFacilityRegistrationService;
+    private final FacilityWorkflowItemService facilityWorkflowItemService;
+
+    private final FacilityWorkflowAuditLogger facilityWorkflowAuditLogger;
 
     @Autowired
     public HealthFacilityServiceImpl(VillageRepository villageRepository, HealthFacilityRepository healthFacilityRepository,
@@ -85,8 +92,11 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
                                      FhirServiceApiInterface fhirServiceApiInterface, OrganizationUtil organizationUtil,
                                      ModelMapper modelMapper, SuperUserGuard superUserGuard, GeoScopeService geoScopeService,
                                      HealthFacilityTransactionalService healthFacilityTransactionalService,
+                                     ConfigVersionService configVersionService,
                                      UserRepository userRepository,
-                                     SimpleAppFacilityRegistrationService simpleAppFacilityRegistrationService) {
+                                     SimpleAppFacilityRegistrationService simpleAppFacilityRegistrationService,
+                                     FacilityWorkflowItemService facilityWorkflowItemService,
+                                     FacilityWorkflowAuditLogger facilityWorkflowAuditLogger) {
         this.villageRepository = villageRepository;
         this.healthFacilityRepository = healthFacilityRepository;
         this.userServiceApiInterface = userServiceApiInterface;
@@ -97,8 +107,11 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         this.superUserGuard = superUserGuard;
         this.geoScopeService = geoScopeService;
         this.healthFacilityTransactionalService = healthFacilityTransactionalService;
+        this.configVersionService = configVersionService;
         this.userRepository = userRepository;
         this.simpleAppFacilityRegistrationService = simpleAppFacilityRegistrationService;
+        this.facilityWorkflowItemService = facilityWorkflowItemService;
+        this.facilityWorkflowAuditLogger = facilityWorkflowAuditLogger;
     }
 
     /**
@@ -217,6 +230,7 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         List<UserResponseDTO> linkedPeerUsers = userServiceApiInterface.getPeerSupervisors(CommonUtil.getAuthToken(),
                 CommonUtil.getAuthCookie(), UserContextHolder.getUserDto().getClient(), requestDTO).getBody();
         healthFacilityDTO.setPeerSupervisors(linkedPeerUsers);
+        healthFacilityDTO.setWorkflowItems(facilityWorkflowItemService.itemsOf(request.getId()));
         return healthFacilityDTO;
     }
 
@@ -224,7 +238,15 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      * {@inheritDoc}
      */
     public HealthFacility updateHealthFacility(HealthFacilityRequestDTO request) {
+        return updateHealthFacility(request, null);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public HealthFacility updateHealthFacility(HealthFacilityRequestDTO request, List<String> unselectedItems) {
         assertCallerCanModifyHealthFacility();
+        facilityWorkflowItemService.validate(unselectedItems, request.getClinicalWorkflowIds());
         ModelMapper mapper = new ModelMapper();
         mapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
         HealthFacility healthFacility = healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(
@@ -238,6 +260,8 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         geoScopeService.assertVillagesAccessible(request.getLinkedVillageIds());
         validateRemovedLinkedVillages(healthFacility.getId(), request.getLinkedVillageIds(), request.getTenantId());
         applyLinkedVillagesToHealthFacility(request, healthFacility);
+        boolean workflowsSent = !Objects.isNull(request.getClinicalWorkflowIds()) && !request.getClinicalWorkflowIds().isEmpty();
+        Set<Long> workflowsBefore = workflowsSent ? workflowIdsOf(healthFacility.getId()) : Set.of();
         applyWorkflowsToHealthFacility(request, healthFacility);
         userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 CommonUtil.getClient(), request);
@@ -245,7 +269,26 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
                 UserContextHolder.getUserDto().getClient(), request);
 
-        return healthFacilityRepository.save(healthFacility);
+        HealthFacility saved = healthFacilityRepository.save(healthFacility);
+        // The save has committed (this method is not transactional). Handsets re-pull their workflows only when the
+        // ticked set really changed, so an edit that leaves it alone does not bump.
+        Set<Long> workflowsAfter = workflowsSent ? workflowIdsOf(saved.getId()) : Set.of();
+        boolean itemsChanged = workflowsSent
+                && facilityWorkflowItemService.save(saved.getId(), unselectedItems, workflowsAfter);
+        if (itemsChanged || !workflowsBefore.equals(workflowsAfter)) {
+            configVersionService.bump();
+        }
+        if (workflowsSent) {
+            // the workflows are a link table, which the automatic audit skips (UHIS-3825)
+            facilityWorkflowAuditLogger.workflowsChanged(saved.getId(), workflowsBefore, workflowsAfter);
+        }
+        return saved;
+    }
+
+    private Set<Long> workflowIdsOf(Long healthFacilityId) {
+        Set<Long> ids = new HashSet<>(healthFacilityRepository.findClinicalWorkflowIds(healthFacilityId));
+        ids.addAll(healthFacilityRepository.findCustomizedWorkflowIds(healthFacilityId));
+        return ids;
     }
 
     private void assertUpdatedDistrictAndChiefdomAccessible(HealthFacilityRequestDTO request, HealthFacility healthFacility) {

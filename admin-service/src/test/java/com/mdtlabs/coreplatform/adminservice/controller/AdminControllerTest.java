@@ -1,5 +1,6 @@
 package com.mdtlabs.coreplatform.adminservice.controller;
 
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityUpdateRequestDTO;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -304,10 +305,10 @@ class AdminControllerTest {
 
     @Test
     void updateHealthFacility() {
-        HealthFacilityRequestDTO request = new HealthFacilityRequestDTO();
+        HealthFacilityUpdateRequestDTO request = new HealthFacilityUpdateRequestDTO();
         HealthFacility healthFacility = new HealthFacility();
 
-        when(healthFacilityService.updateHealthFacility(request)).thenReturn(healthFacility);
+        when(healthFacilityService.updateHealthFacility(request, null)).thenReturn(healthFacility);
 
         SuccessResponse<HealthFacility> response = adminController.updateHealthFacility(request);
         assertNotNull(response);

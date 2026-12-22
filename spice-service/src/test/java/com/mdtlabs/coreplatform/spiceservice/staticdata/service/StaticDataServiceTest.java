@@ -119,6 +119,12 @@ class StaticDataServiceTest {
     private FormMetaRepository formMetaRepository;
 
     @Mock
+    private ClinicalWorkflowManifestRepository clinicalWorkflowManifestRepository;
+
+    @Mock
+    RiskBandService riskBandService;
+
+    @Mock
     private ModelMapper modelMapper;
 
     @Mock
@@ -1667,6 +1673,26 @@ class StaticDataServiceTest {
         MenuDTO actualMenuDTO = staticDataService.getMenu(searchRequestDTO);
 
         Assertions.assertNotNull(actualMenuDTO);
+    }
+
+    @Test
+    void theMenuShowsWorkflowsOnlyWhileTheWorkflowBuilderIsOn() {
+        SearchRequestDTO request = TestDataProvider.getSearchRequestDTO();
+        request.setRoleName("SUPER_ADMIN");
+        request.setCountryId(null);
+        Map<String, Object> region = Map.of("name", "REGION");
+        Map<String, Object> workflows = Map.of("name", "WORKFLOWS");
+        List<Map<String, Object>> stored = List.of(Map.of("BY_REGION", List.of(region, workflows)));
+        TestDataProvider.getStaticMock();
+        Menu menu = new Menu();
+        menu.setMenus(stored);
+        when(menuRepository.getMenuByRole(eq("SUPER_ADMIN"), any(), any())).thenReturn(List.of(menu));
+
+        ReflectionTestUtils.setField(staticDataService, "workflowBuilder", new WorkflowBuilderFeature(false));
+        assertEquals(List.of(Map.of("BY_REGION", List.of(region))), staticDataService.getMenu(request).getMenus());
+
+        ReflectionTestUtils.setField(staticDataService, "workflowBuilder", new WorkflowBuilderFeature(true));
+        assertEquals(stored, staticDataService.getMenu(request).getMenus());
     }
 
     @Test
