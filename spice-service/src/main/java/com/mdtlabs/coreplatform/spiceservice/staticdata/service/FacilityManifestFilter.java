@@ -70,13 +70,19 @@ public final class FacilityManifestFilter {
         return out;
     }
 
-    /** Ids of the unchecked items, except those a checked item of the workflow lists as well. */
+    /**
+     * Ids of the unchecked items, except those a checked item of the workflow lists as well. An item whose
+     * {@code dependsOn} item is unchecked counts as unchecked too (for example the tele support KPIs without the NCD
+     * service recipient), as on the Health Facility page, where it is greyed out.
+     */
     private static Set<Object> hidden(List<?> linked, String type, Collection<String> unselectedItems) {
         Set<Object> hidden = new HashSet<>();
         Set<Object> shown = new HashSet<>();
         for (Object entry : linked) {
             if (entry instanceof Map<?, ?> item && type.equals(item.get("type")) && item.get("ids") instanceof List<?> ids) {
-                (unselectedItems.contains(String.valueOf(item.get("key"))) ? hidden : shown).addAll(ids);
+                boolean off = unselectedItems.contains(String.valueOf(item.get("key")))
+                        || (item.get("dependsOn") instanceof String parent && unselectedItems.contains(parent));
+                (off ? hidden : shown).addAll(ids);
             }
         }
         hidden.removeAll(shown);

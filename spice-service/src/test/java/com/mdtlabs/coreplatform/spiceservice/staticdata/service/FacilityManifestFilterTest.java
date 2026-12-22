@@ -51,6 +51,40 @@ class FacilityManifestFilterTest {
         assertEquals(MANIFEST.get("listFilters"), sent.get("listFilters"));
     }
 
+    private static final Map<String, Object> NCD = Map.of(
+            "slug", "ncd",
+            "dashboard", Map.of("group", "NCD", "cardIds", List.of("linked_to_care", "tele_total_calls", "tele_total_l2c")),
+            "listFilters", List.of("NCD"),
+            "linkedItems", List.of(
+                    item("ncd.kpi.linkage", "KPI", "linked_to_care"),
+                    item("ncd.service", "SERVICE", "NCD"),
+                    Map.of("key", "ncd.kpi.telesupport", "type", "KPI", "name", "Tele support KPIs",
+                            "dependsOn", "ncd.service", "ids", List.of("tele_total_calls", "tele_total_l2c"))));
+
+    @Test
+    void aKpiWhoseServiceRecipientIsUncheckedLosesItsCardsToo() {
+        Map<String, Object> sent = FacilityManifestFilter.apply(NCD, List.of("ncd.service"));
+
+        assertEquals(List.of("linked_to_care"), cards(sent));
+        assertEquals(List.of(), sent.get("listFilters"));
+    }
+
+    @Test
+    void aKpiWithItsServiceRecipientCheckedKeepsItsCards() {
+        Map<String, Object> sent = FacilityManifestFilter.apply(NCD, List.of("ncd.kpi.linkage"));
+
+        assertEquals(List.of("tele_total_calls", "tele_total_l2c"), cards(sent));
+        assertEquals(List.of("NCD"), sent.get("listFilters"));
+    }
+
+    @Test
+    void anUncheckedTeleSupportKpiTakesOutOnlyItsCards() {
+        Map<String, Object> sent = FacilityManifestFilter.apply(NCD, List.of("ncd.kpi.telesupport"));
+
+        assertEquals(List.of("linked_to_care"), cards(sent));
+        assertEquals(List.of("NCD"), sent.get("listFilters"));
+    }
+
     @Test
     void anUncheckedServiceRecipientTakesOutOnlyItsLists() {
         Map<String, Object> sent = FacilityManifestFilter.apply(MANIFEST, List.of("service.pnc"));
