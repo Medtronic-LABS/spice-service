@@ -8,7 +8,10 @@ import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityReq
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-/** The facility update with what only admin-service needs; the extra field is not passed on to other services. */
+/**
+ * The facility update, and the check before a facility is created (UHIS-4058), with what only admin-service needs; the
+ * extra field is not passed on to other services.
+ */
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class HealthFacilityUpdateRequestDTO extends HealthFacilityRequestDTO {

@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.adminservice.model.dto.WorkflowItemDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
@@ -150,7 +151,16 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
      */
     @Transactional
     public HealthFacility createHealthFacility(HealthFacilityRequestDTO request) {
+        return createHealthFacility(request, null);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+    public HealthFacility createHealthFacility(HealthFacilityRequestDTO request, List<String> unselectedItems) {
         assertCallerCanModifyHealthFacility();
+        facilityWorkflowItemService.validate(unselectedItems, request.getClinicalWorkflowIds());
         ModelMapper mapper = new ModelMapper();
         HealthFacility healthFacility = mapper.map(request, HealthFacility.class);
         Long districtId = request.getDistrict() != null ? request.getDistrict().getId() : null;
@@ -177,11 +187,30 @@ public class HealthFacilityServiceImpl implements HealthFacilityService {
         healthFacility.setClinicalWorkflows(healthFacilityclinicalWorkflows);
         healthFacility.setLinkedVillages(villages);
         healthFacilityRepository.save(healthFacility);
+        // UHIS-4058: the items unchecked on Create Health Facility; handsets re-pull their workflows only when one was.
+        Set<Long> workflowsOn = clinicalWorkflows.stream().map(ClinicalWorkflow::getId).collect(Collectors.toSet());
+        if (facilityWorkflowItemService.save(healthFacility.getId(), unselectedItems, workflowsOn)) {
+            configVersionService.bump();
+        }
         // The only facility creation path (admin-service POST /healthfacility/create, also user-service's create through
         // Feign). With SIMPLEAPP_FACILITY_REGISTRATION_RECORD_ON_CREATE on, the facility is recorded as not in SimpleApp
         // yet (FAILURE) once this transaction has committed; it never fails the creation. Off: nothing is written.
         simpleAppFacilityRegistrationService.recordCreatedInUhis(healthFacility.getFhirId());
         return healthFacility;
+    }
+
+    @Override
+    public void verifyHealthFacility(HealthFacilityRequestDTO request, List<String> unselectedItems) {
+        facilityWorkflowItemService.validate(unselectedItems, request.getClinicalWorkflowIds());
+        verifyHealthFacility(request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<WorkflowItemDTO> getNewFacilityWorkflowItems() {
+        return facilityWorkflowItemService.newFacilityItems();
     }
 
     @Override

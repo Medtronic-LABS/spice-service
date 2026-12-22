@@ -64,6 +64,14 @@ public class FacilityWorkflowItemService {
                 .toList();
     }
 
+    /**
+     * Every item, all checked, for a facility that does not exist yet (Create Health Facility, UHIS-4058); null while
+     * the builder is off, like {@link #itemsOf(Long)}.
+     */
+    public List<WorkflowItemDTO> newFacilityItems() {
+        return enabled ? catalog() : null;
+    }
+
     /** Refuses a bad request before anything of the facility is saved. */
     public void validate(List<String> unselectedItems, Collection<Long> workflowIds) {
         if (!enabled || Objects.isNull(unselectedItems)) {

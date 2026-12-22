@@ -45,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import com.mdtlabs.coreplatform.adminservice.util.FacilityWorkflowAuditLogger;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.adminservice.model.dto.WorkflowItemDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
@@ -354,6 +355,114 @@ class HealthFacilityServiceTest {
 
         org.mockito.Mockito.verify(configVersionService, org.mockito.Mockito.never()).bump();
         TestDataProvider.cleanUp();
+    }
+
+    // ---- UHIS-4058: linked items on Create Health Facility ----
+
+    private static ClinicalWorkflow workflow(Long id) {
+        ClinicalWorkflow workflow = TestDataProvider.getClinicalWorkflow();
+        workflow.setId(id);
+        workflow.setModuleType(Constants.CLINICAL);
+        return workflow;
+    }
+
+    /** Opens the static mocks: every caller closes them in a finally block. */
+    private HealthFacilityRequestDTO stubbedCreate(List<ClinicalWorkflow> clinicalWorkflows) {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+        List<Long> workflowIds = clinicalWorkflows.stream().map(ClinicalWorkflow::getId).toList();
+        requestDTO.setClinicalWorkflowIds(workflowIds);
+        requestDTO.setCustomizedWorkflowIds(null);
+        when(clinicalWorkflowService.getWorkflowsByIds(workflowIds)).thenReturn(clinicalWorkflows);
+        return requestDTO;
+    }
+
+    @Test
+    void createSavesTheUncheckedItemsForItsWorkflowsAndBumps() {
+        ClinicalWorkflow rmnch = workflow(4L);
+        HealthFacilityRequestDTO requestDTO = stubbedCreate(List.of(rmnch));
+        try {
+            when(facilityWorkflowItemService.save(any(), org.mockito.ArgumentMatchers.eq(List.of("rmnch.kpi.pnc")),
+                    org.mockito.ArgumentMatchers.eq(Set.of(rmnch.getId())))).thenReturn(true);
+
+            assertNotNull(healthFacilityService.createHealthFacility(requestDTO, List.of("rmnch.kpi.pnc")));
+
+            org.mockito.InOrder order = org.mockito.Mockito.inOrder(facilityWorkflowItemService, healthFacilityRepository,
+                    configVersionService);
+            order.verify(facilityWorkflowItemService).validate(List.of("rmnch.kpi.pnc"), List.of(rmnch.getId()));
+            order.verify(healthFacilityRepository).save(any(HealthFacility.class));
+            order.verify(facilityWorkflowItemService).save(any(), org.mockito.ArgumentMatchers.eq(List.of("rmnch.kpi.pnc")),
+                    org.mockito.ArgumentMatchers.eq(Set.of(rmnch.getId())));
+            order.verify(configVersionService).bump();
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void createFromAnOlderPageKeepsEveryItemOnAndDoesNotBump() {
+        HealthFacilityRequestDTO requestDTO = stubbedCreate(List.of(workflow(4L)));
+        try {
+            assertNotNull(healthFacilityService.createHealthFacility(requestDTO));
+
+            verify(facilityWorkflowItemService).validate(null, requestDTO.getClinicalWorkflowIds());
+            verify(facilityWorkflowItemService).save(any(), org.mockito.ArgumentMatchers.isNull(), any());
+            verify(configVersionService, never()).bump();
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void aRefusedItemStopsTheCreateBeforeAnythingIsSaved() {
+        HealthFacilityRequestDTO requestDTO = stubbedCreate(List.of(workflow(4L)));
+        try {
+            org.mockito.Mockito.doThrow(new BadRequestException(1322)).when(facilityWorkflowItemService).validate(any(), any());
+
+            List<String> unknown = List.of("nope");
+            assertThrows(BadRequestException.class, () -> healthFacilityService.createHealthFacility(requestDTO, unknown));
+
+            verify(healthFacilityRepository, never()).save(any());
+            verify(facilityWorkflowItemService, never()).save(any(), any(), any());
+            verify(configVersionService, never()).bump();
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void verifyRefusesABadItemBeforeTheNameCheck() {
+        HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+        List<String> unknown = List.of("nope");
+        org.mockito.Mockito.doThrow(new BadRequestException(1322)).when(facilityWorkflowItemService)
+                .validate(unknown, requestDTO.getClinicalWorkflowIds());
+
+        assertThrows(BadRequestException.class, () -> healthFacilityService.verifyHealthFacility(requestDTO, unknown));
+
+        org.mockito.Mockito.verifyNoInteractions(healthFacilityRepository);
+    }
+
+    @Test
+    void verifyWithGoodItemsStillChecksTheName() {
+        HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+        requestDTO.setAppTypes(null);
+        when(healthFacilityRepository.findByNameIgnoreCaseAndIsDeletedAndIsActive(requestDTO.getName(), false, true))
+                .thenReturn(TestDataProvider.getHealthFacility());
+
+        List<String> items = List.of("rmnch.kpi.pnc");
+        assertThrows(com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException.class,
+                () -> healthFacilityService.verifyHealthFacility(requestDTO, items));
+
+        verify(facilityWorkflowItemService).validate(items, requestDTO.getClinicalWorkflowIds());
+    }
+
+    @Test
+    void aNewFacilityGetsTheItemListOfTheItemService() {
+        List<WorkflowItemDTO> items = List.of(new WorkflowItemDTO("rmnch.kpi.pnc", 4L, "KPI", "PNC", null, true));
+        when(facilityWorkflowItemService.newFacilityItems()).thenReturn(items);
+
+        assertEquals(items, healthFacilityService.getNewFacilityWorkflowItems());
     }
 
     @Test

@@ -96,6 +96,29 @@ class FacilityWorkflowItemServiceTest {
     }
 
     @Test
+    void aNewFacilityGetsEveryItemCheckedWithoutReadingAnyFacilityRow() {
+        List<WorkflowItemDTO> items = service.newFacilityItems();
+
+        assertEquals(List.of("rmnch.kpi.anc", "rmnch.kpi.pnc", "ncd.service", "ncd.telesupport.overdue",
+                "ncd.telesupport.ltf"), items.stream().map(WorkflowItemDTO::key).toList());
+        assertTrue(items.stream().allMatch(WorkflowItemDTO::selected));
+        verifyNoInteractions(rows);
+    }
+
+    @Test
+    void aNewFacilityStoresItsUncheckedItemAndATeleItemWhoseServiceIsOffIsNotKept() {
+        when(rows.findByHealthFacilityId(FACILITY)).thenReturn(null);
+
+        assertTrue(service.save(FACILITY, List.of("rmnch.kpi.pnc", "ncd.service", "ncd.telesupport.overdue"),
+                Set.of(RMNCH, NCD)));
+
+        ArgumentCaptor<HealthFacilityWorkflowItem> saved = ArgumentCaptor.forClass(HealthFacilityWorkflowItem.class);
+        verify(rows).save(saved.capture());
+        assertEquals(FACILITY, saved.getValue().getHealthFacilityId());
+        assertEquals(List.of("rmnch.kpi.pnc", "ncd.service"), saved.getValue().getUnselectedItems());
+    }
+
+    @Test
     void anUncheckedItemIsReadBackAsOff() {
         stored("rmnch.kpi.pnc");
 
@@ -195,6 +218,7 @@ class FacilityWorkflowItemServiceTest {
         FacilityWorkflowItemService off = new FacilityWorkflowItemService(noManifests, noRows, false);
 
         assertNull(off.itemsOf(FACILITY));
+        assertNull(off.newFacilityItems());
         off.validate(List.of("nope"), List.of());
         assertFalse(off.save(FACILITY, List.of("rmnch.kpi.anc"), Set.of(RMNCH)));
         verifyNoInteractions(noManifests, noRows);

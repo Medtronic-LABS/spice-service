@@ -31,4 +31,10 @@ public class CreateHealthFacilityRequestDTO {
      * {@code shasthyaShebikas}; when present, the Kormi-with-Shebikas flow is used for that user.
      */
     private List<@Valid HealthFacilityUserAddRequestDTO> userAddRequests;
+
+    /**
+     * Keys of the dashboard KPIs, service recipients and tele support items unchecked at the new facility (UHIS-4058).
+     * Null (an older page) keeps every item on.
+     */
+    private List<String> unselectedItems;
 }

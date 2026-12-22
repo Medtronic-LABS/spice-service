@@ -175,10 +175,44 @@ class AdminControllerTest {
         request.setUserAddRequests(null);
         HealthFacility healthFacility = new HealthFacility();
 
-        when(healthFacilityService.createHealthFacility(facilityRequest)).thenReturn(healthFacility);
+        when(healthFacilityService.createHealthFacility(facilityRequest, null)).thenReturn(healthFacility);
 
         HealthFacility response = adminController.addHealthFacility(request);
         assertNotNull(response);
+    }
+
+    @Test
+    void addHealthFacilityPassesTheUncheckedItemsOn() {
+        HealthFacilityRequestDTO facilityRequest = new HealthFacilityRequestDTO();
+        CreateHealthFacilityRequestDTO request = new CreateHealthFacilityRequestDTO();
+        request.setFacility(facilityRequest);
+        request.setUnselectedItems(List.of("rmnch.kpi.pnc"));
+        HealthFacility healthFacility = new HealthFacility();
+        when(healthFacilityService.createHealthFacility(facilityRequest, List.of("rmnch.kpi.pnc"))).thenReturn(healthFacility);
+
+        assertEquals(healthFacility, adminController.addHealthFacility(request));
+    }
+
+    @Test
+    void verifyHealthFacilityPassesTheUncheckedItemsOn() {
+        HealthFacilityUpdateRequestDTO request = new HealthFacilityUpdateRequestDTO();
+        request.setUnselectedItems(List.of("rmnch.kpi.pnc"));
+
+        adminController.verifyHealthFacility(request);
+
+        verify(healthFacilityService).verifyHealthFacility(request, List.of("rmnch.kpi.pnc"));
+    }
+
+    @Test
+    void newFacilityWorkflowItemsAreReturned() {
+        List<com.mdtlabs.coreplatform.adminservice.model.dto.WorkflowItemDTO> items = List.of(
+                new com.mdtlabs.coreplatform.adminservice.model.dto.WorkflowItemDTO("rmnch.kpi.pnc", 4L, "KPI", "PNC", null, true));
+        when(healthFacilityService.getNewFacilityWorkflowItems()).thenReturn(items);
+
+        var response = adminController.getNewFacilityWorkflowItems();
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(items, ((SuccessMessage<?>) response.getBody()).getEntity());
     }
 
     @Test
@@ -199,7 +233,7 @@ class AdminControllerTest {
         request.setUserAddRequests(List.of(userAddNull, userAddValid));
 
         UserResponseDTO userResponse = new UserResponseDTO();
-        when(healthFacilityService.createHealthFacility(facilityRequest)).thenReturn(healthFacility);
+        when(healthFacilityService.createHealthFacility(facilityRequest, null)).thenReturn(healthFacility);
         when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
 
         HealthFacility response = adminController.addHealthFacility(request);
@@ -227,7 +261,7 @@ class AdminControllerTest {
         request.setUserAddRequests(List.of(userAdd));
 
         UserResponseDTO userResponse = new UserResponseDTO();
-        when(healthFacilityService.createHealthFacility(facilityRequest)).thenReturn(healthFacility);
+        when(healthFacilityService.createHealthFacility(facilityRequest, null)).thenReturn(healthFacility);
         when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
 
         HealthFacility response = adminController.addHealthFacility(request);
@@ -235,7 +269,7 @@ class AdminControllerTest {
         assertNotNull(response);
         assertEquals(healthFacility, response);
         assertEquals(TestConstants.ONE, healthFacility.getTenantId());
-        verify(healthFacilityService, times(1)).createHealthFacility(facilityRequest);
+        verify(healthFacilityService, times(1)).createHealthFacility(facilityRequest, null);
 
         ArgumentCaptor<UserRequestDTO> userCaptor = ArgumentCaptor.forClass(UserRequestDTO.class);
         verify(healthFacilityService, times(1)).addHealthFacilityUser(userCaptor.capture());
@@ -263,7 +297,7 @@ class AdminControllerTest {
         UserResponseDTO kormiUserResponse = new UserResponseDTO();
         kormiUserResponse.setId(TestConstants.ONE);
         ShasthyaKormiWithShebikasResponseDTO kormiResult = new ShasthyaKormiWithShebikasResponseDTO(kormiUserResponse, List.of());
-        when(healthFacilityService.createHealthFacility(facilityRequest)).thenReturn(healthFacility);
+        when(healthFacilityService.createHealthFacility(facilityRequest, null)).thenReturn(healthFacility);
         when(shasthyaShebikaService.createOrUpdateKormiWithShebikas(any())).thenReturn(kormiResult);
         when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(kormiUserResponse);
 
@@ -271,7 +305,7 @@ class AdminControllerTest {
 
         assertNotNull(response);
         assertEquals(healthFacility, response);
-        verify(healthFacilityService, times(1)).createHealthFacility(facilityRequest);
+        verify(healthFacilityService, times(1)).createHealthFacility(facilityRequest, null);
         verify(shasthyaShebikaService, times(1)).createOrUpdateKormiWithShebikas(any());
         verify(healthFacilityService, times(1)).addHealthFacilityUser(any(UserRequestDTO.class));
     }
@@ -293,7 +327,7 @@ class AdminControllerTest {
         request.setUserAddRequests(List.of(userAdd));
 
         UserResponseDTO userResponse = new UserResponseDTO();
-        when(healthFacilityService.createHealthFacility(facilityRequest)).thenReturn(healthFacility);
+        when(healthFacilityService.createHealthFacility(facilityRequest, null)).thenReturn(healthFacility);
         when(healthFacilityService.addHealthFacilityUser(any(UserRequestDTO.class))).thenReturn(userResponse);
 
         HealthFacility response = adminController.addHealthFacility(request);
