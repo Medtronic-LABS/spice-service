@@ -432,6 +432,7 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegister.setIsInitiated(Constants.BOOLEAN_FALSE);
         boolean isWrongNumber = callRegisterDetailDTO.isWrongNumber()
                 || Constants.WRONG_NUMBER.equals(status);
+        callRegister.setIsWrongNumber(isWrongNumber);
         if (isWrongNumber || isDiedReason || isMigratedReason) {
             callRegister.setIsCompleted(Constants.BOOLEAN_TRUE);
         }
@@ -455,6 +456,8 @@ public class FollowUpServiceImpl implements FollowUpService {
         callRegisterDetailDTO = modelMapper.map(callRegisterDetail, CallRegisterDetailDTO.class);
         callRegisterDetailDTO.setCallRegisterId(callRegister.getId());
         callRegisterDetailDTO.setAttempts(callRegisterDetail.getAttempts());
+        // STRICT matching does not map the entity's isWrongNumber to the DTO's wrongNumber.
+        callRegisterDetailDTO.setWrongNumber(Boolean.TRUE.equals(callRegisterDetail.getIsWrongNumber()));
         return callRegisterDetailDTO;
     }
 
