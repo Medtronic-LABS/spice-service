@@ -2,6 +2,7 @@ package com.mdtlabs.coreplatform.spiceservice.screening.service;
 
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardKpiDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PractitionerDashboardCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
@@ -29,9 +30,10 @@ public interface ScreeningService {
      * <p/>
      *
      * @param request Patient request DTO
-     * @return {@link DashboardDetails} Patient count like screened, enrolled and assessed information.
+     * @return {@link DashboardDetails} Patient count like screened, enrolled and assessed information, or for HE and
+     * both TeleCounsellor roles {@link DashboardKpiDetails} with only the Tele Support KPIs.
      */
-    DashboardDetails getPatientCountOfUsers(DashboardDetailsRequestDTO request);
+    DashboardKpiDetails getPatientCountOfUsers(DashboardDetailsRequestDTO request);
 
     /**
      * <p>

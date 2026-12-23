@@ -2,11 +2,14 @@ package com.mdtlabs.coreplatform.spiceservice.screening.service.impl;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import feign.FeignException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import feign.RetryableException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -30,6 +33,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.CfrServiceResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardKpiDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardKpiDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TeleSupportDashboardCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.TeleSupportDashboardRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.DashboardKpi;
@@ -58,6 +62,14 @@ class ScreeningServiceImplTest {
 
     /** Index of the first Tele Support KPI: the five dashboard counts come first. */
     private static final int TELE_SUPPORT_START = DashboardKpi.TOTAL_CALLS.ordinal();
+
+    /** The nine Tele Support KPI keys, in display order: all that HE and the TeleCounsellors get. */
+    private static final List<String> TELE_SUPPORT_KEYS = List.of("total_calls", "successful_calls",
+            "unsuccessful_calls", "agreed_to_visit_uhc", "not_agreed_to_visit_uhc", "current_tele_l2c",
+            "total_tele_l2c", "average_call_duration", "average_calls_per_day");
+
+    private static final List<String> PATIENT_COUNT_KEYS = List.of("medical_review", "registered",
+            "hypertension_only", "diabetes_only", "hypertension_and_diabetes");
 
     @InjectMocks
     private ScreeningServiceImpl screeningService;
@@ -100,12 +112,12 @@ class ScreeningServiceImplTest {
     }
 
     @Test
-    void teleCounsellorGetsTheDashboardCountsThenTheTeleSupportKpisWithLabelsInOrder() {
-        TestDataProvider.getStaticMock(Constants.ROLE_TECHNICAL_TELECOUNSELOR);
+    void nurseGetsTheDashboardCountsThenTheTeleSupportKpisWithLabelsInOrder() {
+        TestDataProvider.getStaticMock(Constants.ROLE_NURSE);
         when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
                 .thenReturn(envelope(teleCounts()));
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(request());
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(request());
 
         List<DashboardKpiDTO> kpis = result.getKpis();
         Assertions.assertEquals(List.of("medical_review", "registered", "hypertension_only", "diabetes_only",
@@ -134,7 +146,7 @@ class ScreeningServiceImplTest {
         when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
                 .thenReturn(envelope(teleCounts()));
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(request());
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(request());
 
         Assertions.assertNull(result.getHypertensionOnly());
         Map<String, String> values = new HashMap<>();
@@ -189,24 +201,161 @@ class ScreeningServiceImplTest {
                 kpis.subList(TELE_SUPPORT_START, kpis.size()).stream().map(DashboardKpiDTO::getValue).toList());
     }
 
+    @Test
+    void nurseKeepsAllKpisAndSendsTheFollowUpTypeButNoUpazilas() {
+        TestDataProvider.getStaticMock(Constants.ROLE_NURSE);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenReturn(envelope(teleCounts()));
+
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(filteredRequest());
+
+        Assertions.assertEquals(DashboardKpi.values().length, result.getKpis().size());
+        Assertions.assertEquals(PATIENT_COUNT_KEYS,
+                result.getKpis().subList(0, TELE_SUPPORT_START).stream().map(DashboardKpiDTO::getKey).toList());
+        TeleSupportDashboardRequestDTO body = cfrRequest();
+        Assertions.assertEquals("2026-11-01", body.getStartDate());
+        Assertions.assertEquals("2026-11-19", body.getEndDate());
+        Assertions.assertEquals("OVERDUE", body.getFollowUpType());
+        Assertions.assertNull(body.getUpazilaIds());
+    }
+
+    @Test
+    void nurseWithoutAFollowUpTypeSendsOnlyThePeriod() {
+        TestDataProvider.getStaticMock(Constants.ROLE_NURSE);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenReturn(envelope(teleCounts()));
+
+        screeningService.getPatientCountOfUsers(request());
+
+        Assertions.assertEquals(new TeleSupportDashboardRequestDTO("2026-11-01", "2026-11-19"), cfrRequest());
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {Constants.ROLE_NURSE, Constants.ROLE_HE, Constants.ROLE_CHCP, Constants.ROLE_SHASTIYA_KORMI,
-            Constants.ROLE_TECHNICAL_TELECOUNSELOR, Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR})
-    void everyTeleSupportRoleGetsTheKpis(String role) {
+    @ValueSource(strings = {Constants.ROLE_CHCP, Constants.ROLE_SHASTIYA_KORMI})
+    void chcpAndSkKeepAllKpisAndSendNoUpazilaOrFollowUpType(String role) {
         TestDataProvider.getStaticMock(role);
         when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
                 .thenReturn(envelope(teleCounts()));
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(request());
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(filteredRequest());
 
         Assertions.assertEquals(DashboardKpi.values().length, result.getKpis().size());
+        Assertions.assertEquals(PATIENT_COUNT_KEYS,
+                result.getKpis().subList(0, TELE_SUPPORT_START).stream().map(DashboardKpiDTO::getKey).toList());
+        // The body is exactly the period, as before: the upazilas and the follow-up type are not passed on.
+        Assertions.assertEquals(new TeleSupportDashboardRequestDTO("2026-11-01", "2026-11-19"), cfrRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {Constants.ROLE_HE, Constants.ROLE_TECHNICAL_TELECOUNSELOR,
+            Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR})
+    void heAndTeleCounsellorsGetOnlyTheTeleSupportKpis(String role) {
+        TestDataProvider.getStaticMock(role);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenReturn(envelope(teleCounts()));
+
+        DashboardKpiDetails result = screeningService.getPatientCountOfUsers(filteredRequest());
+
+        List<DashboardKpiDTO> kpis = result.getKpis();
+        Assertions.assertEquals(TELE_SUPPORT_KEYS, kpis.stream().map(DashboardKpiDTO::getKey).toList());
+        Assertions.assertEquals(List.of("120", "90", "30", "60", "25", "18", "31", "03:24", "7.50"),
+                kpis.stream().map(DashboardKpiDTO::getValue).toList());
+        Assertions.assertEquals(new DashboardKpiDTO("total_calls", "Total Calls", "মোট কল", "120"), kpis.get(0));
+        // UHIS-4064: none of the patient counts is returned, so fhir-mapper is not asked for them.
+        Assertions.assertFalse(result instanceof DashboardDetails);
+        verify(fhirServiceApiInterface, never()).getPatientCount(any(), any(), any(DashboardDetailsRequestDTO.class));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {Constants.ROLE_HE, Constants.ROLE_TECHNICAL_TELECOUNSELOR,
+            Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR})
+    void heAndTeleCounsellorResponseHasNoPatientCountFields(String role) {
+        TestDataProvider.getStaticMock(role);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenReturn(envelope(teleCounts()));
+
+        JsonNode json = JsonMapper.builder().build()
+                .valueToTree(screeningService.getPatientCountOfUsers(filteredRequest()));
+
+        Assertions.assertEquals(List.of("kpis"), List.copyOf(json.propertyNames()));
+        Assertions.assertEquals(TELE_SUPPORT_KEYS.size(), json.get("kpis").size());
+    }
+
+    @Test
+    void nurseResponseKeepsThePatientCountFields() {
+        TestDataProvider.getStaticMock(Constants.ROLE_NURSE);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenReturn(envelope(teleCounts()));
+
+        JsonNode json = JsonMapper.builder().build().valueToTree(screeningService.getPatientCountOfUsers(request()));
+
+        Assertions.assertEquals(List.of("screened", "assessed", "registered", "referred", "dispensed", "investigated",
+                "nutritionistLifestyleCount", "psychologicalNotesCount", "medicalReview", "hypertensionOnly",
+                "diabetesOnly", "hypertensionAndDiabetes", "kpis"), List.copyOf(json.propertyNames()));
+        Assertions.assertEquals(9, json.get("screened").asLong());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {Constants.ROLE_HE, Constants.ROLE_TECHNICAL_TELECOUNSELOR,
+            Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR})
+    void heAndTeleCounsellorsPassTheUpazilasAndFollowUpTypeAsSentWithTheSamePeriod(String role) {
+        TestDataProvider.getStaticMock(role);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenReturn(envelope(teleCounts()));
+
+        screeningService.getPatientCountOfUsers(filteredRequest());
+
+        TeleSupportDashboardRequestDTO body = cfrRequest();
+        Assertions.assertEquals("2026-11-01", body.getStartDate());
+        Assertions.assertEquals("2026-11-19", body.getEndDate());
+        // Passed on unchanged: cfr-service drops the null and the duplicate.
+        Assertions.assertEquals(Arrays.asList(1L, null, 1L, 2L), body.getUpazilaIds());
+        Assertions.assertEquals("OVERDUE", body.getFollowUpType());
+    }
+
+    @Test
+    void heWithoutUpazilasOrFollowUpTypeSendsOnlyThePeriod() {
+        TestDataProvider.getStaticMock(Constants.ROLE_HE);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenReturn(envelope(teleCounts()));
+
+        screeningService.getPatientCountOfUsers(request());
+
+        Assertions.assertEquals(new TeleSupportDashboardRequestDTO("2026-11-01", "2026-11-19"), cfrRequest());
+    }
+
+    @Test
+    void teleCounsellorWithAnEmptyUpazilaListPassesItOnEmpty() {
+        TestDataProvider.getStaticMock(Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenReturn(envelope(teleCounts()));
+        DashboardDetailsRequestDTO request = request();
+        request.setUpazilaIds(List.of());
+
+        screeningService.getPatientCountOfUsers(request);
+
+        Assertions.assertEquals(List.of(), cfrRequest().getUpazilaIds());
+        Assertions.assertNull(cfrRequest().getFollowUpType());
+    }
+
+    @Test
+    void heWithoutCustomDateDoesNotCallCfrAndGetsTheNineTeleSupportKpisAsNull() {
+        TestDataProvider.getStaticMock(Constants.ROLE_HE);
+        DashboardDetailsRequestDTO request = filteredRequest();
+        request.setCustomDate(null);
+
+        DashboardKpiDetails result = screeningService.getPatientCountOfUsers(request);
+
+        assertTeleSupportValuesAreNull(result);
+        Assertions.assertEquals(TELE_SUPPORT_KEYS.size(), result.getKpis().size());
+        verify(cfrServiceApiInterface, never()).getTeleSupportDashboardCount(any(), any(), any(), any());
     }
 
     @Test
     void otherRolesGetNoKpisAndCfrIsNotCalled() {
         TestDataProvider.getStaticMock(Constants.ROLE_HEALTH_FACILITY_ADMIN);
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(request());
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(request());
 
         Assertions.assertNull(result.getKpis());
         verify(cfrServiceApiInterface, never()).getTeleSupportDashboardCount(any(), any(), any(), any());
@@ -214,26 +363,55 @@ class ScreeningServiceImplTest {
 
     @Test
     void cfrFailureKeepsTheDashboardAndReturnsTheTeleSupportValuesAsNull() {
-        TestDataProvider.getStaticMock(Constants.ROLE_HE);
+        TestDataProvider.getStaticMock(Constants.ROLE_NURSE);
         when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
                 .thenThrow(FeignException.class);
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(request());
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(request());
 
         assertTeleSupportValuesAreNull(result);
         Assertions.assertEquals(9, result.getScreened());
     }
 
     @Test
-    void cfrTimeoutKeepsTheDashboardAndReturnsTheTeleSupportValuesAsNull() {
+    void anUpazilaCfrRefusesForAnHeIsPassedOnInsteadOfNullKpis() {
+        TestDataProvider.getStaticMock(Constants.ROLE_HE);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenThrow(FeignException.Forbidden.class);
+
+        DashboardDetailsRequestDTO body = request();
+        Assertions.assertThrows(FeignException.Forbidden.class, () -> screeningService.getPatientCountOfUsers(body));
+    }
+
+    @Test
+    void aFollowUpTypeCfrRejectsForANurseIsPassedOnInsteadOfNullKpis() {
+        TestDataProvider.getStaticMock(Constants.ROLE_NURSE);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenThrow(FeignException.BadRequest.class);
+
+        DashboardDetailsRequestDTO body = request();
+        Assertions.assertThrows(FeignException.BadRequest.class, () -> screeningService.getPatientCountOfUsers(body));
+    }
+
+    @Test
+    void aCfrServerErrorStillReturnsTheTeleSupportValuesAsNull() {
+        TestDataProvider.getStaticMock(Constants.ROLE_HE);
+        when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
+                .thenThrow(FeignException.InternalServerError.class);
+
+        assertTeleSupportValuesAreNull(screeningService.getPatientCountOfUsers(request()));
+    }
+
+    @Test
+    void cfrTimeoutForATeleCounsellorReturnsTheNineTeleSupportKpisAsNull() {
         TestDataProvider.getStaticMock(Constants.ROLE_TECHNICAL_TELECOUNSELOR);
         when(cfrServiceApiInterface.getTeleSupportDashboardCount(any(), any(), any(), any()))
                 .thenThrow(RetryableException.class);
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(request());
+        DashboardKpiDetails result = screeningService.getPatientCountOfUsers(request());
 
         assertTeleSupportValuesAreNull(result);
-        Assertions.assertEquals(9, result.getScreened());
+        Assertions.assertEquals(TELE_SUPPORT_KEYS.size(), result.getKpis().size());
     }
 
     @Test
@@ -274,15 +452,38 @@ class ScreeningServiceImplTest {
         verify(cfrServiceApiInterface, never()).getTeleSupportDashboardCount(any(), any(), any(), any());
     }
 
-    /** The dashboard counts keep their values; only the nine Tele Support values are null. */
-    private static void assertTeleSupportValuesAreNull(DashboardDetails result) {
+    /**
+     * The dashboard counts keep their values (HE and the TeleCounsellors have none); only the nine Tele Support
+     * values are null.
+     */
+    private static void assertTeleSupportValuesAreNull(DashboardKpiDetails result) {
         List<DashboardKpiDTO> kpis = result.getKpis();
-        Assertions.assertEquals(DashboardKpi.values().length, kpis.size());
-        Assertions.assertEquals("4", kpis.get(0).getValue());
-        Assertions.assertEquals("3", kpis.get(1).getValue());
-        kpis.subList(0, TELE_SUPPORT_START).forEach(kpi -> Assertions.assertNotNull(kpi.getValue(), kpi.getKey()));
-        kpis.subList(TELE_SUPPORT_START, kpis.size())
-                .forEach(kpi -> Assertions.assertNull(kpi.getValue(), kpi.getKey()));
+        int teleStart = kpis.size() - TELE_SUPPORT_KEYS.size();
+        Assertions.assertEquals(TELE_SUPPORT_KEYS,
+                kpis.subList(teleStart, kpis.size()).stream().map(DashboardKpiDTO::getKey).toList());
+        if (teleStart > 0) {
+            Assertions.assertEquals(PATIENT_COUNT_KEYS,
+                    kpis.subList(0, teleStart).stream().map(DashboardKpiDTO::getKey).toList());
+            Assertions.assertEquals("4", kpis.get(0).getValue());
+            Assertions.assertEquals("3", kpis.get(1).getValue());
+        }
+        kpis.subList(0, teleStart).forEach(kpi -> Assertions.assertNotNull(kpi.getValue(), kpi.getKey()));
+        kpis.subList(teleStart, kpis.size()).forEach(kpi -> Assertions.assertNull(kpi.getValue(), kpi.getKey()));
+    }
+
+    private TeleSupportDashboardRequestDTO cfrRequest() {
+        ArgumentCaptor<TeleSupportDashboardRequestDTO> body = ArgumentCaptor.forClass(TeleSupportDashboardRequestDTO.class);
+        verify(cfrServiceApiInterface).getTeleSupportDashboardCount(eq(TOKEN), eq(CLIENT), eq(TENANT_ID),
+                body.capture());
+        return body.getValue();
+    }
+
+    /** {@link #request()} plus the HE / TeleCounsellor filters, with a null and a duplicate upazila id. */
+    private static DashboardDetailsRequestDTO filteredRequest() {
+        DashboardDetailsRequestDTO request = request();
+        request.setUpazilaIds(Arrays.asList(1L, null, 1L, 2L));
+        request.setFollowUpType("OVERDUE");
+        return request;
     }
 
     private static DashboardDetailsRequestDTO request() {

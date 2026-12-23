@@ -13,6 +13,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.CfrServiceResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardKpiDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardKpiDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PractitionerDashboardCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
@@ -36,6 +37,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 
 /**
@@ -54,6 +56,17 @@ public class ScreeningServiceImpl implements ScreeningService {
     private static final Set<String> TELE_SUPPORT_ROLES = Set.of(Constants.ROLE_NURSE, Constants.ROLE_HE,
             Constants.ROLE_CHCP, Constants.ROLE_SHASTIYA_KORMI, Constants.ROLE_TECHNICAL_TELECOUNSELOR,
             Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR);
+
+    /**
+     * HE and both TeleCounsellor roles: their Tele Support KPIs are scoped by the request's upazilas and follow-up
+     * type, and their response is only the nine Tele Support KPIs, without the patient counts.
+     */
+    private static final Set<String> HE_AND_TELECOUNSELLOR_ROLES = Set.of(Constants.ROLE_HE,
+            Constants.ROLE_TECHNICAL_TELECOUNSELOR, Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR);
+
+    /** Roles whose Tele Support KPIs may be narrowed by {@code followUpType}: HE, both TeleCounsellors and NURSE. */
+    private static final Set<String> FOLLOW_UP_TYPE_ROLES = Set.of(Constants.ROLE_HE,
+            Constants.ROLE_TECHNICAL_TELECOUNSELOR, Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR, Constants.ROLE_NURSE);
 
     private static final String TELE_SUPPORT_COUNTS_UNAVAILABLE =
             "Tele Support dashboard counts unavailable from cfr-service; the Tele Support KPIs are returned as null";
@@ -91,9 +104,19 @@ public class ScreeningServiceImpl implements ScreeningService {
      * {@code customDate} days. When cfr-service fails or the request has no {@code customDate}, the Tele Support
      * values are {@code null} and the rest of the dashboard is still returned.
      * </p>
+     * <p>
+     * For HE and both TeleCounsellor roles (UHIS-4064) the request's {@code upazilaIds} and {@code followUpType}
+     * are passed on to cfr-service, and the response is a {@link DashboardKpiDetails} with only the nine Tele
+     * Support KPIs: none of the patient counts (screened, registered, the diagnosis counts, ...) is returned, so
+     * fhir-mapper is not called. NURSE passes on {@code followUpType} only and keeps all fourteen entries. CHCP and
+     * SK ignore both fields and keep all fourteen entries.
+     * </p>
      */
     @Override
-    public DashboardDetails getPatientCountOfUsers(DashboardDetailsRequestDTO request) throws SpiceValidation {
+    public DashboardKpiDetails getPatientCountOfUsers(DashboardDetailsRequestDTO request) throws SpiceValidation {
+        if (hasAnyRole(HE_AND_TELECOUNSELLOR_ROLES)) {
+            return new DashboardKpiDetails(teleSupportKpis(teleSupportCounts(request, true).orElse(null)));
+        }
         // Diagnosis scope for the nurse cards: the tenant's chiefdom villages, null when it is unavailable
         // or the role is not NURSE (fhir-mapper then runs no diagnosis search). Any value the client sent is
         // replaced.
@@ -109,19 +132,31 @@ public class ScreeningServiceImpl implements ScreeningService {
             markDiagnosisCountsUnavailable(response);
         }
         if (hasAnyRole(TELE_SUPPORT_ROLES)) {
-            response.setKpis(dashboardKpis(response, request.getCustomDate()));
+            response.setKpis(dashboardKpis(response, request));
         }
         return response;
     }
 
-    private List<DashboardKpiDTO> dashboardKpis(DashboardDetails counts, Map<String, OffsetDateTime> customDate) {
-        TeleSupportDashboardCountDTO tele = teleSupportCounts(customDate).orElse(null);
-        return List.of(
+    /**
+     * @return the five patient-count cards (same values as the top-level fields), then the nine Tele Support KPIs
+     */
+    private List<DashboardKpiDTO> dashboardKpis(DashboardDetails counts, DashboardDetailsRequestDTO request) {
+        List<DashboardKpiDTO> patientCounts = List.of(
                 DashboardKpi.MEDICAL_REVIEW.withValue(asText(counts.getMedicalReview())),
                 DashboardKpi.REGISTERED.withValue(asText(counts.getRegistered())),
                 DashboardKpi.HYPERTENSION_ONLY.withValue(asText(counts.getHypertensionOnly())),
                 DashboardKpi.DIABETES_ONLY.withValue(asText(counts.getDiabetesOnly())),
-                DashboardKpi.HYPERTENSION_AND_DIABETES.withValue(asText(counts.getHypertensionAndDiabetes())),
+                DashboardKpi.HYPERTENSION_AND_DIABETES.withValue(asText(counts.getHypertensionAndDiabetes())));
+        List<DashboardKpiDTO> teleSupport = teleSupportKpis(teleSupportCounts(request, false).orElse(null));
+        return Stream.concat(patientCounts.stream(), teleSupport.stream()).toList();
+    }
+
+    /**
+     * @param tele the cfr-service counts, {@code null} when unavailable (every value is then {@code null})
+     * @return the nine Tele Support KPIs in display order
+     */
+    private static List<DashboardKpiDTO> teleSupportKpis(TeleSupportDashboardCountDTO tele) {
+        return List.of(
                 DashboardKpi.TOTAL_CALLS.withValue(teleValue(tele, TeleSupportDashboardCountDTO::getTotalCalls)),
                 DashboardKpi.SUCCESSFUL_CALLS.withValue(teleValue(tele, TeleSupportDashboardCountDTO::getSuccessfulCalls)),
                 DashboardKpi.UNSUCCESSFUL_CALLS.withValue(
@@ -158,13 +193,22 @@ public class ScreeningServiceImpl implements ScreeningService {
     }
 
     /**
+     * @param heOrTeleCounsellor whether the request's upazilas are passed on (the follow-up type also goes for
+     *                           NURSE); both are sent as received, and cfr-service normalises and validates them
      * @return the cfr-service counts, or empty when there is no period or cfr-service fails; both are logged
      */
-    private Optional<TeleSupportDashboardCountDTO> teleSupportCounts(Map<String, OffsetDateTime> customDate) {
-        Optional<TeleSupportDashboardRequestDTO> period = teleSupportPeriod(customDate);
+    private Optional<TeleSupportDashboardCountDTO> teleSupportCounts(DashboardDetailsRequestDTO request,
+            boolean heOrTeleCounsellor) {
+        Optional<TeleSupportDashboardRequestDTO> period = teleSupportPeriod(request.getCustomDate());
         if (period.isEmpty()) {
             Logger.logWarn(TELE_SUPPORT_PERIOD_MISSING);
             return Optional.empty();
+        }
+        if (heOrTeleCounsellor) {
+            period.get().setUpazilaIds(request.getUpazilaIds());
+        }
+        if (hasAnyRole(FOLLOW_UP_TYPE_ROLES)) {
+            period.get().setFollowUpType(request.getFollowUpType());
         }
         try {
             CfrServiceResponseDTO<TeleSupportDashboardCountDTO> response = cfrServiceApiInterface
@@ -176,6 +220,10 @@ public class ScreeningServiceImpl implements ScreeningService {
                 Logger.logError(TELE_SUPPORT_COUNTS_UNAVAILABLE);
             }
             return counts;
+        } catch (FeignException.BadRequest | FeignException.Forbidden rejected) {
+            // The request itself was refused (an unknown followUpType, an upazila not assigned to the user): the
+            // app gets cfr-service's status and message through ServicesExceptionHandler, not null KPIs.
+            throw rejected;
         } catch (FeignException exception) {
             Logger.logError(TELE_SUPPORT_COUNTS_UNAVAILABLE, exception);
             return Optional.empty();

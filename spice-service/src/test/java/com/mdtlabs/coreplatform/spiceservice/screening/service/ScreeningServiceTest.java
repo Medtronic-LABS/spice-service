@@ -62,7 +62,7 @@ class ScreeningServiceTest {
         when(fhirServiceApiInterface.getPatientCount(CommonUtil.getAuthToken()
                 , CommonUtil.getClient(), request)).thenReturn(response);
         //then
-        DashboardDetails result = screeningService.getPatientCountOfUsers(request);
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(request);
         Assertions.assertNotNull(result);
         verify(communityChiefdomVillageResolver, never()).resolveVillageScope(any());
         TestDataProvider.cleanUp();
@@ -86,7 +86,7 @@ class ScreeningServiceTest {
                 any(DashboardDetailsRequestDTO.class))).thenReturn(response);
         DashboardDetailsRequestDTO request = datedRequest();
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(request);
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(request);
 
         ArgumentCaptor<DashboardDetailsRequestDTO> requestCaptor = ArgumentCaptor.forClass(DashboardDetailsRequestDTO.class);
         verify(fhirServiceApiInterface).getPatientCount(eq(token), eq(client), requestCaptor.capture());
@@ -131,7 +131,7 @@ class ScreeningServiceTest {
         when(fhirServiceApiInterface.getPatientCount(any(), any(), any(DashboardDetailsRequestDTO.class)))
                 .thenReturn(response);
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(datedRequest());
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(datedRequest());
 
         ArgumentCaptor<DashboardDetailsRequestDTO> requestCaptor = ArgumentCaptor.forClass(DashboardDetailsRequestDTO.class);
         verify(fhirServiceApiInterface).getPatientCount(any(), any(), requestCaptor.capture());
@@ -157,7 +157,7 @@ class ScreeningServiceTest {
         when(fhirServiceApiInterface.getPatientCount(any(), any(), any(DashboardDetailsRequestDTO.class)))
                 .thenReturn(response);
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(datedRequest());
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(datedRequest());
 
         Assertions.assertEquals(0L, result.getHypertensionOnly());
         Assertions.assertEquals(0L, result.getDiabetesOnly());
@@ -179,7 +179,7 @@ class ScreeningServiceTest {
         when(fhirServiceApiInterface.getPatientCount(any(), any(), any(DashboardDetailsRequestDTO.class)))
                 .thenReturn(response);
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(datedRequest());
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(datedRequest());
 
         ArgumentCaptor<DashboardDetailsRequestDTO> requestCaptor = ArgumentCaptor.forClass(DashboardDetailsRequestDTO.class);
         verify(fhirServiceApiInterface).getPatientCount(any(), any(), requestCaptor.capture());
@@ -205,7 +205,7 @@ class ScreeningServiceTest {
         when(fhirServiceApiInterface.getPatientCount(any(), any(), any(DashboardDetailsRequestDTO.class)))
                 .thenReturn(response);
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(datedRequest());
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(datedRequest());
 
         ArgumentCaptor<DashboardDetailsRequestDTO> requestCaptor = ArgumentCaptor.forClass(DashboardDetailsRequestDTO.class);
         verify(fhirServiceApiInterface).getPatientCount(any(), any(), requestCaptor.capture());
@@ -227,7 +227,7 @@ class ScreeningServiceTest {
         when(fhirServiceApiInterface.getPatientCount(any(), any(), any(DashboardDetailsRequestDTO.class)))
                 .thenReturn(new DashboardDetails());
 
-        DashboardDetails result = screeningService.getPatientCountOfUsers(datedRequest());
+        DashboardDetails result = (DashboardDetails) screeningService.getPatientCountOfUsers(datedRequest());
 
         Assertions.assertTrue(Stream.of(result.getHypertensionOnly(), result.getDiabetesOnly(),
                 result.getHypertensionAndDiabetes()).allMatch(Objects::isNull));

@@ -58,4 +58,18 @@ public class DashboardDetailsRequestDTO {
      * means no community scope and the diagnosis counts stay zero.
      */
     private List<Long> villageIds;
+
+    /**
+     * Upazila (chiefdom) ids that scope the Tele Support KPIs on {@code /screening/dashboard-count}. Read only
+     * for HE and the TeleCounsellor roles and passed on to cfr-service, which normalises them; ignored for every
+     * other role.
+     */
+    private List<Long> upazilaIds;
+
+    /**
+     * Follow-up type ({@code OVERDUE}, {@code MISSED_VISIT}, {@code LTF}) that scopes the Tele Support KPIs on
+     * {@code /screening/dashboard-count}. Read only for HE, the TeleCounsellor roles and NURSE and passed on to
+     * cfr-service, which validates it; ignored for every other role.
+     */
+    private String followUpType;
 }

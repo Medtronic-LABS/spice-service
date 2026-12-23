@@ -97,6 +97,21 @@ class DashboardDetailsTest {
     }
 
     @Test
+    void equalityIncludesTheInheritedKpis() {
+        DashboardDetails withKpis = new DashboardDetails();
+        withKpis.setRegistered(3);
+        withKpis.setKpis(java.util.List.of(new DashboardKpiDTO("registered", "Registered", "নিবন্ধিত", "3")));
+        DashboardDetails withoutKpis = new DashboardDetails();
+        withoutKpis.setRegistered(3);
+
+        Assertions.assertNotEquals(withKpis, withoutKpis);
+        withoutKpis.setKpis(withKpis.getKpis());
+        Assertions.assertEquals(withKpis, withoutKpis);
+        Assertions.assertEquals(withKpis.hashCode(), withoutKpis.hashCode());
+        Assertions.assertTrue(withKpis.toString().contains("kpis="));
+    }
+
+    @Test
     void fieldsKeepTheOldOrderWithKpisLastEvenWhenTheMapperSortsAlphabetically() throws Exception {
         DashboardDetails details = new DashboardDetails();
         details.setKpis(java.util.List.of(new DashboardKpiDTO("medical_review", "Follow-up", "ফলো-আপ", "4")));
