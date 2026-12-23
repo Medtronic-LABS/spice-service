@@ -3,13 +3,11 @@ package com.mdtlabs.coreplatform.spiceservice.common.model;
 import java.util.List;
 import java.util.Map;
 
-import org.hibernate.annotations.Type;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
 import com.mdtlabs.coreplatform.spiceservice.common.TableConstants;
-import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -46,7 +44,7 @@ public class Lifestyle extends MetaBaseEntity {
     @Column(name = FieldConstants.DISPLAY_ORDER)
     private int displayOrder;
 
-    @Type(value = JsonBinaryType.class)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = FieldConstants.JSON_DISPLAY_VALUES)
     private Map<String, Object> jsonDisplayValues;
 

@@ -357,6 +357,141 @@ class FollowUpServiceTest {
         verify(callRegisterRepository, never()).findByCreatedBy(any(), any(), any(), any(), any(), any(), any());
     }
 
+    /**
+     * UHIS-4031: a first sync (no lastSyncTime) asks for open and completed follow-ups, unlike
+     * {@code getFollowUpList}, which still asks for open ones only.
+     */
+    @Test
+    void getFollowUpListV2_firstSync_includesCompletedFollowUps() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setLastSyncTime(null);
+        when(callRegisterRepository.findByVillageIdsV2(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        followUpService.getFollowUpListV2(requestDTO);
+
+        verify(callRegisterRepository).findByVillageIdsV2(any(), any(), any(), any(), isNull(), any(), isNull());
+    }
+
+    @Test
+    void getFollowUpListV2_chcpFirstSync_includesCompletedFollowUpsTheyCreated() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setRoleName(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_CHCP);
+        requestDTO.setUserId(42L);
+        requestDTO.setLastSyncTime(null);
+        when(callRegisterRepository.findByCreatedByV2(eq(42L), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        followUpService.getFollowUpListV2(requestDTO);
+
+        verify(callRegisterRepository).findByCreatedByV2(eq(42L), any(), any(), any(), isNull(), any(), isNull());
+    }
+
+    /** Incremental syncs are unchanged: the sync window is forwarded and no isCompleted filter is applied. */
+    @Test
+    void getFollowUpListV2_incrementalSync_forwardsSyncWindowAndSkipsIsCompletedFilter() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        Date lastSyncTime = dateDaysFromNow(-3);
+        requestDTO.setLastSyncTime(lastSyncTime);
+        when(callRegisterRepository.findByVillageIdsV2(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        followUpService.getFollowUpListV2(requestDTO);
+
+        verify(callRegisterRepository).findByVillageIdsV2(any(), any(), any(), any(), eq(lastSyncTime),
+                eq(requestDTO.getCurrentSyncTime()), isNull());
+    }
+
+    @Test
+    void getFollowUpListV2_looksUpReferralFacilityTypeForOpenFollowUpsOnly() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setLastSyncTime(null);
+        CallRegister openCallRegister = buildEligibleNcdReferredCallRegister();
+        openCallRegister.setId(11L);
+        openCallRegister.setEncounterId("100");
+        openCallRegister.setIsCompleted(Boolean.FALSE);
+        CallRegister completedCallRegister = buildEligibleNcdReferredCallRegister();
+        completedCallRegister.setId(12L);
+        completedCallRegister.setEncounterId("200");
+        completedCallRegister.setIsCompleted(Boolean.TRUE);
+        CallRegisterDetail completedCall = TestDataProvider.getCallRegisterDetail();
+        completedCall.setCallRegisterId(12L);
+        completedCall.setCreatedBy(75L);
+        when(callRegisterRepository.findByVillageIdsV2(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(openCallRegister, completedCallRegister));
+        when(callRegisterDetailRepository.findByCallRegisterIdInAndIsDeletedFalse(any()))
+                .thenReturn(List.of(completedCall));
+        when(userServiceApiInterface.getUsersByIds(anyString(), anyString(), eq(List.of(75L))))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(Collections.emptyList()));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(),
+                eq(List.of("100"))))
+                .thenReturn(Map.of("100", "Upazila Health Complex"));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpListV2(requestDTO);
+
+        Assertions.assertEquals(2, response.size());
+        FollowUpDTO openFollowUp = response.get(0);
+        FollowUpDTO completedFollowUp = response.get(1);
+        Assertions.assertEquals("Upazila Health Complex", openFollowUp.getReferralFacilityType());
+        Assertions.assertNull(completedFollowUp.getReferralFacilityType());
+        Assertions.assertEquals(Boolean.TRUE, completedFollowUp.getIsCompleted());
+        Assertions.assertEquals(1, completedFollowUp.getFollowUpDetails().size());
+        Assertions.assertEquals("75", completedFollowUp.getFollowUpDetails().getFirst().getCalledByUserId());
+        verify(fhirServiceApiInterface, times(1))
+                .getReferralFacilityTypesByEncounterIds(anyString(), anyString(), eq(List.of("100")));
+    }
+
+    @Test
+    void getFollowUpListV2_doesNotCallFhir_whenAllFollowUpsAreCompleted() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setLastSyncTime(null);
+        CallRegister completedCallRegister = buildEligibleNcdReferredCallRegister();
+        completedCallRegister.setEncounterId("200");
+        completedCallRegister.setIsCompleted(Boolean.TRUE);
+        when(callRegisterRepository.findByVillageIdsV2(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(completedCallRegister));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpListV2(requestDTO);
+
+        Assertions.assertEquals(1, response.size());
+        Assertions.assertNull(response.getFirst().getReferralFacilityType());
+        verify(fhirServiceApiInterface, never()).getReferralFacilityTypesByEncounterIds(anyString(), anyString(), any());
+    }
+
+    @Test
+    void getFollowUpList_stillLooksUpReferralFacilityTypeForCompletedFollowUps() {
+        RequestDTO requestDTO = buildFollowUpListRequest();
+        requestDTO.setLastSyncTime(dateDaysFromNow(-3));
+        CallRegister completedCallRegister = buildEligibleNcdReferredCallRegister();
+        completedCallRegister.setEncounterId("200");
+        completedCallRegister.setIsCompleted(Boolean.TRUE);
+        when(callRegisterRepository.findByVillageIds(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(completedCallRegister));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(),
+                eq(List.of("200"))))
+                .thenReturn(Map.of("200", "Upazila Health Complex"));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpList(requestDTO);
+
+        Assertions.assertEquals("Upazila Health Complex", response.getFirst().getReferralFacilityType());
+    }
+
+    @Test
+    void getFollowUpsByMemberId_stillLooksUpReferralFacilityTypeForCompletedFollowUps() {
+        CallRegister completedCallRegister = TestDataProvider.getCallRegister();
+        completedCallRegister.setEncounterId("200");
+        completedCallRegister.setIsCompleted(Boolean.TRUE);
+        when(callRegisterRepository.findByMemberIdAndIsDeletedFalse(TestConstants.STRING_ONE))
+                .thenReturn(List.of(completedCallRegister));
+        when(fhirServiceApiInterface.getReferralFacilityTypesByEncounterIds(anyString(), anyString(),
+                eq(List.of("200"))))
+                .thenReturn(Map.of("200", "Upazila Health Complex"));
+
+        List<FollowUpDTO> response = followUpService.getFollowUpsByMemberId(TestConstants.STRING_ONE);
+
+        Assertions.assertEquals("Upazila Health Complex", response.getFirst().getReferralFacilityType());
+    }
+
     @Test
     void getFollowUpList_usesTwoDayHhVisitAndSixDayReferredWindows() {
         RequestDTO requestDTO = buildFollowUpListRequest();

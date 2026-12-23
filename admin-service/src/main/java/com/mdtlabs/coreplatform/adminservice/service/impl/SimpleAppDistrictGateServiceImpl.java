@@ -1,6 +1,5 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -12,8 +11,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppDistrictGateConstants;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppIntegrationConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
@@ -206,8 +206,8 @@ public class SimpleAppDistrictGateServiceImpl implements SimpleAppDistrictGateSe
         if (value != null && value.isIntegralNumber() && value.canConvertToInt()) {
             return partition(String.valueOf(value.intValue()));
         }
-        if (value != null && value.isTextual()) {
-            return partition(value.asText());
+        if (value != null && value.isString()) {
+            return partition(value.asString());
         }
         throw invalid(FIELD + SimpleAppDistrictGateConstants.FIELD_PARTITION_ID
                 + "' is required: the district's code (its FHIR partition id), a number of 0 or more");
@@ -223,7 +223,7 @@ public class SimpleAppDistrictGateServiceImpl implements SimpleAppDistrictGateSe
         JsonNode node;
         try {
             node = body == null || body.length == 0 ? null : objectMapper.readTree(body);
-        } catch (IOException _) {
+        } catch (JacksonException _) {
             throw new SimpleAppIntegrationException(HttpStatus.BAD_REQUEST, SimpleAppIntegrationConstants.ERR_INVALID_JSON,
                     "The request body is not valid JSON");
         }
@@ -232,7 +232,7 @@ public class SimpleAppDistrictGateServiceImpl implements SimpleAppDistrictGateSe
                     "The request body must be a JSON object: {\"mode\": \"LIVE\" or \"HOLD\", \"reason\": \"...\"}");
         }
         List<String> unknown = new ArrayList<>();
-        for (Iterator<String> names = node.fieldNames(); names.hasNext(); ) {
+        for (Iterator<String> names = node.propertyNames().iterator(); names.hasNext(); ) {
             String name = names.next();
             if (!allowedFields.contains(name)) {
                 unknown.add("unknown field '" + name + "'");
@@ -251,10 +251,10 @@ public class SimpleAppDistrictGateServiceImpl implements SimpleAppDistrictGateSe
         if (mode == null || mode.isNull()) {
             return null;
         }
-        if (!mode.isTextual() || !SimpleAppDistrictGateConstants.MODES.contains(mode.asText().trim())) {
+        if (!mode.isString() || !SimpleAppDistrictGateConstants.MODES.contains(mode.asString().trim())) {
             throw invalid("Field 'mode' must be " + SimpleAppDistrictGateConstants.MODE_LIVE + " or " + SimpleAppDistrictGateConstants.MODE_HOLD);
         }
-        return mode.asText().trim();
+        return mode.asString().trim();
     }
 
     /** Null when absent or JSON null; refused when not an ISO-8601 instant with an explicit offset, or in the future. */
@@ -265,7 +265,7 @@ public class SimpleAppDistrictGateServiceImpl implements SimpleAppDistrictGateSe
         }
         Instant cutoff;
         try {
-            cutoff = value.isTextual() ? Instant.parse(value.asText().trim()) : null;
+            cutoff = value.isString() ? Instant.parse(value.asString().trim()) : null;
         } catch (DateTimeParseException _) {
             cutoff = null;
         }
@@ -294,7 +294,7 @@ public class SimpleAppDistrictGateServiceImpl implements SimpleAppDistrictGateSe
         if (value == null || value.isNull()) {
             return null;
         }
-        String text = value.isTextual() ? value.asText().trim() : "";
+        String text = value.isString() ? value.asString().trim() : "";
         if (text.isEmpty() || text.length() > maxLength) {
             throw invalid(FIELD + field + "' must be a string of 1-" + maxLength + " characters");
         }

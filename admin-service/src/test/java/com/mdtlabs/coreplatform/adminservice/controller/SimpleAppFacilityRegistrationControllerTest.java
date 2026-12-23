@@ -76,7 +76,7 @@ class SimpleAppFacilityRegistrationControllerTest {
     void aRequestBodyOverTheLimitIsRefusedBeforeTheService() throws Exception {
         String large = "{\"reason\":\"" + "x".repeat(300) + "\"}";
 
-        mvc.perform(put(PATH).contentType(MediaType.APPLICATION_JSON).content(large)).andExpect(status().isPayloadTooLarge());
+        mvc.perform(put(PATH).contentType(MediaType.APPLICATION_JSON).content(large)).andExpect(status().isContentTooLarge());
 
         verify(service, never()).register(any(), any());
     }

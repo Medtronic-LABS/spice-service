@@ -1,10 +1,10 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import java.util.Set;
+import tools.jackson.databind.json.JsonMapper;
 import java.util.TreeSet;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -16,10 +16,10 @@ class PractitionerDashboardCountDTOTest {
 
     @Test
     void serializesTheAgreedFieldNames() {
-        JsonNode json = new ObjectMapper().valueToTree(new PractitionerDashboardCountDTO());
+        JsonNode json = JsonMapper.builder().build().valueToTree(new PractitionerDashboardCountDTO());
 
         Set<String> fieldNames = new TreeSet<>();
-        json.fieldNames().forEachRemaining(fieldNames::add);
+        json.propertyNames().forEach(fieldNames::add);
 
         Assertions.assertEquals(new TreeSet<>(Set.of(
                 "ncdScreening", "ncdReferred", "ncdFollowUpAssessment", "totalNcdServices", "linkedToCare",

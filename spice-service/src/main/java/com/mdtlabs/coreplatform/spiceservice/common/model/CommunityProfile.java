@@ -8,10 +8,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
-import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.hibernate.annotations.Type;
 
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.BaseEntity;
 import com.mdtlabs.coreplatform.spiceservice.common.FieldConstants;
@@ -47,15 +47,15 @@ public class CommunityProfile extends BaseEntity {
     @Column(name = FieldConstants.LONGITUDE)
     private Double longitude;
 
-    @Type(value = JsonBinaryType.class)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = FieldConstants.WATER_AND_SANITATION_FACILITIES, columnDefinition = "jsonb")
     private WaterAndSanitation waterAndSanitationFacilities;
 
-    @Type(value = JsonBinaryType.class)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = FieldConstants.INFRASTRUCTURE, columnDefinition = "jsonb")
     private Infrastructure infrastructure;
 
-    @Type(value = JsonBinaryType.class)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = FieldConstants.EMERGENCY_MANAGEMENT_PLAN, columnDefinition = "jsonb")
     private EmergencyManagementPlan emergencyManagementPlan;
 

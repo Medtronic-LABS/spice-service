@@ -22,6 +22,12 @@ public class AssessmentDTO {
 
     private String assessmentType;
 
+    /**
+     * UHIS-3826/UHIS-3836: the version of the form ({@link #assessmentType}) this record was captured on, as the phone
+     * got it with the form. Resolved into {@code encounter.formVersions} before the record goes to fhir-mapper.
+     */
+    private Long version;
+
     private String patientStatus;
 
     private AssessmentDetailsDTO assessmentDetails;

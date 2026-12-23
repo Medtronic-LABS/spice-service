@@ -197,8 +197,8 @@ class CqlServiceTest {
         cqlRequestDTO.setVillageIds(List.of(TestConstants.ONE));
         cqlRequestDTO.setLastSyncTime(null);
         CqlResult cqlResult = TestDataProvider.getCqlResult();
-        // Jackson cannot serialize a bean without properties, which forces JsonProcessingException.
-        cqlResult.setResults(Map.of(CqlConstants.ESTIMATED_DATE_OF_CONCEPTION, new Object()));
+        // Jackson 3 no longer fails on empty beans, so use a bean whose getter throws to force a JacksonException.
+        cqlResult.setResults(Map.of(CqlConstants.ESTIMATED_DATE_OF_CONCEPTION, new Unserializable()));
 
         //when
         when(cqlResultRepository.findByVillageIdInAndUpdatedAtLessThanEqualAndIsLatestTrue(cqlRequestDTO.getVillageIds(),
@@ -207,5 +207,11 @@ class CqlServiceTest {
         //then
         assertThrows(ServicesException.class,
                 () -> cqlService.getAncResultByVillageIdsAndCreatedAtDate(cqlRequestDTO));
+    }
+
+    public static class Unserializable {
+        public String getBoom() {
+            throw new IllegalStateException("cannot serialize");
+        }
     }
 }

@@ -42,8 +42,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import com.mdtlabs.coreplatform.adminservice.util.FacilityWorkflowAuditLogger;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
+import com.mdtlabs.coreplatform.adminservice.model.dto.WorkflowItemDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
@@ -55,12 +57,12 @@ import com.mdtlabs.coreplatform.adminservice.repository.UserRepository;
 import com.mdtlabs.coreplatform.adminservice.util.SuperUserGuard;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityServiceImpl;
+import com.mdtlabs.coreplatform.adminservice.util.ConfigVersionService;
 import com.mdtlabs.coreplatform.adminservice.service.impl.HealthFacilityTransactionalService;
 import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.shasthyashebika.service.ShasthyaShebikaService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import com.mdtlabs.coreplatform.adminservice.util.TestDataProvider;
-import com.mdtlabs.coreplatform.adminservice.service.SimpleAppFacilityRegistrationService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.OrganizationUtil;
@@ -90,6 +92,15 @@ class HealthFacilityServiceTest {
     
     @InjectMocks
     HealthFacilityServiceImpl healthFacilityService;
+
+    @Mock
+    ConfigVersionService configVersionService;
+
+    @Mock
+    FacilityWorkflowItemService facilityWorkflowItemService;
+
+    @Mock
+    FacilityWorkflowAuditLogger facilityWorkflowAuditLogger;
 
     @Mock
     UserServiceApiInterface userServiceApiInterface;
@@ -303,6 +314,192 @@ class HealthFacilityServiceTest {
         } finally {
             TestDataProvider.cleanUp();
         }
+    }
+
+    private HealthFacilityRequestDTO stubbedUpdate(List<Long> workflowIds) {
+        HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+        requestDTO.setClinicalWorkflowIds(workflowIds);
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(), requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+        when(healthFacilityRepository.save(healthFacility)).thenReturn(healthFacility);
+        when(userServiceApiInterface.updateHealthFacilityOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(), CommonUtil.getClient(), requestDTO)).thenReturn(new ResponseEntity<>(Boolean.TRUE, HttpStatus.CREATED));
+        when(fhirServiceApiInterface.updateOrganization(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                UserContextHolder.getUserDto().getClient(), requestDTO)).thenReturn(requestDTO);
+        return requestDTO;
+    }
+
+    @Test
+    void changingTheTickedWorkflowsBumpsTheVersionAfterTheSave() {
+        HealthFacilityRequestDTO requestDTO = stubbedUpdate(List.of(21L, 22L));
+        when(healthFacilityRepository.findClinicalWorkflowIds(any())).thenReturn(Set.of(21L, 22L, 23L), Set.of(21L, 22L));
+
+        healthFacilityService.updateHealthFacility(requestDTO);
+
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(healthFacilityRepository, configVersionService);
+        order.verify(healthFacilityRepository).save(any(HealthFacility.class));
+        order.verify(configVersionService).bump();
+        // findClinicalWorkflowIds returns before then after; customized ids are empty in this stub
+        org.mockito.Mockito.verify(facilityWorkflowAuditLogger).workflowsChanged(any(),
+                org.mockito.ArgumentMatchers.eq(Set.of(21L, 22L, 23L)), org.mockito.ArgumentMatchers.eq(Set.of(21L, 22L)));
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void anEditThatLeavesTheTickedWorkflowsAloneDoesNotBump() {
+        HealthFacilityRequestDTO requestDTO = stubbedUpdate(List.of(21L, 22L));
+        when(healthFacilityRepository.findClinicalWorkflowIds(any())).thenReturn(Set.of(21L, 22L));
+
+        healthFacilityService.updateHealthFacility(requestDTO);
+
+        org.mockito.Mockito.verify(configVersionService, org.mockito.Mockito.never()).bump();
+        TestDataProvider.cleanUp();
+    }
+
+    // ---- UHIS-4058: linked items on Create Health Facility ----
+
+    private static ClinicalWorkflow workflow(Long id) {
+        ClinicalWorkflow workflow = TestDataProvider.getClinicalWorkflow();
+        workflow.setId(id);
+        workflow.setModuleType(Constants.CLINICAL);
+        return workflow;
+    }
+
+    /** Opens the static mocks: every caller closes them in a finally block. */
+    private HealthFacilityRequestDTO stubbedCreate(List<ClinicalWorkflow> clinicalWorkflows) {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+        List<Long> workflowIds = clinicalWorkflows.stream().map(ClinicalWorkflow::getId).toList();
+        requestDTO.setClinicalWorkflowIds(workflowIds);
+        requestDTO.setCustomizedWorkflowIds(null);
+        when(clinicalWorkflowService.getWorkflowsByIds(workflowIds)).thenReturn(clinicalWorkflows);
+        return requestDTO;
+    }
+
+    @Test
+    void createSavesTheUncheckedItemsForItsWorkflowsAndBumps() {
+        ClinicalWorkflow rmnch = workflow(4L);
+        HealthFacilityRequestDTO requestDTO = stubbedCreate(List.of(rmnch));
+        try {
+            when(facilityWorkflowItemService.save(any(), org.mockito.ArgumentMatchers.eq(List.of("rmnch.kpi.pnc")),
+                    org.mockito.ArgumentMatchers.eq(Set.of(rmnch.getId())))).thenReturn(true);
+
+            assertNotNull(healthFacilityService.createHealthFacility(requestDTO, List.of("rmnch.kpi.pnc")));
+
+            org.mockito.InOrder order = org.mockito.Mockito.inOrder(facilityWorkflowItemService, healthFacilityRepository,
+                    configVersionService);
+            order.verify(facilityWorkflowItemService).validate(List.of("rmnch.kpi.pnc"), List.of(rmnch.getId()));
+            order.verify(healthFacilityRepository).save(any(HealthFacility.class));
+            order.verify(facilityWorkflowItemService).save(any(), org.mockito.ArgumentMatchers.eq(List.of("rmnch.kpi.pnc")),
+                    org.mockito.ArgumentMatchers.eq(Set.of(rmnch.getId())));
+            order.verify(configVersionService).bump();
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void createFromAnOlderPageKeepsEveryItemOnAndDoesNotBump() {
+        HealthFacilityRequestDTO requestDTO = stubbedCreate(List.of(workflow(4L)));
+        try {
+            assertNotNull(healthFacilityService.createHealthFacility(requestDTO));
+
+            verify(facilityWorkflowItemService).validate(null, requestDTO.getClinicalWorkflowIds());
+            verify(facilityWorkflowItemService).save(any(), org.mockito.ArgumentMatchers.isNull(), any());
+            verify(configVersionService, never()).bump();
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void aRefusedItemStopsTheCreateBeforeAnythingIsSaved() {
+        HealthFacilityRequestDTO requestDTO = stubbedCreate(List.of(workflow(4L)));
+        try {
+            org.mockito.Mockito.doThrow(new BadRequestException(1322)).when(facilityWorkflowItemService).validate(any(), any());
+
+            List<String> unknown = List.of("nope");
+            assertThrows(BadRequestException.class, () -> healthFacilityService.createHealthFacility(requestDTO, unknown));
+
+            verify(healthFacilityRepository, never()).save(any());
+            verify(facilityWorkflowItemService, never()).save(any(), any(), any());
+            verify(configVersionService, never()).bump();
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void verifyRefusesABadItemBeforeTheNameCheck() {
+        HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+        List<String> unknown = List.of("nope");
+        org.mockito.Mockito.doThrow(new BadRequestException(1322)).when(facilityWorkflowItemService)
+                .validate(unknown, requestDTO.getClinicalWorkflowIds());
+
+        assertThrows(BadRequestException.class, () -> healthFacilityService.verifyHealthFacility(requestDTO, unknown));
+
+        org.mockito.Mockito.verifyNoInteractions(healthFacilityRepository);
+    }
+
+    @Test
+    void verifyWithGoodItemsStillChecksTheName() {
+        HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+        requestDTO.setAppTypes(null);
+        when(healthFacilityRepository.findByNameIgnoreCaseAndIsDeletedAndIsActive(requestDTO.getName(), false, true))
+                .thenReturn(TestDataProvider.getHealthFacility());
+
+        List<String> items = List.of("rmnch.kpi.pnc");
+        assertThrows(com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException.class,
+                () -> healthFacilityService.verifyHealthFacility(requestDTO, items));
+
+        verify(facilityWorkflowItemService).validate(items, requestDTO.getClinicalWorkflowIds());
+    }
+
+    @Test
+    void aNewFacilityGetsTheItemListOfTheItemService() {
+        List<WorkflowItemDTO> items = List.of(new WorkflowItemDTO("rmnch.kpi.pnc", 4L, "KPI", "PNC", null, true));
+        when(facilityWorkflowItemService.newFacilityItems()).thenReturn(items);
+
+        assertEquals(items, healthFacilityService.getNewFacilityWorkflowItems());
+    }
+
+    @Test
+    void uncheckingAKpiBumpsTheVersionThoughTheWorkflowsAreTheSame() {
+        HealthFacilityRequestDTO requestDTO = stubbedUpdate(List.of(21L, 22L));
+        when(healthFacilityRepository.findClinicalWorkflowIds(any())).thenReturn(Set.of(21L, 22L));
+        when(facilityWorkflowItemService.save(any(), org.mockito.ArgumentMatchers.eq(List.of("ncd.kpi.linkage")), any())).thenReturn(true);
+
+        healthFacilityService.updateHealthFacility(requestDTO, List.of("ncd.kpi.linkage"));
+
+        org.mockito.Mockito.verify(configVersionService).bump();
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void aRefusedItemStopsTheUpdateBeforeAnythingIsSaved() {
+        HealthFacilityRequestDTO requestDTO = stubbedUpdate(List.of(21L));
+        org.mockito.Mockito.doThrow(new BadRequestException(20004)).when(facilityWorkflowItemService).validate(any(), any());
+
+        List<String> unknown = List.of("nope");
+        assertThrows(BadRequestException.class, () -> healthFacilityService.updateHealthFacility(requestDTO, unknown));
+
+        org.mockito.Mockito.verify(healthFacilityRepository, org.mockito.Mockito.never()).save(any());
+        org.mockito.Mockito.verifyNoInteractions(fhirServiceApiInterface);
+        TestDataProvider.cleanUp();
+    }
+
+    @Test
+    void aRequestWithoutWorkflowsDoesNotLookThemUpOrBump() {
+        HealthFacilityRequestDTO requestDTO = stubbedUpdate(List.of());
+
+        healthFacilityService.updateHealthFacility(requestDTO);
+
+        org.mockito.Mockito.verify(healthFacilityRepository, org.mockito.Mockito.never()).findClinicalWorkflowIds(any());
+        org.mockito.Mockito.verify(configVersionService, org.mockito.Mockito.never()).bump();
+        org.mockito.Mockito.verifyNoInteractions(facilityWorkflowAuditLogger);
+        TestDataProvider.cleanUp();
     }
 
     @Test
@@ -1079,13 +1276,19 @@ class HealthFacilityServiceTest {
             request.setId(1L);
             request.setTenantId(1L);
             TestDataProvider.getHealthFacilityStaticMock();
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 1L, false, false))
+                .thenReturn(healthFacility);
             when(userServiceApiInterface.activateHealthFacilityUser(anyString(), anyString(), anyString(),
                 any(SearchRequestDTO.class))).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
             healthFacilityService.activateHealthFacility(request);
 
-            verify(userServiceApiInterface).activateHealthFacilityUser(anyString(), anyString(), anyString(), eq(request));
-            verify(healthFacilityTransactionalService).activateHealthFacility(request);
+            org.mockito.InOrder inOrder = Mockito.inOrder(geoScopeService, userServiceApiInterface,
+                healthFacilityTransactionalService);
+            inOrder.verify(geoScopeService).assertHealthFacilityAccessible(healthFacility);
+            inOrder.verify(userServiceApiInterface).activateHealthFacilityUser(anyString(), anyString(), anyString(), eq(request));
+            inOrder.verify(healthFacilityTransactionalService).activateHealthFacility(request);
         } finally {
             TestDataProvider.cleanUp();
         }
@@ -1099,12 +1302,17 @@ class HealthFacilityServiceTest {
             request.setId(1L);
             request.setTenantId(1L);
             TestDataProvider.getHealthFacilityStaticMock();
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 1L, false, true))
+                .thenReturn(healthFacility);
             when(userServiceApiInterface.deactivateHealthFacilityUser(anyString(), anyString(), anyString(),
                 any(SearchRequestDTO.class))).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
             healthFacilityService.deactivateHealthFacility(request);
 
-            org.mockito.InOrder inOrder = Mockito.inOrder(userServiceApiInterface, healthFacilityTransactionalService);
+            org.mockito.InOrder inOrder = Mockito.inOrder(geoScopeService, userServiceApiInterface,
+                healthFacilityTransactionalService);
+            inOrder.verify(geoScopeService).assertHealthFacilityAccessible(healthFacility);
             inOrder.verify(userServiceApiInterface).deactivateHealthFacilityUser(anyString(), anyString(), anyString(), eq(request));
             inOrder.verify(healthFacilityTransactionalService).deactivateHealthFacility(request);
         } finally {
@@ -1381,4 +1589,154 @@ class HealthFacilityServiceTest {
         }
     }
 
+
+    // ---- UHIS-3796: a District-scoped caller (DSO, HO, DM) can create and update facilities only in scope ----
+
+    @Test
+    void createHealthFacility_locationOutsideScope_isForbiddenAndNothingIsSaved() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getStaticMock();
+            HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+            org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+                    .assertDistrictAndChiefdomAccessible(any(), any());
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.createHealthFacility(requestDTO));
+            verify(healthFacilityRepository, never()).save(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void createHealthFacility_linkedUnionOutsideScope_isForbiddenAndNothingIsSaved() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getStaticMock();
+            HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+            requestDTO.setLinkedVillageIds(List.of(7L));
+            org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+                    .assertVillagesAccessible(List.of(7L));
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.createHealthFacility(requestDTO));
+            verify(healthFacilityRepository, never()).save(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void updateHealthFacility_linkedUnionOutsideScope_isForbiddenAndNothingIsSaved() {
+        HealthFacilityRequestDTO requestDTO = TestDataProvider.getHealthFacilityRequestDTO();
+        requestDTO.setLinkedVillageIds(List.of(7L));
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        try {
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(requestDTO.getId(),
+                    requestDTO.getTenantId(), false, true)).thenReturn(healthFacility);
+            org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+                    .assertVillagesAccessible(List.of(7L));
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.updateHealthFacility(requestDTO));
+            verify(healthFacilityRepository, never()).save(any());
+            verify(fhirServiceApiInterface, never()).updateOrganization(any(), any(), any(), any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    // ---- UHIS-3796: activate/deactivate check the facility's scope before user-service changes its users ----
+
+    @Test
+    void deactivateHealthFacility_facilityOutsideScope_isForbiddenBeforeUsersAreChanged() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getHealthFacilityStaticMock();
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(1L);
+            request.setTenantId(1L);
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 1L, false, true))
+                .thenReturn(healthFacility);
+            org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+                .assertHealthFacilityAccessible(healthFacility);
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.deactivateHealthFacility(request));
+            verify(userServiceApiInterface, never()).deactivateHealthFacilityUser(any(), any(), any(), any());
+            verify(healthFacilityTransactionalService, never()).deactivateHealthFacility(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void activateHealthFacility_facilityOutsideScope_isForbiddenBeforeUsersAreChanged() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getHealthFacilityStaticMock();
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(1L);
+            request.setTenantId(1L);
+            HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 1L, false, false))
+                .thenReturn(healthFacility);
+            org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+                .assertHealthFacilityAccessible(healthFacility);
+
+            assertThrows(ForbiddenException.class, () -> healthFacilityService.activateHealthFacility(request));
+            verify(userServiceApiInterface, never()).activateHealthFacilityUser(any(), any(), any(), any());
+            verify(healthFacilityTransactionalService, never()).activateHealthFacility(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void deactivateHealthFacility_unknownFacility_isNotFoundAndUserServiceIsNotCalled() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getHealthFacilityStaticMock();
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(1L);
+            request.setTenantId(2L);
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 2L, false, true))
+                .thenReturn(null);
+
+            assertThrows(DataNotFoundException.class, () -> healthFacilityService.deactivateHealthFacility(request));
+            verify(userServiceApiInterface, never()).deactivateHealthFacilityUser(any(), any(), any(), any());
+            verify(healthFacilityTransactionalService, never()).deactivateHealthFacility(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void activateHealthFacility_unknownFacility_isNotFoundAndUserServiceIsNotCalled() {
+        TestDataProvider.init();
+        try {
+            TestDataProvider.getHealthFacilityStaticMock();
+            SearchRequestDTO request = new SearchRequestDTO();
+            request.setId(1L);
+            request.setTenantId(2L);
+            when(healthFacilityRepository.findByIdAndTenantIdAndIsDeletedAndIsActive(1L, 2L, false, false))
+                .thenReturn(null);
+
+            assertThrows(DataNotFoundException.class, () -> healthFacilityService.activateHealthFacility(request));
+            verify(userServiceApiInterface, never()).activateHealthFacilityUser(any(), any(), any(), any());
+            verify(healthFacilityTransactionalService, never()).activateHealthFacility(any());
+        } finally {
+            TestDataProvider.cleanUp();
+        }
+    }
+
+    @Test
+    void getHealthFacilityById_facilityOutsideScope_isForbidden() {
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        when(healthFacilityRepository.findByIdAndIsDeletedFalseAndIsActiveTrue(1L)).thenReturn(healthFacility);
+        org.mockito.Mockito.doThrow(new ForbiddenException(1001)).when(geoScopeService)
+            .assertHealthFacilityAccessible(healthFacility);
+
+        assertThrows(ForbiddenException.class, () -> healthFacilityService.getHealthFacilityById(1L));
+    }
 }

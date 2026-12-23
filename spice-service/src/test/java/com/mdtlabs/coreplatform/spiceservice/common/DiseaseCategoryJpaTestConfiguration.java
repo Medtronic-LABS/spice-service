@@ -28,7 +28,7 @@ import org.springframework.orm.jpa.persistenceunit.PersistenceManagedTypes;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import com.mdtlabs.coreplatform.spiceservice.common.model.DiseaseCategory;
 import com.mdtlabs.coreplatform.spiceservice.common.model.ModelQuestions;
@@ -59,7 +59,7 @@ public class DiseaseCategoryJpaTestConfiguration {
     private static final String HBM2DDL_CREATE = "create";
     private static final String DIALECT = "hibernate.dialect";
 
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(POSTGRES_IMAGE);
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(POSTGRES_IMAGE);
 
     static {
         POSTGRES.start();

@@ -57,6 +57,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestConstants;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.TeleSupportFacilityFilter;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.followup.repository.CallRegisterRepository;
 import com.mdtlabs.coreplatform.spiceservice.followup.service.FollowUpService;
@@ -1893,6 +1894,143 @@ class PatientServiceTest {
         verify(adminServiceApiInterface).getHealthFacilitiesByChiefdomIds(anyString(), anyString(), eq(List.of(2L)));
         verify(adminServiceApiInterface, never()).getHealthFacilitiy(anyString(), any(), any());
         TestDataProvider.cleanUp();
+    }
+
+    /** PRD UC-09: the NCD tele support item covers every list and is not active at these facilities. */
+    private TeleSupportFacilityFilter teleSupportOffAt(Long... facilityIds) {
+        TeleSupportFacilityFilter filter = mock(TeleSupportFacilityFilter.class);
+        List<TeleSupportFacilityFilter.Item> items = List.of(new TeleSupportFacilityFilter.Item("ncd.telesupport", 21L, null));
+        when(filter.itemsCovering(any())).thenReturn(items);
+        when(filter.isListOff(eq(items), any())).thenAnswer(call -> Set.of(facilityIds).contains((Long) call.getArgument(1)));
+        ReflectionTestUtils.setField(patientService, "teleSupportFilter", filter);
+        return filter;
+    }
+
+    private static HealthFacilityDTO facilityDto(Long id, String fhirId) {
+        HealthFacilityDTO facility = new HealthFacilityDTO();
+        facility.setId(id);
+        facility.setFhirId(fhirId);
+        return facility;
+    }
+
+    /** The logged-in user (tenant 1) works at facility 1. */
+    private void userAtFacility(Long facilityId) {
+        HealthFacility own = new HealthFacility();
+        own.setId(facilityId);
+        own.setFhirId("14");
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(own);
+    }
+
+    private static PatientRequestDTO upazilaRequest(String followUpType) {
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(followUpType);
+        PatientFilterRequestDTO patientFilter = new PatientFilterRequestDTO();
+        patientFilter.setUpazilaIds(List.of(2L));
+        request.setPatientFilter(patientFilter);
+        return request;
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_uncheckedAtAnotherFacility_stillListsThatFacilitysPatients() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        teleSupportOffAt(2L);
+        userAtFacility(1L);
+        PatientRequestDTO request = upazilaRequest(Constants.OVERDUE);
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(anyString(), anyString(), eq(List.of(2L))))
+                .thenReturn(List.of(facilityDto(1L, "14"), facilityDto(2L, "15")));
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                .thenReturn(new ResponseListDTO<>(List.of(), 0L));
+
+        patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertEquals("14,15", request.getSiteId());
+        TestDataProvider.cleanUp();
+        ReflectionTestUtils.setField(patientService, "teleSupportFilter", null);
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_uncheckedAtTheUsersOwnFacility_isEmptyWithoutAskingFhir() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        teleSupportOffAt(1L);
+        userAtFacility(1L);
+
+        ResponseListDTO<FollowUpListDTO> response = patientService.getFollowUpListByUnionIds(
+                upazilaRequest(Constants.MISSED_VISIT));
+
+        Assertions.assertTrue(response.getData().isEmpty());
+        Assertions.assertEquals(0L, response.getTotalCount());
+        verify(fhirServiceApiInterface, never()).getFollowUpListByUnionIds(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+        ReflectionTestUtils.setField(patientService, "teleSupportFilter", null);
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_userNotUnderAFacility_listsAsBefore() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        teleSupportOffAt(1L, 2L);
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenThrow(new RuntimeException("tenant is not a health facility"));
+        PatientRequestDTO request = upazilaRequest(Constants.OVERDUE);
+        when(adminServiceApiInterface.getHealthFacilitiesByChiefdomIds(anyString(), anyString(), eq(List.of(2L))))
+                .thenReturn(List.of(facilityDto(1L, "14"), facilityDto(2L, "15")));
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                .thenReturn(new ResponseListDTO<>(List.of(), 0L));
+
+        patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertEquals("14,15", request.getSiteId());
+        verify(fhirServiceApiInterface).getFollowUpListByUnionIds(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+        ReflectionTestUtils.setField(patientService, "teleSupportFilter", null);
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_teleSupportUncheckedAtTheNursesFacility_isEmptyForEveryCoveredList() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        teleSupportOffAt(1L);
+        HealthFacility own = new HealthFacility();
+        own.setId(1L);
+        own.setFhirId("14");
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(own);
+
+        for (String type : List.of(Constants.LTF, "REFERRED")) {
+            PatientRequestDTO request = new PatientRequestDTO();
+            request.setFollowUpType(type);
+            request.setUnionId(List.of(41L));
+            Assertions.assertTrue(patientService.getFollowUpListByUnionIds(request).getData().isEmpty(), type);
+        }
+        verify(fhirServiceApiInterface, never()).getFollowUpListByUnionIds(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+        ReflectionTestUtils.setField(patientService, "teleSupportFilter", null);
+    }
+
+    @Test
+    void getFollowUpListByUnionIds_teleSupportCheckedAtTheNursesFacility_listsAsBefore() {
+        TestDataProvider.init();
+        TestDataProvider.getStaticMock();
+        teleSupportOffAt(9L);
+        HealthFacility own = new HealthFacility();
+        own.setId(1L);
+        own.setFhirId("14");
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), eq(TestConstants.ONE), eq(TestConstants.ONE)))
+                .thenReturn(own);
+        when(fhirServiceApiInterface.getFollowUpListByUnionIds(anyString(), anyString(), any()))
+                .thenReturn(new ResponseListDTO<>(List.of(), 0L));
+        PatientRequestDTO request = new PatientRequestDTO();
+        request.setFollowUpType(Constants.OVERDUE);
+
+        patientService.getFollowUpListByUnionIds(request);
+
+        Assertions.assertEquals("14", request.getSiteId());
+        verify(fhirServiceApiInterface).getFollowUpListByUnionIds(anyString(), anyString(), any());
+        TestDataProvider.cleanUp();
+        ReflectionTestUtils.setField(patientService, "teleSupportFilter", null);
     }
 
     @Test

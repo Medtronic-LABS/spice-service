@@ -3,7 +3,7 @@ package com.mdtlabs.coreplatform.adminservice.service;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.PlatformTransactionManager;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.repository.SimpleAppFacilityRegistrationRepository;
 import com.mdtlabs.coreplatform.adminservice.service.impl.SimpleAppFacilityRegistrationServiceImpl;
 import com.mdtlabs.coreplatform.adminservice.util.SimpleAppAuditLogger;

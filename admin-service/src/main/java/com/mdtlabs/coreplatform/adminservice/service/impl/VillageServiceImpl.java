@@ -13,6 +13,7 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
@@ -23,6 +24,8 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.stream.Collectors;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -63,6 +66,8 @@ import com.mdtlabs.coreplatform.adminservice.repository.SubVillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.VillageService;
 import com.mdtlabs.coreplatform.adminservice.service.SubVillageService;
 import com.mdtlabs.coreplatform.adminservice.service.CountryService;
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
+import com.mdtlabs.coreplatform.commonservice.common.geoscope.GeoScope;
 import com.mdtlabs.coreplatform.adminservice.util.OoxmlZipRepacker;
 import com.mdtlabs.coreplatform.adminservice.util.UploadWorkerSizing;
 import com.mdtlabs.coreplatform.adminservice.util.XlsxSheetStreamReader;
@@ -71,6 +76,7 @@ import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.exception.ForbiddenException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.entity.District;
@@ -123,6 +129,11 @@ public class VillageServiceImpl implements VillageService {
 
     private final DataSource dataSource;
 
+    private final GeoScopeService geoScopeService;
+
+    /** At most this many rejected rows are listed in an upload result; {@code rejected} still counts them all. */
+    private static final int MAX_REPORTED_REJECTED_ROWS = 1000;
+
     /**
      * Allows {@link AdminConstants#UPLOAD_MAX_CONCURRENT_PER_POD} region upload at a time per application instance.
      * The service is a singleton, so every request handled by this pod shares this one semaphore. It is not a
@@ -169,6 +180,9 @@ public class VillageServiceImpl implements VillageService {
     private static final class UploadStats {
         private final AtomicInteger matched = new AtomicInteger();
         private final AtomicInteger created = new AtomicInteger();
+        private final AtomicInteger rejected = new AtomicInteger();
+        // rows run on parallel workers, so rejected rows are collected in a thread-safe queue
+        private final ConcurrentLinkedQueue<RegionUploadResult.RejectedRow> rejectedRows = new ConcurrentLinkedQueue<>();
         private final Map<String, String> seenParentCodes = new ConcurrentHashMap<>();
 
         void matched() {
@@ -187,8 +201,22 @@ public class VillageServiceImpl implements VillageService {
             return previous == null || previous.equalsIgnoreCase(name);
         }
 
+        /**
+         * Records a row rejected by the District-scope rules (UHIS-3796). Only the first
+         * {@link #MAX_REPORTED_REJECTED_ROWS} recorded are kept for the result; all are counted.
+         *
+         * @param rowNum 0-based sheet row index (the header is row 0)
+         */
+        void reject(int rowNum, String location, String reason) {
+            if (rejected.incrementAndGet() <= MAX_REPORTED_REJECTED_ROWS) {
+                rejectedRows.add(new RegionUploadResult.RejectedRow(rowNum + 1, location, reason));
+            }
+        }
+
         RegionUploadResult toResult() {
-            return new RegionUploadResult(matched.get(), created.get());
+            List<RegionUploadResult.RejectedRow> sorted = new ArrayList<>(rejectedRows);
+            sorted.sort(Comparator.comparingInt(RegionUploadResult.RejectedRow::getRowNumber));
+            return new RegionUploadResult(matched.get(), created.get(), rejected.get(), sorted);
         }
     }
 
@@ -226,14 +254,21 @@ public class VillageServiceImpl implements VillageService {
             Map<String, Map<String, Map<String, Object>>> chiefdomVillage,
             Map<Long, Object> subVillageLocks,
             UploadStats stats,
-            Set<String> syncedCountryCodes) {}
+            Set<String> syncedCountryCodes,
+            UploadScope scope) {}
+
+    /**
+     * Assigned districts (and their divisions) of a {@code DISTRICT}-scoped uploader, or null for an uploader with
+     * no District scope. Resolved once on the request thread, because the row workers have no user context.
+     */
+    private record UploadScope(List<District> districts, Map<Long, Division> divisionsById) {}
 
     public VillageServiceImpl(ChiefdomRepository chiefdomRepository, CountryRepository countryRepository,
             DistrictRepository districtRepository, DivisionRepository divisionRepository,
             OrganizationRepository organizationRepository, SubVillageRepository subVillageRepository,
             VillageRepository villageRepository, SubVillageService subVillageService,
             RedisTemplate<String, Map<Long, List<Long>>> redisTemplate, CountryService countryService, StringRedisTemplate stringRedisTemplate,
-            UserServiceApiInterface userServiceApiInterface, DataSource dataSource) {
+            UserServiceApiInterface userServiceApiInterface, DataSource dataSource, GeoScopeService geoScopeService) {
         this.chiefdomRepository = chiefdomRepository;
         this.countryRepository = countryRepository;
         this.districtRepository = districtRepository;
@@ -247,6 +282,7 @@ public class VillageServiceImpl implements VillageService {
         this.stringRedisTemplate = stringRedisTemplate;
         this.userServiceApiInterface = userServiceApiInterface;
         this.dataSource = dataSource;
+        this.geoScopeService = geoScopeService;
     }
 
     /** Max number of country display-value entries to cache to avoid repeated getCountryDetails calls. */
@@ -480,7 +516,30 @@ public class VillageServiceImpl implements VillageService {
         // Per-upload map so concurrent uploads never clear each other's per-village locks.
         Map<Long, Object> subVillageLocks = new ConcurrentHashMap<>();
         return new UploadContext(isCommunity, headerLabels, countryMap, countryDistrict, countryDivision,
-                districtChiefdom, chiefdomVillage, subVillageLocks, new UploadStats(), ConcurrentHashMap.newKeySet());
+                districtChiefdom, chiefdomVillage, subVillageLocks, new UploadStats(), ConcurrentHashMap.newKeySet(),
+                resolveUploadScope());
+    }
+
+    /**
+     * The uploader's assigned districts when the uploader is {@code DISTRICT}-scoped (DSO, HO, Divisional Manager),
+     * otherwise null (no scope rules). A District-scoped uploader with no districts gets an empty scope, so every
+     * row is rejected.
+     */
+    private UploadScope resolveUploadScope() {
+        GeoScope geoScope = geoScopeService.resolveForCurrentUser();
+        if (Objects.isNull(geoScope) || !geoScope.isDistrictScoped()) {
+            return null;
+        }
+        List<District> districts = geoScope.hasNoAccess() ? List.of()
+                : districtRepository.findAllById(geoScope.getDistrictIds()).stream()
+                        .filter(district -> !district.isDeleted())
+                        .toList();
+        Set<Long> divisionIds = districts.stream().map(District::getDivisionId).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, Division> divisionsById = divisionIds.isEmpty() ? Map.of()
+                : divisionRepository.findAllById(divisionIds).stream()
+                        .collect(Collectors.toMap(Division::getId, division -> division, (left, right) -> left));
+        return new UploadScope(districts, divisionsById);
     }
 
     private record UploadRowData(int rowNum, Map<String, String> rowMap) {}
@@ -704,6 +763,10 @@ public class VillageServiceImpl implements VillageService {
             recordIssue(rowNum, "country '" + parsed.countryName() + "' not found");
             throw new DataNotFoundException(10001);
         }
+        if (Objects.nonNull(context.scope())) {
+            persistScopedUploadRow(parsed, context, resolvedCountryId, rowNum);
+            return;
+        }
         if (context.isCommunity()) {
             updateCountryRegionCodeFromUpload(resolvedCountryId, parsed.countryName(), parsed.countryCode(), rowNum,
                     context.syncedCountryCodes());
@@ -726,13 +789,19 @@ public class VillageServiceImpl implements VillageService {
         if (Objects.isNull(districtId)) {
             return;
         }
-        Long chiefdomId = handleChiefdom(new RegionRequest(AdminConstants.KEY_CHIEFDOM_NAME, parsed.districtName(),
+        persistBelowDistrict(parsed, context, resolvedCountryId, districtId, parsed.districtName(), rowNum);
+    }
+
+    /** Resolves or creates the row's upazila (chiefdom), union (village) and sub-village under {@code districtId}. */
+    private void persistBelowDistrict(ParsedUploadRow parsed, UploadContext context, Long resolvedCountryId,
+            Long districtId, String districtName, int rowNum) {
+        Long chiefdomId = handleChiefdom(new RegionRequest(AdminConstants.KEY_CHIEFDOM_NAME, districtName,
                 parsed.chiefdomName(), parsed.chiefdomCode(), districtId, context.districtChiefdom(),
                 context.isCommunity(), resolvedCountryId), context.stats(), rowNum);
         if (Objects.isNull(chiefdomId)) {
             return;
         }
-        HandleVillageRequest villageRequest = new HandleVillageRequest(parsed.districtName(), parsed.chiefdomName(),
+        HandleVillageRequest villageRequest = new HandleVillageRequest(districtName, parsed.chiefdomName(),
                 parsed.villageName(), parsed.villageCode(), resolvedCountryId, districtId, chiefdomId,
                 context.chiefdomVillage(), context.isCommunity());
         Long villageId = handleVillage(villageRequest, context.stats(), rowNum);
@@ -741,6 +810,99 @@ public class VillageServiceImpl implements VillageService {
                     parsed.subVillageCode(), villageId, resolvedCountryId, districtId, chiefdomId,
                     context.subVillageLocks()), context.stats(), rowNum);
         }
+    }
+
+    /**
+     * Upload row of a {@code DISTRICT}-scoped user (UHIS-3796): the row must name one of the user's assigned
+     * districts, and its division (when given) must be that district's division. Such rows add upazilas, unions and
+     * sub-villages under the district as usual. Every other row is rejected with a reason and the upload continues
+     * with the next row. Divisions, districts and the country's region code are never created or changed here:
+     * they are master data outside the user's scope.
+     */
+    private void persistScopedUploadRow(ParsedUploadRow parsed, UploadContext context, Long resolvedCountryId,
+            int rowNum) {
+        UploadScope scope = context.scope();
+        String countryKey = parsed.countryName().toLowerCase();
+        District district = findAssignedDistrict(parsed, scope, context.isCommunity());
+        String reason;
+        if (Objects.isNull(district)) {
+            reason = districtExists(parsed, context, countryKey)
+                    ? "District '" + parsed.districtName() + "' is not one of your assigned districts"
+                    : "Creating District '" + parsed.districtName() + "' is not allowed for your role";
+        } else if (!isBlankStoredValue(district.getName()) && !district.getName().equalsIgnoreCase(parsed.districtName())) {
+            reason = "District code '" + parsed.districtCode() + "' belongs to '" + district.getName() + "', not '"
+                    + parsed.districtName() + "'";
+        } else {
+            reason = divisionRejectionReason(parsed, district, scope, context, countryKey);
+        }
+        if (Objects.nonNull(reason)) {
+            context.stats().reject(rowNum, describeRowLocation(parsed), reason);
+            recordIssue(rowNum, reason);
+            return;
+        }
+        markMatched(context.stats());
+        String districtName = isBlankStoredValue(district.getName()) ? parsed.districtName() : district.getName();
+        persistBelowDistrict(parsed, context, resolvedCountryId, district.getId(), districtName, rowNum);
+    }
+
+    /** Community rows match an assigned district by numeric code, other rows by name. */
+    private static District findAssignedDistrict(ParsedUploadRow parsed, UploadScope scope, boolean isCommunity) {
+        boolean byCode = isCommunity && StringUtils.isNotBlank(parsed.districtCode());
+        for (District district : scope.districts()) {
+            boolean matches = byCode ? sameDistrictCode(district.getCode(), parsed.districtCode())
+                    : StringUtils.equalsIgnoreCase(district.getName(), parsed.districtName());
+            if (matches) {
+                return district;
+            }
+        }
+        return null;
+    }
+
+    /** True when the row's district already exists (so the row is outside scope rather than a new district). */
+    private boolean districtExists(ParsedUploadRow parsed, UploadContext context, String countryKey) {
+        Map<String, Map<String, Object>> districts = context.countryDistrict().getOrDefault(countryKey, Map.of());
+        if (context.isCommunity() && StringUtils.isNotBlank(parsed.districtCode())) {
+            boolean inMap = districts.values().stream().anyMatch(info -> Objects.nonNull(info)
+                    && sameDistrictCode(String.valueOf(info.get(FieldConstants.CODE)), parsed.districtCode()));
+            return inMap || Objects.nonNull(districtRepository.findByNumericCodeAndIsDeletedFalse(parsed.districtCode()));
+        }
+        return districts.containsKey(parsed.districtName().toLowerCase());
+    }
+
+    /**
+     * @return null when the row names no division or names the assigned district's own division, else the reason
+     */
+    private static String divisionRejectionReason(ParsedUploadRow parsed, District district, UploadScope scope,
+            UploadContext context, String countryKey) {
+        String divisionName = parsed.divisionName();
+        String divisionCode = parsed.divisionCode();
+        if (!context.isCommunity() || (StringUtils.isBlank(divisionName) && StringUtils.isBlank(divisionCode))) {
+            return null;
+        }
+        Division division = Objects.isNull(district.getDivisionId()) ? null
+                : scope.divisionsById().get(district.getDivisionId());
+        if (Objects.nonNull(division)
+                && (StringUtils.isBlank(divisionName) || StringUtils.equalsIgnoreCase(division.getName(), divisionName))
+                && (StringUtils.isBlank(divisionCode)
+                        || StringUtils.equalsIgnoreCase(normalizeRegionCode(division.getCode()).trim(), divisionCode.trim()))) {
+            return null;
+        }
+        String label = StringUtils.isNotBlank(divisionName) ? divisionName : divisionCode;
+        Map<String, Map<String, Object>> divisions = context.countryDivision().getOrDefault(countryKey, Map.of());
+        boolean divisionExists = (StringUtils.isNotBlank(divisionName) && divisions.containsKey(divisionName.toLowerCase()))
+                || (StringUtils.isNotBlank(divisionCode) && divisions.values().stream().anyMatch(info -> Objects.nonNull(info)
+                        && StringUtils.equalsIgnoreCase(String.valueOf(info.get(FieldConstants.CODE)).trim(), divisionCode.trim())));
+        return divisionExists
+                ? "Division '" + label + "' does not contain District '" + parsed.districtName() + "'"
+                : "Creating Division '" + label + "' is not allowed for your role";
+    }
+
+    /** The row's location names, Division to sub-village, for the rejected-rows list. */
+    private static String describeRowLocation(ParsedUploadRow parsed) {
+        return java.util.stream.Stream.of(parsed.divisionName(), parsed.districtName(), parsed.chiefdomName(),
+                        parsed.villageName(), parsed.subVillageName())
+                .filter(StringUtils::isNotBlank)
+                .collect(Collectors.joining(" > "));
     }
 
     private record ParsedUploadRow(
@@ -805,6 +967,12 @@ public class VillageServiceImpl implements VillageService {
      * </p>
      */
     public RegionUploadResult uploadRegionFile(MultipartFile file, List<String> appTypes, Long countryId) {
+        // UHIS-3796: Area Managers may not upload regions (decided 2026-12-17), as they may not write health
+        // facilities (UHIS-3577). Checked first, so a refused caller never reads the file or takes the pod permit.
+        if (geoScopeService.currentUserHasRole(Constants.ROLE_AREA_MANAGER)) {
+            Logger.logError("Region upload denied for an Area Manager");
+            throw new ForbiddenException(20005);
+        }
         validateUploadFile(file, countryId);
         // fail before taking the lock if the database pool cannot support an upload worker
         int uploadWorkers = effectiveUploadWorkers();
@@ -2755,8 +2923,8 @@ public class VillageServiceImpl implements VillageService {
      */
     public byte[] downloadRegionFile(Long countryId, List<String> appTypes, String searchTerm, List<Long> divisionIds,
             List<Long> districtIds, List<Long> chiefdomIds, List<Long> villageIds) {
-        List<Map<String, Object>> regionDetails = getRegionDetailsForDownload(countryId, searchTerm, divisionIds,
-                districtIds, chiefdomIds, villageIds);
+        List<Map<String, Object>> regionDetails = getScopedRegionDetailsForDownload(countryId, searchTerm,
+                divisionIds, districtIds, chiefdomIds, villageIds);
 
         // Streaming workbook: only the last DOWNLOAD_ROW_ACCESS_WINDOW_SIZE rows are kept in memory, older rows are
         // flushed to a temp file. Strings are written inline (no shared-strings table, which would stay in heap).
@@ -2807,6 +2975,42 @@ public class VillageServiceImpl implements VillageService {
         } catch (IOException e) {
             Logger.logWarn("Unable to close region export workbook: " + e.getMessage());
         }
+    }
+
+    /**
+     * Limits the export to the current user's geo scope, the same scope the {@code /region-details} listing uses
+     * (UHIS-3796): a chiefdom-scoped user gets only its upazilas, a District- or Division-scoped user only its
+     * districts. Requested filters are intersected with the scope; a user with no access, or filters entirely
+     * outside the scope, gets a file with headers and no rows. Unscoped users are unchanged.
+     */
+    private List<Map<String, Object>> getScopedRegionDetailsForDownload(Long countryId, String searchTerm,
+            List<Long> divisionIds, List<Long> districtIds, List<Long> chiefdomIds, List<Long> villageIds) {
+        GeoScope geoScope = geoScopeService.resolveForCurrentUser();
+        if (Objects.isNull(geoScope) || !geoScope.isGeoScoped()) {
+            return getRegionDetailsForDownload(countryId, searchTerm, divisionIds, districtIds, chiefdomIds, villageIds);
+        }
+        if (geoScope.hasNoAccess()) {
+            return List.of();
+        }
+        if (geoScope.getScopeType() == GeoScope.ScopeType.CHIEFDOM) {
+            List<Long> scopedChiefdomIds = intersectWithScope(chiefdomIds, geoScope.getChiefdomIds());
+            return scopedChiefdomIds.isEmpty() ? List.of()
+                    : getRegionDetailsForDownload(countryId, searchTerm, divisionIds, districtIds, scopedChiefdomIds,
+                            villageIds);
+        }
+        List<Long> scopedDistrictIds = intersectWithScope(districtIds, geoScope.getDistrictIds());
+        return scopedDistrictIds.isEmpty() ? List.of()
+                : getRegionDetailsForDownload(countryId, searchTerm, divisionIds, scopedDistrictIds, chiefdomIds,
+                        villageIds);
+    }
+
+    /** The scope ids when nothing was requested, otherwise the requested ids that are in scope (possibly none). */
+    private static List<Long> intersectWithScope(List<Long> requestedIds, List<Long> scopeIds) {
+        if (Objects.isNull(requestedIds) || requestedIds.isEmpty()) {
+            return scopeIds;
+        }
+        Set<Long> allowed = new HashSet<>(scopeIds);
+        return requestedIds.stream().filter(Objects::nonNull).filter(allowed::contains).distinct().toList();
     }
 
     /**

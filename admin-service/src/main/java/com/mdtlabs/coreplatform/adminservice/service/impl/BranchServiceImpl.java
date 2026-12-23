@@ -26,12 +26,14 @@ import com.mdtlabs.coreplatform.adminservice.repository.DistrictRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.UserBranchRepository;
 import com.mdtlabs.coreplatform.adminservice.repository.VillageRepository;
 import com.mdtlabs.coreplatform.adminservice.service.BranchService;
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.commonservice.common.CommonUtil;
 import com.mdtlabs.coreplatform.commonservice.common.Constants;
 import com.mdtlabs.coreplatform.commonservice.common.contexts.UserContextHolder;
 import com.mdtlabs.coreplatform.commonservice.common.exception.BadRequestException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataConflictException;
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotFoundException;
+import com.mdtlabs.coreplatform.commonservice.common.geoscope.GeoScope;
 import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.BranchListRequestDTO;
@@ -46,6 +48,11 @@ import com.mdtlabs.coreplatform.commonservice.common.util.Pagination;
 /**
  * Implementation of Branch CRUD, list with search/pagination, and listByUser.
  * Branch form uses District and Upazila (chiefdom) only.
+ * <p>
+ * Geo-scoped users (UHIS-3796) see and change only branches inside their scope: their districts for District- and
+ * Division-scoped users (DSO, HO, Divisional Manager), their upazilas for chiefdom-scoped users. Unscoped users
+ * (Super Admin) are unchanged. {@code listByUser} is not scoped: it returns the caller's own branch tags.
+ * </p>
  */
 @Service
 public class BranchServiceImpl implements BranchService {
@@ -56,19 +63,22 @@ public class BranchServiceImpl implements BranchService {
     private final ChiefdomRepository chiefdomRepository;
     private final VillageRepository villageRepository;
     private final ModelMapper modelMapper;
+    private final GeoScopeService geoScopeService;
 
     public BranchServiceImpl(BranchRepository branchRepository,
                              UserBranchRepository userBranchRepository,
                              DistrictRepository districtRepository,
                              ChiefdomRepository chiefdomRepository,
                              VillageRepository villageRepository,
-                             ModelMapper modelMapper) {
+                             ModelMapper modelMapper,
+                             GeoScopeService geoScopeService) {
         this.branchRepository = branchRepository;
         this.userBranchRepository = userBranchRepository;
         this.districtRepository = districtRepository;
         this.chiefdomRepository = chiefdomRepository;
         this.villageRepository = villageRepository;
         this.modelMapper = modelMapper;
+        this.geoScopeService = geoScopeService;
 
         this.modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
     }
@@ -81,6 +91,7 @@ public class BranchServiceImpl implements BranchService {
         }
         normalizeRequest(request);
         validateBranchRequest(request);
+        geoScopeService.assertDistrictAndChiefdomAccessible(request.getDistrictId(), request.getChiefdomId());
 
         if (branchRepository.existsByCodeIgnoreCaseAndIsDeletedFalse(
                 request.getCode().trim())) {
@@ -111,6 +122,9 @@ public class BranchServiceImpl implements BranchService {
         if (Objects.isNull(existing)) {
             throw new DataNotFoundException(ErrorCode.BRANCH_NOT_FOUND.getKey(), request.getId().toString());
         }
+        // both the branch as stored and its new location must be in scope, so a branch cannot be moved out
+        geoScopeService.assertDistrictAndChiefdomAccessible(existing.getDistrictId(), existing.getChiefdomId());
+        geoScopeService.assertDistrictAndChiefdomAccessible(request.getDistrictId(), request.getChiefdomId());
         if (branchRepository.existsByCodeIgnoreCaseAndIsDeletedFalseAndIdNot(
                 request.getCode().trim(),  request.getId())) {
             Logger.logError("Branch code already exists for tenant " +   " code: " + request.getCode());
@@ -139,6 +153,7 @@ public class BranchServiceImpl implements BranchService {
         if (Objects.isNull(branch)) {
             throw new DataNotFoundException(ErrorCode.BRANCH_NOT_FOUND.getKey(), id.toString());
         }
+        geoScopeService.assertDistrictAndChiefdomAccessible(branch.getDistrictId(), branch.getChiefdomId());
         return toResponseDto(branch);
     }
 
@@ -165,6 +180,12 @@ public class BranchServiceImpl implements BranchService {
                 ? request.getDistrictIds() : null;
         List<Long> chiefdomIds = (request.getChiefdomIds() != null && !request.getChiefdomIds().isEmpty())
                 ? request.getChiefdomIds() : null;
+        ScopedFilter scoped = applyScope(districtIds, chiefdomIds);
+        if (scoped.noRows()) {
+            return response;
+        }
+        districtIds = scoped.districtIds();
+        chiefdomIds = scoped.chiefdomIds();
         Page<Branch> page;
         if (countryId != null || districtIds != null || chiefdomIds != null) {
             page = branchRepository.findBranchListWithFilters(searchTerm,  countryId, districtIds, chiefdomIds, pageable);
@@ -204,6 +225,12 @@ public class BranchServiceImpl implements BranchService {
         if (districtIds == null && chiefdomIdList == null) {
             return new ArrayList<>();
         }
+        ScopedFilter scoped = applyScope(districtIds, chiefdomIdList);
+        if (scoped.noRows()) {
+            return new ArrayList<>();
+        }
+        districtIds = scoped.districtIds();
+        chiefdomIdList = scoped.chiefdomIds();
 
         Page<Branch> page = branchRepository.findBranchListWithFilters(
                 "", null, districtIds, chiefdomIdList, Pageable.unpaged());
@@ -259,9 +286,41 @@ public class BranchServiceImpl implements BranchService {
         if (Objects.isNull(branch)) {
             throw new DataNotFoundException(ErrorCode.BRANCH_NOT_FOUND.getKey(), id.toString());
         }
+        geoScopeService.assertDistrictAndChiefdomAccessible(branch.getDistrictId(), branch.getChiefdomId());
         branch.setDeleted(true);
         branch.setActive(false);
         branchRepository.save(branch);
+    }
+
+    /** List filters after the caller's scope is applied; {@code noRows} means nothing in scope can match. */
+    private record ScopedFilter(List<Long> districtIds, List<Long> chiefdomIds, boolean noRows) {}
+
+    /**
+     * Narrows the district or upazila filter to the caller's scope (filters combine with AND in the query).
+     * Requested ids outside the scope are dropped; if none remain, or the caller has no access, nothing matches.
+     */
+    private ScopedFilter applyScope(List<Long> districtIds, List<Long> chiefdomIds) {
+        GeoScope scope = geoScopeService.resolveForCurrentUser();
+        if (Objects.isNull(scope) || !scope.isGeoScoped()) {
+            return new ScopedFilter(districtIds, chiefdomIds, false);
+        }
+        if (scope.hasNoAccess()) {
+            return new ScopedFilter(districtIds, chiefdomIds, true);
+        }
+        if (scope.getScopeType() == GeoScope.ScopeType.CHIEFDOM) {
+            List<Long> scopedChiefdomIds = intersectWithScope(chiefdomIds, scope.getChiefdomIds());
+            return new ScopedFilter(districtIds, scopedChiefdomIds, scopedChiefdomIds.isEmpty());
+        }
+        List<Long> scopedDistrictIds = intersectWithScope(districtIds, scope.getDistrictIds());
+        return new ScopedFilter(scopedDistrictIds, chiefdomIds, scopedDistrictIds.isEmpty());
+    }
+
+    private static List<Long> intersectWithScope(List<Long> requestedIds, List<Long> scopeIds) {
+        if (requestedIds == null || requestedIds.isEmpty()) {
+            return new ArrayList<>(scopeIds);
+        }
+        Set<Long> allowed = new HashSet<>(scopeIds);
+        return requestedIds.stream().filter(Objects::nonNull).filter(allowed::contains).distinct().toList();
     }
 
     private void validateBranchRequest(BranchRequestDTO request) {

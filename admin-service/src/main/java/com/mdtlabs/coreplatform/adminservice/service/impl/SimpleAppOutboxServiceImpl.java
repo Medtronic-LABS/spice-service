@@ -10,11 +10,11 @@ import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppOutboxConstants;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppSpiceLinkConstants;
 import com.mdtlabs.coreplatform.adminservice.repository.SimpleAppOutboxStatusRepository;
@@ -192,10 +192,10 @@ public class SimpleAppOutboxServiceImpl implements SimpleAppOutboxService {
         if (value == null || value.isNull()) {
             return null;
         }
-        if (!value.isTextual() || value.asText().length() > SimpleAppOutboxConstants.BULK_MAX_ERROR_PREFIX_LENGTH) {
+        if (!value.isString() || value.asString().length() > SimpleAppOutboxConstants.BULK_MAX_ERROR_PREFIX_LENGTH) {
             throw SimpleAppRequestBodies.invalid(SimpleAppOutboxConstants.MSG_BULK_ERROR_PREFIX);
         }
-        return value.asText().isBlank() ? null : value.asText();
+        return value.asString().isBlank() ? null : value.asString();
     }
 
     private static Instant optionalInstant(JsonNode request, String field) {
@@ -204,7 +204,7 @@ public class SimpleAppOutboxServiceImpl implements SimpleAppOutboxService {
             return null;
         }
         try {
-            return Instant.parse(value.asText());
+            return Instant.parse(value.asString());
         } catch (DateTimeParseException _) {
             throw SimpleAppRequestBodies.invalid(SimpleAppOutboxConstants.MSG_BULK_PARKED_TIME);
         }
@@ -303,7 +303,7 @@ public class SimpleAppOutboxServiceImpl implements SimpleAppOutboxService {
         if (value == null || value.isNull()) {
             return Set.of();
         }
-        String name = value.isTextual() ? value.asText().trim().toUpperCase(Locale.ROOT) : "";
+        String name = value.isTextual() ? value.asString().trim().toUpperCase(Locale.ROOT) : "";
         Set<String> stored = storedByFilter.get(name);
         if (stored == null) {
             throw SimpleAppRequestBodies.invalid(message);
@@ -328,7 +328,7 @@ public class SimpleAppOutboxServiceImpl implements SimpleAppOutboxService {
     }
 
     private static long outboxId(String outboxId) {
-        Long id = SimpleAppRequestBodies.positiveLong(outboxId == null ? null : TextNode.valueOf(outboxId));
+        Long id = SimpleAppRequestBodies.positiveLong(outboxId == null ? null : StringNode.valueOf(outboxId));
         if (id == null) {
             throw SimpleAppRequestBodies.invalid(SimpleAppOutboxConstants.MSG_INVALID_OUTBOX_ID);
         }

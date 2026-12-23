@@ -1046,11 +1046,22 @@ public class FollowUpServiceImpl implements FollowUpService {
     }
 
     /**
-     * V2 variant of {@link #getFollowUpList}: identical logic today, but reads through
-     * {@link #resolveOfflineCallRegistersV2} (which hits {@code findByVillageIdsV2}/
-     * {@code findByCreatedByV2}) so this path can evolve independently — e.g. indexing or
-     * incremental-window changes — without touching {@link #getFollowUpList}, which still backs
-     * {@code /fetch-synced-data}. Used only by the {@code /offline-sync/follow-ups} endpoint.
+     * V2 variant of {@link #getFollowUpList}, reading through {@link #resolveOfflineCallRegistersV2}
+     * (which hits {@code findByVillageIdsV2}/{@code findByCreatedByV2}) so this path can evolve
+     * independently — e.g. indexing or incremental-window changes — without touching
+     * {@link #getFollowUpList}, which still backs {@code /fetch-synced-data}. Used only by the
+     * {@code /offline-sync/follow-ups} endpoint.
+     * <p>
+     * Differences from {@link #getFollowUpList} (UHIS-4031):
+     * <ul>
+     * <li>A first sync (no {@code lastSyncTime}) returns completed follow-ups too, each with all of its
+     * calls, so the phone can count past calls for the Tele Support KPIs. {@link #getFollowUpList}
+     * still returns open follow-ups only on a first sync.</li>
+     * <li>The referral facility type is looked up for open follow-ups only. A first sync can now hold
+     * many completed rows, the FHIR lookup costs one search per 25 encounters, and the app shows the
+     * facility type only in the follow-up list, which lists open follow-ups.</li>
+     * </ul>
+     * Syncs with a {@code lastSyncTime} are unchanged: they already return follow-ups completed since then.
      */
     public List<FollowUpDTO> getFollowUpListV2(RequestDTO request) {
         if (Objects.isNull(request)) {
@@ -1060,9 +1071,8 @@ public class FollowUpServiceImpl implements FollowUpService {
         Date referralDate = DateUtil.addDaysToCurrentDate(-(Constants.REFERRED_FOLLOWUP_MIN_DAYS + Constants.ONE));
         Date medicalReviewDate = DateUtil.addDaysToCurrentDate(Constants.SEVEN);
         List<String> encounterTypes = resolveEncounterTypesForFollowUpList(request);
-        Boolean isCompleted = Objects.isNull(request.getLastSyncTime()) ? Boolean.FALSE : null;
         List<CallRegister> callRegisters = resolveOfflineCallRegistersV2(request, householdVisitDate, referralDate,
-                medicalReviewDate, isCompleted);
+                medicalReviewDate);
         if (callRegisters.isEmpty()) {
             return new ArrayList<>();
         }
@@ -1070,7 +1080,11 @@ public class FollowUpServiceImpl implements FollowUpService {
                 .filter(callRegister -> matchesEncounterTypeFilter(callRegister, encounterTypes))
                 .filter(this::isEligibleOfflineFollowUp)
                 .toList();
-        return mapCallRegistersToFollowUps(eligibleCallRegisters);
+        List<FollowUpDTO> followUps = buildFollowUps(eligibleCallRegisters);
+        enrichReferralFacilityTypes(followUps.stream()
+                .filter(followUp -> !Boolean.TRUE.equals(followUp.getIsCompleted()))
+                .toList());
+        return followUps;
     }
 
     /**
@@ -1093,18 +1107,22 @@ public class FollowUpServiceImpl implements FollowUpService {
     /**
      * V2 variant of {@link #resolveOfflineCallRegisters}, reading through
      * {@code findByVillageIdsV2}/{@code findByCreatedByV2}.
+     * <p>
+     * Returns open and completed call registers. No {@code isCompleted} filter is applied, so a first sync
+     * (no {@code lastSyncTime}) returns completed follow-ups too (UHIS-4031); with a
+     * {@code lastSyncTime}, the incremental window already decides which completed ones are returned.
      */
     private List<CallRegister> resolveOfflineCallRegistersV2(RequestDTO request, Date householdVisitDate,
-            Date referralDate, Date medicalReviewDate, Boolean isCompleted) {
+            Date referralDate, Date medicalReviewDate) {
         if (isChcpUserScopedFollowUpRequest(request)) {
             return callRegisterRepository.findByCreatedByV2(request.getUserId(), householdVisitDate, referralDate,
-                    medicalReviewDate, request.getLastSyncTime(), request.getCurrentSyncTime(), isCompleted);
+                    medicalReviewDate, request.getLastSyncTime(), request.getCurrentSyncTime(), null);
         }
         if (Objects.isNull(request.getVillageIds()) || request.getVillageIds().isEmpty()) {
             return Collections.emptyList();
         }
         return callRegisterRepository.findByVillageIdsV2(request.getVillageIds(), householdVisitDate, referralDate,
-                medicalReviewDate, request.getLastSyncTime(), request.getCurrentSyncTime(), isCompleted);
+                medicalReviewDate, request.getLastSyncTime(), request.getCurrentSyncTime(), null);
     }
 
     private boolean isChcpUserScopedFollowUpRequest(RequestDTO request) {
@@ -1179,7 +1197,22 @@ public class FollowUpServiceImpl implements FollowUpService {
         return mapCallRegistersToFollowUps(callRegisterRepository.findByMemberIdAndIsDeletedFalse(memberId));
     }
 
+    /**
+     * Maps call registers to follow-ups with their calls, and adds the referral facility type to every
+     * follow-up.
+     */
     private List<FollowUpDTO> mapCallRegistersToFollowUps(List<CallRegister> callRegisters) {
+        List<FollowUpDTO> followUpList = buildFollowUps(callRegisters);
+        enrichReferralFacilityTypes(followUpList);
+        return followUpList;
+    }
+
+    /**
+     * Maps call registers to follow-ups, each with its non-deleted calls (sorted by attempt, with the
+     * caller's id, name and role) and its successful and unsuccessful attempt counts. The referral
+     * facility type is not set here.
+     */
+    private List<FollowUpDTO> buildFollowUps(List<CallRegister> callRegisters) {
         if (callRegisters.isEmpty()) {
             return new ArrayList<>();
         }
@@ -1209,7 +1242,6 @@ public class FollowUpServiceImpl implements FollowUpService {
             }
             followUpList.add(followUp);
         }
-        enrichReferralFacilityTypes(followUpList);
         return followUpList;
     }
 

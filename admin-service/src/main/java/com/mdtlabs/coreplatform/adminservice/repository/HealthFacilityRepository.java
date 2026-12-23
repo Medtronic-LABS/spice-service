@@ -33,7 +33,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
     String GET_HEALTH_FACILITIES = "SELECT hf FROM HealthFacility hf " +
             "WHERE hf.country.id = :countryId " +
             "AND (:tenantIds is null OR hf.tenantId IN :tenantIds) " +
-            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', CAST(:searchTerm AS text), '%')))) " +
             "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
             "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
             "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
@@ -42,7 +42,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
 
     String GET_HEALTH_FACILITIES_WITH_OUT_TENANTS = "SELECT hf FROM HealthFacility hf " +
             "WHERE hf.country.id = :countryId " +
-            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', CAST(:searchTerm AS text), '%')))) " +
             "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
             "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
             "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
@@ -59,7 +59,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             "LEFT JOIN hf.chiefdom c " +
             "WHERE hf.country.id = :countryId " +
             "AND (:tenantIds is null OR hf.tenantId IN :tenantIds) " +
-            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', CAST(:searchTerm AS text), '%')))) " +
             "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
             "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
             "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
@@ -75,7 +75,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
             "LEFT JOIN hf.district d " +
             "LEFT JOIN hf.chiefdom c " +
             "WHERE hf.country.id = :countryId " +
-            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))) " +
+            "AND (COALESCE(:searchTerm) IS NULL OR (LOWER(hf.name) LIKE LOWER(CONCAT('%', CAST(:searchTerm AS text), '%')))) " +
             "AND (COALESCE(:healthFacilityTypes, NULL) IS NULL OR hf.type IN (:healthFacilityTypes)) " +
             "AND (COALESCE(:districtIds, NULL) IS NULL OR hf.district.id IN (:districtIds)) " +
             "AND (COALESCE(:chiefdomIds, NULL) IS NULL OR hf.chiefdom.id IN (:chiefdomIds)) " +
@@ -104,7 +104,7 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
 
     public static String GET_HEALTH_FACILITIES_BY_COUNTRY_TENANT = "select hf FROM HealthFacility hf "
             + " where lower(hf.name)"
-            + " LIKE CONCAT('%',lower(:searchTerm),'%') AND hf.isDeleted=false AND hf.isActive=true AND"
+            + " LIKE CONCAT('%',lower(cast(:searchTerm as string)),'%') AND hf.isDeleted=false AND hf.isActive=true AND"
             + " hf.tenantId!=:tenantId AND (:countryId is null or hf.country.id=:countryId)";
 
     String FETCH_ALL_HEALTH_FACILITY_BY_USER_ID = "SELECT hf.* FROM health_facility hf JOIN user_organization uo on hf.tenant_id = uo.organization_id "
@@ -509,4 +509,12 @@ public interface HealthFacilityRepository extends JpaRepository<HealthFacility, 
      */
     @Query(value = GET_LINKED_VILLAGE_IDS_BY_TENANT_IDS)
     List<Long> findLinkedVillageIdsByTenantIds(@Param(Constants.TENANT_IDS) List<Long> tenantIds);
+
+    /** Ids of the clinical workflows ticked for a facility. */
+    @Query("select w.id from HealthFacility h join h.clinicalWorkflows w where h.id = :id")
+    Set<Long> findClinicalWorkflowIds(@Param("id") Long id);
+
+    /** Ids of the customized workflows ticked for a facility. */
+    @Query("select w.id from HealthFacility h join h.customizedWorkflows w where h.id = :id")
+    Set<Long> findCustomizedWorkflowIds(@Param("id") Long id);
 }

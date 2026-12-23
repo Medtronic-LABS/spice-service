@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 class SimpleAppIntegrationErrorResponseTest {
@@ -18,8 +18,8 @@ class SimpleAppIntegrationErrorResponseTest {
         JsonNode json = mapper.valueToTree(SimpleAppIntegrationErrorResponse.of("CODE", "message", List.of("a")));
 
         assertFalse(json.get("success").asBoolean());
-        assertEquals("CODE", json.get("error").get("code").asText());
-        assertEquals("message", json.get("error").get("message").asText());
+        assertEquals("CODE", json.get("error").get("code").asString());
+        assertEquals("message", json.get("error").get("message").asString());
         assertEquals(1, json.get("error").get("details").size());
     }
 }

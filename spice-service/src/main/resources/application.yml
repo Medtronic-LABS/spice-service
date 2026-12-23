@@ -15,6 +15,16 @@ spring:
       name: spice-service
    main:
       allow-bean-definition-overriding: true
+   cloud:
+      openfeign:
+         client:
+            config:
+               # The Tele Support KPIs are fetched after the FHIR counts on /screening/dashboard-count. A short
+               # timeout keeps a slow report DB from holding the dashboard for the global 300 s; on a timeout the
+               # KPI values are returned as null (UHIS-3838). Milliseconds; overrides app.connectionTimeOut/readTimeOut.
+               cfr-service:
+                  connect-timeout: ${CFR_SERVICE_CONNECT_TIMEOUT_MS:2000}
+                  read-timeout: ${CFR_SERVICE_READ_TIMEOUT_MS:5000}
    datasource:
       driver-class-name: org.postgresql.Driver
       url: ${DATABASE_URL}
@@ -36,6 +46,9 @@ spring:
    jackson:
       serialization:
          FAIL_ON_EMPTY_BEANS: false
+      # Jackson 3 rejects JSON null into primitive fields by default; Boot 3 accepted it (UHIS-3924).
+      deserialization:
+         FAIL_ON_NULL_FOR_PRIMITIVES: false
    data:
       redis:
          host: ${REDIS_HOST}
@@ -109,6 +122,8 @@ app:
      enabled: ${APP_FEATURES:}
    notification-service: ${NOTIFICATION_SERVICE}
    offline-service: ${OFFLINE_SERVICE}
+   # cfr-service base URL: Tele Support KPIs on /screening/dashboard-count (UHIS-3838).
+   cfr-service: ${CFR_SERVICE}
    enable-red-risk-notification: ${ENABLE_RED_RISK_NOTIFICATION:true}
    allowed-origins: ${ALLOWED_ORIGINS:*}
    domain-name: ${DOMAIN_NAME}
@@ -129,6 +144,12 @@ app:
          overdue: ${OVERDUE_RETRY_ATTEMPTS:3}
          lost-to: ${LOST_TO_RETRY_ATTEMPTS:3}
          red-risk: ${RED_RISK_RETRY_ATTEMPTS:3}
+
+# Workflow Builder V1 (UHIS-3819..3828) is switched on with config.version.enabled (CONFIG_VERSION_ENABLED): a publish
+# reaches running phones only through the config version. Off: the builder APIs answer 404 and the Clinical Forms
+# screen saves forms directly, as before. The edit policy says what a draft may change.
+workflow-builder:
+  edit-policy: ${WORKFLOW_BUILDER_EDIT_POLICY:v1}
 
 cloud:
   aws:
@@ -170,3 +191,8 @@ management:
 info:
   git:
     commit: ${GIT_COMMIT:unknown}
+
+config:
+  version:
+    # UHIS-3192: Redis config:version cache invalidation. Off by default; off = caches never invalidate (legacy behaviour).
+    enabled: ${CONFIG_VERSION_ENABLED:false}

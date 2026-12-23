@@ -8,6 +8,7 @@ import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityListDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.RequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityFilterDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.WorkflowItemDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.ResponseListDTO;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
@@ -39,6 +40,14 @@ public interface HealthFacilityService {
     HealthFacility createHealthFacility(HealthFacilityRequestDTO request);
 
     /**
+     * The same create, with the dashboard KPIs, service recipients and tele support items unchecked at the new facility
+     * (UHIS-4058).
+     *
+     * @param unselectedItems keys of the unchecked items; null keeps every item on
+     */
+    HealthFacility createHealthFacility(HealthFacilityRequestDTO request, List<String> unselectedItems);
+
+    /**
      * validate a new health facility name by its code.
      * <p>
      * This endpoint is responsible for validating a new health facility name. It accepts health facility details encapsulated
@@ -48,6 +57,17 @@ public interface HealthFacilityService {
      * @param request The {@link HealthFacilityRequestDTO} containing the details of the health facility to be validate.
      */
     void verifyHealthFacility(HealthFacilityRequestDTO request);
+
+    /**
+     * The same check, and also refuses unchecked items the facility cannot have (UHIS-4058), so a bad request is refused
+     * before user-service creates the organization.
+     *
+     * @param unselectedItems keys of the unchecked items; null skips the item check
+     */
+    void verifyHealthFacility(HealthFacilityRequestDTO request, List<String> unselectedItems);
+
+    /** Every dashboard KPI, service recipient and tele support item, all checked, for a new facility; null while the Workflow Builder is off. */
+    List<WorkflowItemDTO> getNewFacilityWorkflowItems();
 
     /**
      * Adds a user to a health facility.
@@ -127,6 +147,13 @@ public interface HealthFacilityService {
      * @return The updated {@link HealthFacility} entity.
      */
     HealthFacility updateHealthFacility(HealthFacilityRequestDTO request);
+
+    /**
+     * The same update, with the dashboard KPIs and service recipients unchecked at the facility (UHIS-3825).
+     *
+     * @param unselectedItems keys of the unchecked items; null leaves the stored choice alone
+     */
+    HealthFacility updateHealthFacility(HealthFacilityRequestDTO request, List<String> unselectedItems);
 
     /**
      * Deletes an administrator from a health facility.

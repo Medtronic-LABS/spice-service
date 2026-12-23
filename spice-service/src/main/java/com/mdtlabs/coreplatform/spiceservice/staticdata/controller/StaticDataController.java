@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.mdtlabs.coreplatform.commonservice.common.annotations.ConfigureAppType;
 import com.mdtlabs.coreplatform.commonservice.common.model.dto.SearchRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.ConfigVersionService;
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FormMetaDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.MenuDTO;
@@ -37,14 +38,17 @@ public class StaticDataController {
 
     private final StaticDataService staticDataService;
 
+    private final ConfigVersionService configVersionService;
+
     @Value("${app.version-code}")
     private int appVersionCode;
 
     @Value("${app.app-version}")
     private String appVersion;
 
-    public StaticDataController(StaticDataService staticDataService) {
+    public StaticDataController(StaticDataService staticDataService, ConfigVersionService configVersionService) {
         this.staticDataService = staticDataService;
+        this.configVersionService = configVersionService;
     }
 
     /**
@@ -55,7 +59,22 @@ public class StaticDataController {
     @ConfigureAppType
     @PostMapping("/user-data")
     public SuccessResponse<StaticUserDataResponseDTO> getUserStatiCData() {
-        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, staticDataService.getUserStaticData(), HttpStatus.OK);
+        StaticUserDataResponseDTO data = staticDataService.getUserStaticData();
+        // UHIS-3199: absent when config.version.enabled is off (DTO is NON_NULL), so the payload is unchanged.
+        configVersionService.currentOrLastKnown().ifPresent(data::setConfigVersion);
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA, data, HttpStatus.OK);
+    }
+
+    /**
+     * UHIS-3199: lightweight handset poll for config changes. Memoized per pod, never an error when Redis is down.
+     * The data is null when config.version.enabled is off or no version has been read yet.
+     *
+     * @return SuccessResponse<Long> the current config version
+     */
+    @GetMapping("/config-version")
+    public SuccessResponse<Long> getConfigVersion() {
+        return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA,
+                configVersionService.currentOrLastKnown().stream().boxed().findFirst().orElse(null), HttpStatus.OK);
     }
 
     /**
@@ -89,6 +108,9 @@ public class StaticDataController {
      */
     @PostMapping("/set-meta-data-cache")
     public SuccessResponse<StaticMetaDataResponseDTO> setMetaData() {
+        // UHIS-3198: evict derived keys and bump config:version so the rebuild below is real and every pod follows.
+        // No-op when config.version.enabled is off. Internal cold-cache loads call the service directly, never this.
+        configVersionService.bump();
         return new SuccessResponse<>(SuccessCode.GET_USER_STATIC_DATA,
                 staticDataService.setMetaDateCache(), HttpStatus.OK);
     }

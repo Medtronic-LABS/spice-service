@@ -134,6 +134,29 @@ class RegistrationServiceImplTest {
     }
 
     @Test
+    void theEnrollmentFormVersionIsCheckedBeforeTheRecordIsSaved() {
+        EnrollmentRequestDTO request = new EnrollmentRequestDTO();
+        request.setTenantId(1L);
+        request.setBioData(new BioDataDTO());
+        EnrollmentResponseDTO response = new EnrollmentResponseDTO();
+        response.setMemberId("member123");
+        response.setPatientId("patient123");
+        HealthFacility healthFacility = TestDataProvider.getHealthFacility();
+        TestDataProvider.getStaticMock();
+        when(fhirServiceApiInterface.registerPatientAndMember(anyString(), anyString(), eq(request))).thenReturn(response);
+        when(adminServiceApiInterface.getHealthFacilitiy(anyString(), any(), any())).thenReturn(healthFacility);
+        com.mdtlabs.coreplatform.spiceservice.staticdata.service.PublishedFormVersions versions =
+                mock(com.mdtlabs.coreplatform.spiceservice.staticdata.service.PublishedFormVersions.class);
+        registrationService.setPublishedFormVersions(versions);
+
+        registrationService.registerPatientAndMember(request, null);
+
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(versions, fhirServiceApiInterface);
+        order.verify(versions).resolve(request);
+        order.verify(fhirServiceApiInterface).registerPatientAndMember(anyString(), anyString(), eq(request));
+    }
+
+    @Test
     void testRegisterPatientAndMember_closesReferredCallRegisterWhenOfflineMemberIdPresent() {
         EnrollmentRequestDTO request = new EnrollmentRequestDTO();
         request.setTenantId(1L);

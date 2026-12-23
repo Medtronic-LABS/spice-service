@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppIntegrationConstants;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppSpiceLinkConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
@@ -162,7 +162,7 @@ class SimpleAppSpiceFacilityServiceImplTest {
         assertThatThrownBy(() -> service.upload(oldRunFields)).isInstanceOf(SimpleAppIntegrationException.class);
         assertThatThrownBy(() -> service.upload(notJson)).isInstanceOf(SimpleAppIntegrationException.class);
         assertThatThrownBy(() -> service.upload(tooMany))
-                .isInstanceOfSatisfying(SimpleAppIntegrationException.class, e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE));
+                .isInstanceOfSatisfying(SimpleAppIntegrationException.class, e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.CONTENT_TOO_LARGE));
         assertThatThrownBy(() -> service.upload(unknownDistrict))
                 .isInstanceOfSatisfying(SimpleAppIntegrationException.class, e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
         verify(links, never()).link(anyInt(), anyBoolean(), anyString(), anyList());

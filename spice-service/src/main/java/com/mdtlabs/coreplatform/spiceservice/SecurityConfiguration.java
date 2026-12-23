@@ -48,7 +48,7 @@ public class SecurityConfiguration {
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationFilter authenticationFilter
-    ) throws Exception {
+    ) {
         authenticationFilter.setServiceName(Constants.SPICE_SERVICE);
         http.cors(cors -> cors.configurationSource(r -> {
                     CorsConfiguration configuration = new CorsConfiguration();

@@ -133,4 +133,10 @@ public class HouseholdMemberDTO {
     private String createdByRoleName;
 
     private String qrCode;
+
+    /**
+     * UHIS-3826 (WB1-B8, PRD UC-07): the registration form and version this record was captured on; optional (null
+     * from older apps). Checked against the published versions before it is stored.
+     */
+    private List<FormVersionRefDTO> formVersions;
 }

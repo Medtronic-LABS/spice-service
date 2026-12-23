@@ -21,7 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Category;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Classification;
 import com.mdtlabs.coreplatform.adminservice.model.entity.Group;
@@ -80,7 +80,7 @@ abstract class OpenInViewApiCases extends OpenInViewItBase {
         assertEquals(1, facility.get("customizedWorkflows").size(), "customizedWorkflows");
         assertNotNull(facility.get("culture"));
         assertFalse(facility.get("culture").isNull(), "culture");
-        assertFalse(facility.get("culture").get("name").asText().isEmpty());
+        assertFalse(facility.get("culture").get("name").asString().isEmpty());
     }
 
     private SearchRequestDTO facilityRequest(HealthFacility facility) {
@@ -374,7 +374,7 @@ abstract class OpenInViewApiCases extends OpenInViewItBase {
         assertEquals(active.getId(), details.get("healthFacilities").get(0).get("id").asLong());
         assertEquals(1, details.get("deletedHealthFacilities").size());
         assertEquals(deleted.getId(), details.get("deletedHealthFacilities").get(0).asLong());
-        assertEquals(geo.country.getName(), details.get("country").get("name").asText());
+        assertEquals(geo.country.getName(), details.get("country").get("name").asString());
         assertEquals(before, countRows("select count(*) from health_facility_program where program_id = ?1", program.getId()),
                 "the inactive facility link must not be removed by a read");
         assertEquals(1, countRows("select count(*) from deleted_health_facility_program where program_id = ?1", program.getId()));
@@ -400,7 +400,7 @@ abstract class OpenInViewApiCases extends OpenInViewItBase {
 
     private void assertFullMedication(JsonNode medication, int groups) {
         assertFalse(medication.get("category").isNull(), "category");
-        assertFalse(medication.get("category").get("name").asText().isEmpty());
+        assertFalse(medication.get("category").get("name").asString().isEmpty());
         assertEquals(groups, medication.get("groups").size(), "groups");
     }
 

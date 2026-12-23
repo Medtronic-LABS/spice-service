@@ -1,12 +1,15 @@
 package com.mdtlabs.coreplatform.spiceservice.common;
 
 import java.io.StringWriter;
+import tools.jackson.databind.json.JsonMapper;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.ObjectReadContext;
+import tools.jackson.core.ObjectWriteContext;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,7 +33,7 @@ import com.mdtlabs.coreplatform.spiceservice.common.dto.PncChildDTO;
 class YesNoBooleanSerdeTest {
 
     private final JsonFactory jsonFactory = new JsonFactory();
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
 
     // ─── Deserializer – parameterized ────────────────────────────────────────────
 
@@ -49,7 +52,7 @@ class YesNoBooleanSerdeTest {
     @MethodSource("deserializeInputs")
     void deserialize_variousInputs_returnsExpected(String input, Boolean expected) throws Exception {
         YesNoBooleanDeserializer deserializer = new YesNoBooleanDeserializer();
-        try (JsonParser parser = jsonFactory.createParser("\"" + input + "\"")) {
+        try (JsonParser parser = jsonFactory.createParser(ObjectReadContext.empty(), "\"" + input + "\"")) {
             parser.nextToken();
             Assertions.assertEquals(expected, deserializer.deserialize(parser, null));
         }
@@ -70,7 +73,7 @@ class YesNoBooleanSerdeTest {
     void serialize_variousValues_writesExpected(Boolean input, String expected) throws Exception {
         YesNoBooleanSerializer serializer = new YesNoBooleanSerializer();
         StringWriter writer = new StringWriter();
-        try (JsonGenerator gen = jsonFactory.createGenerator(writer)) {
+        try (JsonGenerator gen = jsonFactory.createGenerator(ObjectWriteContext.empty(), writer)) {
             serializer.serialize(input, gen, null);
         }
         Assertions.assertEquals(expected, writer.toString());

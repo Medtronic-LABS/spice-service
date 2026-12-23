@@ -22,8 +22,8 @@ import com.mdtlabs.coreplatform.commonservice.common.model.entity.Branch;
 public interface BranchRepository extends JpaRepository<Branch, Long> {
 
     String GET_BRANCH_LIST = "SELECT b FROM Branch b WHERE  b.isDeleted = false "
-            + "AND (:searchTerm = '' OR LOWER(b.name) LIKE CONCAT('%', :searchTerm, '%') "
-            + "     OR LOWER(b.code) LIKE CONCAT('%', :searchTerm, '%'))";
+            + "AND (:searchTerm = '' OR LOWER(b.name) LIKE CONCAT('%', CAST(:searchTerm AS text), '%') "
+            + "     OR LOWER(b.code) LIKE CONCAT('%', CAST(:searchTerm AS text), '%'))";
 
     String GET_BRANCH_LIST_WITH_FILTERS = GET_BRANCH_LIST
             + " AND (:countryId IS NULL OR b.districtId IN (SELECT d.id FROM District d WHERE d.countryId = :countryId)) "

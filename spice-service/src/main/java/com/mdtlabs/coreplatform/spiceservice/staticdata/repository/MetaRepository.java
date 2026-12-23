@@ -40,4 +40,10 @@ public interface MetaRepository extends JpaRepository<Meta, Long> {
      */
     List<Meta> findByTypeAndIsActiveTrueAndIsDeletedFalse(String type);
 
+    /** Every value of a category, active or not, in the order the app shows them. */
+    List<Meta> findByCategoryAndIsDeletedFalseOrderByDisplayOrderAscIdAsc(String category);
+
+    /** Values that belong to a category (the rows without one, such as the SK prefixes, are not editable). */
+    List<Meta> findByCategoryIsNotNullAndIsDeletedFalse();
+
 }

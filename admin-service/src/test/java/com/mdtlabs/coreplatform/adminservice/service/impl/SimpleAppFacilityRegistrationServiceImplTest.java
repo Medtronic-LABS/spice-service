@@ -17,7 +17,7 @@ import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppFacilityRegistrationConstants;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppIntegrationConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;

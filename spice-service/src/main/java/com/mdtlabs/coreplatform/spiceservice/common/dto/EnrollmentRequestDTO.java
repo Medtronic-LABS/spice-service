@@ -68,4 +68,10 @@ public class EnrollmentRequestDTO {
     private HealthFacility healthFacility;
 
     private Boolean isDuplicateNudge;
+
+    /**
+     * UHIS-3826 (WB1-B8, PRD UC-07): the enrollment form and version this record was captured on; optional (null from
+     * older apps). Checked against the published versions before it is stored.
+     */
+    private List<FormVersionRefDTO> formVersions;
 }

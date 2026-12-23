@@ -1,17 +1,26 @@
 package com.mdtlabs.coreplatform.spiceservice.common.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 /**
  * <p>
- * This is a DTO class to show the patient count details.
+ * This is a DTO class to show the patient count details. HE and both TeleCounsellor roles get
+ * {@link DashboardKpiDetails} instead, which has only {@code kpis} (UHIS-4064).
  * </p>
  *
  * @author shrikanth Created on September 17, 2024.
  */
 @Data
-public class DashboardDetails {
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+@JsonPropertyOrder({"screened", "assessed", "registered", "referred", "dispensed", "investigated",
+        "nutritionistLifestyleCount", "psychologicalNotesCount", "medicalReview", "hypertensionOnly", "diabetesOnly",
+        "hypertensionAndDiabetes", "kpis"})
+public class DashboardDetails extends DashboardKpiDetails {
 
     private long screened;
 

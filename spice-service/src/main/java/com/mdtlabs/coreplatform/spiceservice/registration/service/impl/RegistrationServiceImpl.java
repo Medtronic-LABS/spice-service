@@ -17,6 +17,7 @@ import javax.sql.DataSource;
 
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.PutObjectRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,6 +32,7 @@ import com.mdtlabs.coreplatform.spiceservice.apiinterface.FhirServiceApiInterfac
 import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.BioDataDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.staticdata.service.PublishedFormVersions;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.EnrollmentResponseDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.customizedmodules.service.CustomizedModulesService;
@@ -57,6 +59,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final CustomizedModulesService customizedModulesService;
     private final AmazonS3 s3Client;
     private final FollowUpService followUpService;
+    private PublishedFormVersions publishedFormVersions;
 
 
     public RegistrationServiceImpl(FhirServiceApiInterface fhirServiceApiInterface,
@@ -67,6 +70,12 @@ public class RegistrationServiceImpl implements RegistrationService {
         this.customizedModulesService = customizedModulesService;
         this.s3Client = s3Client;
         this.followUpService = followUpService;
+    }
+
+    /** Optional: absent only in tests that build this service by hand (UHIS-3826). */
+    @Autowired(required = false)
+    void setPublishedFormVersions(PublishedFormVersions publishedFormVersions) {
+        this.publishedFormVersions = publishedFormVersions;
     }
     
     /**
@@ -87,6 +96,9 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
         HealthFacility healthFacility = adminServiceApiInterface.getHealthFacilitiy(CommonUtil.getAuthToken(), UserSelectedTenantContextHolder.get(), request.getTenantId());
         request.setHealthFacility(healthFacility);
+        if (Objects.nonNull(publishedFormVersions)) {
+            publishedFormVersions.resolve(request);
+        }
         EnrollmentResponseDTO response = fhirServiceApiInterface.registerPatientAndMember(CommonUtil.getAuthToken(), CommonUtil.getClient(), request);
         response.setFacilityName(healthFacility.getName());
         createCustomizedModules(request, response);

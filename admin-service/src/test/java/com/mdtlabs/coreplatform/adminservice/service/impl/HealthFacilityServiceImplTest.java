@@ -69,6 +69,9 @@ class HealthFacilityServiceImplTest {
     @Mock
     private com.mdtlabs.coreplatform.adminservice.repository.UserRepository userRepository;
 
+    @Mock
+    private com.mdtlabs.coreplatform.adminservice.service.FacilityWorkflowItemService facilityWorkflowItemService;
+
     private static Transactional transactional(String name, Class<?>... parameterTypes) throws NoSuchMethodException {
         Method method = HealthFacilityServiceImpl.class.getMethod(name, parameterTypes);
         return method.getAnnotation(Transactional.class);
@@ -78,6 +81,8 @@ class HealthFacilityServiceImplTest {
     void createIsTransactionalAndReadsAreReadOnly() throws NoSuchMethodException {
         assertNotNull(transactional("createHealthFacility",
                 com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO.class));
+        assertNotNull(transactional("createHealthFacility",
+                com.mdtlabs.coreplatform.commonservice.common.model.dto.HealthFacilityRequestDTO.class, java.util.List.class));
         assertTrue(transactional("getHealthFacilities", SearchRequestDTO.class).readOnly());
         assertTrue(transactional("getHealthFacilitiesByCountryId", Long.class).readOnly());
         assertTrue(transactional("getHealthFacilitiesByTenants", List.class).readOnly());

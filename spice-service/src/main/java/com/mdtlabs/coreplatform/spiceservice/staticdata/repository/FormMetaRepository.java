@@ -16,8 +16,11 @@ import com.mdtlabs.coreplatform.spiceservice.common.model.FormMeta;
 @Repository
 public interface FormMetaRepository extends JpaRepository<FormMeta, Long> {
 
+    /** UHIS-3402: every live form, for the admin form list. */
+    List<FormMeta> findByIsDeletedFalseAndIsActiveTrue();
+
     // Get query for form meta based on form type
-    static final String GET_QUERY_FOR_FORM_META_BY_TYPE = "FROM FormMeta AS form left join form.clinicalWorkflow as workflow  WHERE "
+    static final String GET_QUERY_FOR_FORM_META_BY_TYPE = "SELECT form FROM FormMeta AS form left join form.clinicalWorkflow as workflow  WHERE "
             + " form.isDeleted = false AND form.isActive = true ";
 
     // Get query for form meta based on form type and clinical workflow

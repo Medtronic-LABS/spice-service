@@ -33,7 +33,12 @@ import com.zaxxer.hikari.HikariDataSource;
 class UploadWorkerSizingTest {
 
     private static final int CONFIGURED_WORKERS = 10;
-    private static final long CONNECTION_TIMEOUT_MS = 500;
+    // Short on purpose: in the starvation test every second-connection request is expected to time out.
+    private static final long STARVATION_TIMEOUT_MS = 500;
+
+    // Generous on purpose: Hikari creates connections one at a time on a single background thread, so on a slow
+    // CI runner filling a 21-connection pool can take longer than 500 ms even though no worker ever starves.
+    private static final long NO_STARVATION_TIMEOUT_MS = 10_000;
 
     // ---- formula: (dbMaxPoolSize - 1) / 2 capped by the configured upper bound ----
 
@@ -120,9 +125,11 @@ class UploadWorkerSizingTest {
 
     /**
      * Runs {@code workers} threads that each hold one connection and, once all of them hold one, ask for a second
-     * (the audit write in {@code afterCommit}). Returns how many second-connection requests timed out.
+     * (the audit write in {@code afterCommit}). Returns how many second-connection requests timed out within
+     * {@code connectionTimeoutMs}.
      */
-    private static int connectionTimeouts(int dbMaxPoolSize, int workers) throws Exception {
+    private static int connectionTimeouts(int dbMaxPoolSize, int workers, long connectionTimeoutMs)
+            throws Exception {
         Connection connection = mock(Connection.class);
         when(connection.isValid(anyInt())).thenReturn(true);
         DataSource backing = mock(DataSource.class);
@@ -131,7 +138,7 @@ class UploadWorkerSizingTest {
         config.setDataSource(backing);
         config.setMaximumPoolSize(dbMaxPoolSize);
         config.setMinimumIdle(0);
-        config.setConnectionTimeout(CONNECTION_TIMEOUT_MS);
+        config.setConnectionTimeout(connectionTimeoutMs);
         config.setInitializationFailTimeout(-1);
         AtomicInteger timeouts = new AtomicInteger();
         ExecutorService pool = Executors.newFixedThreadPool(workers);
@@ -164,13 +171,16 @@ class UploadWorkerSizingTest {
     @Test
     void hikariPool_asManyWorkersAsConnections_starvesOnTheSecondConnection() throws Exception {
         // the failure the cap prevents: every worker holds a connection and waits for a second one
-        assertTrue(connectionTimeouts(10, CONFIGURED_WORKERS) > 0);
+        assertTrue(connectionTimeouts(10, CONFIGURED_WORKERS, STARVATION_TIMEOUT_MS) > 0);
     }
 
     @Test
     void hikariPool_cappedWorkerCount_neverTimesOut() throws Exception {
-        assertEquals(0, connectionTimeouts(10, UploadWorkerSizing.effectiveWorkers(CONFIGURED_WORKERS, 10)));
-        assertEquals(0, connectionTimeouts(21, UploadWorkerSizing.effectiveWorkers(CONFIGURED_WORKERS, 21)));
-        assertEquals(0, connectionTimeouts(3, UploadWorkerSizing.effectiveWorkers(CONFIGURED_WORKERS, 3)));
+        assertEquals(0, connectionTimeouts(10, UploadWorkerSizing.effectiveWorkers(CONFIGURED_WORKERS, 10),
+                NO_STARVATION_TIMEOUT_MS));
+        assertEquals(0, connectionTimeouts(21, UploadWorkerSizing.effectiveWorkers(CONFIGURED_WORKERS, 21),
+                NO_STARVATION_TIMEOUT_MS));
+        assertEquals(0, connectionTimeouts(3, UploadWorkerSizing.effectiveWorkers(CONFIGURED_WORKERS, 3),
+                NO_STARVATION_TIMEOUT_MS));
     }
 }

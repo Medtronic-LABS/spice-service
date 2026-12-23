@@ -31,6 +31,10 @@ spring:
       pool-name: CqlHikariCP
   jpa:
     open-in-view: ${JPA_OPEN_IN_VIEW:false}
+  # Jackson 3 rejects JSON null into primitive fields by default; Boot 3 accepted it (UHIS-3924).
+  jackson:
+    deserialization:
+      FAIL_ON_NULL_FOR_PRIMITIVES: false
   data:
     redis:
       host: ${REDIS_HOST}

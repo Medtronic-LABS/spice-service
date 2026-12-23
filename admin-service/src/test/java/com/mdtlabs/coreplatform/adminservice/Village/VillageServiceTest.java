@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentCaptor;
 import java.util.ArrayList;
 
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.util.TestConstants;
 import org.apache.commons.compress.utils.IOUtils;
 import org.apache.poi.ss.usermodel.Row;
@@ -87,6 +88,9 @@ class VillageServiceTest {
     /** Injected by Mockito by type; constructor parameter order does not require test updates when dependencies change. */
     @InjectMocks
     private VillageServiceImpl villageService;
+
+    @Mock
+    private GeoScopeService geoScopeService;
 
     @Mock
     private VillageRepository villageRepository;

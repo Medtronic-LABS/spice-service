@@ -202,7 +202,8 @@ class FollowUpServiceImplTest {
         doThrow(new IllegalStateException("fhir down")).when(fhirServiceApiInterface)
                 .updatePatientDeceased(any(), any(), any(HouseholdMemberDTO.class));
 
-        assertThrows(IllegalStateException.class, () -> followUpService.updateCallRegister(diedRequest(42L)));
+        CallRegisterDetailDTO failingRequest = diedRequest(42L);
+        assertThrows(IllegalStateException.class, () -> followUpService.updateCallRegister(failingRequest));
 
         assertNull(UpazilaScopeContextHolder.get());
         verify(callRegisterRepository, never()).save(any(CallRegister.class));
@@ -217,7 +218,8 @@ class FollowUpServiceImplTest {
         doThrow(new IllegalStateException("fhir down")).doNothing().when(fhirServiceApiInterface)
                 .updatePatientDeceased(any(), any(), any(HouseholdMemberDTO.class));
 
-        assertThrows(IllegalStateException.class, () -> followUpService.updateCallRegister(diedRequest(42L)));
+        CallRegisterDetailDTO failingRequest = diedRequest(42L);
+        assertThrows(IllegalStateException.class, () -> followUpService.updateCallRegister(failingRequest));
         CallRegisterDetailDTO response = followUpService.updateCallRegister(diedRequest(42L));
 
         assertEquals(REGISTER_ID, response.getCallRegisterId());

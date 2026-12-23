@@ -119,6 +119,12 @@ class StaticDataServiceTest {
     private FormMetaRepository formMetaRepository;
 
     @Mock
+    private ClinicalWorkflowManifestRepository clinicalWorkflowManifestRepository;
+
+    @Mock
+    RiskBandService riskBandService;
+
+    @Mock
     private ModelMapper modelMapper;
 
     @Mock
@@ -809,7 +815,7 @@ class StaticDataServiceTest {
 
     @Test
     void chiefdomIsDefaultIsOmittedFromJsonWhenUnset() throws Exception {
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        tools.jackson.databind.ObjectMapper objectMapper = new tools.jackson.databind.ObjectMapper();
         HealthFacilityDTO.ChiefdomDTO chiefdom = nurseChiefdom(1L, "x", 10L);
 
         Assertions.assertFalse(objectMapper.writeValueAsString(chiefdom).contains("isDefault"));
@@ -1579,7 +1585,7 @@ class StaticDataServiceTest {
         when(complicationRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(complications);
         when(currentMedicationRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(currentMedications);
         when(dosageFormRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(dosageForms);
-        when(dosageFrequencyRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(dosageFrequencies);
+        when(dosageFrequencyRepository.findByNameInAndIsActiveTrueAndIsDeletedFalseOrderByDisplayOrderAsc(Constants.DEFAULT_DOSAGE_FREQUENCIES)).thenReturn(dosageFrequencies);
         when(frequencyRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(frequencies);
         when(frequencyTypeRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(frequencyTypes);
         when(lifestyleRepository.findByIsDeletedFalseAndIsActiveTrue()).thenReturn(lifestyles);
@@ -1621,6 +1627,38 @@ class StaticDataServiceTest {
         when(valueOperations.get(Constants.META)).thenReturn(valuesMap);
         response = staticDataService.getMetadata(metaNames);
         Assertions.assertNotNull(response);
+    }
+
+    @Test
+    void setMetaDateCacheLimitsDosageFrequenciesToDefaultsInDisplayOrder() {
+        //given
+        List<DosageFrequency> dosageFrequencies = new ArrayList<>();
+        List<MetaDataDTO> dosageFrequencyDTOs = new ArrayList<>();
+        for (String name : List.of("OD", "BD", "TDS")) {
+            DosageFrequency dosageFrequency = new DosageFrequency();
+            dosageFrequency.setName(name);
+            dosageFrequencies.add(dosageFrequency);
+            MetaDataDTO dto = new MetaDataDTO();
+            dto.setName(name);
+            dosageFrequencyDTOs.add(dto);
+        }
+        ValueOperations valueOperations = mock(ValueOperations.class);
+
+        //when
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(Constants.META)).thenReturn(null);
+        when(modelMapper.getConfiguration()).thenReturn(new ModelMapper().getConfiguration());
+        when(dosageFrequencyRepository.findByNameInAndIsActiveTrueAndIsDeletedFalseOrderByDisplayOrderAsc(
+                Constants.DEFAULT_DOSAGE_FREQUENCIES)).thenReturn(dosageFrequencies);
+        when(modelMapper.map(eq(dosageFrequencies), any(java.lang.reflect.Type.class))).thenReturn(dosageFrequencyDTOs);
+
+        //then
+        Map<String, List<MetaDataDTO>> response = staticDataService.setMetaDateCache();
+        verify(dosageFrequencyRepository)
+                .findByNameInAndIsActiveTrueAndIsDeletedFalseOrderByDisplayOrderAsc(Constants.DEFAULT_DOSAGE_FREQUENCIES);
+        assertEquals(List.of("OD", "BD", "TDS"),
+                response.get(Constants.META_DOSAGE_FREQUENCY).stream().map(MetaDataDTO::getName).toList());
+        verify(valueOperations).set(Constants.META, response);
     }
 
     @Test
@@ -1667,6 +1705,26 @@ class StaticDataServiceTest {
         MenuDTO actualMenuDTO = staticDataService.getMenu(searchRequestDTO);
 
         Assertions.assertNotNull(actualMenuDTO);
+    }
+
+    @Test
+    void theMenuShowsWorkflowsOnlyWhileTheWorkflowBuilderIsOn() {
+        SearchRequestDTO request = TestDataProvider.getSearchRequestDTO();
+        request.setRoleName("SUPER_ADMIN");
+        request.setCountryId(null);
+        Map<String, Object> region = Map.of("name", "REGION");
+        Map<String, Object> workflows = Map.of("name", "WORKFLOWS");
+        List<Map<String, Object>> stored = List.of(Map.of("BY_REGION", List.of(region, workflows)));
+        TestDataProvider.getStaticMock();
+        Menu menu = new Menu();
+        menu.setMenus(stored);
+        when(menuRepository.getMenuByRole(eq("SUPER_ADMIN"), any(), any())).thenReturn(List.of(menu));
+
+        ReflectionTestUtils.setField(staticDataService, "workflowBuilder", new WorkflowBuilderFeature(false));
+        assertEquals(List.of(Map.of("BY_REGION", List.of(region))), staticDataService.getMenu(request).getMenus());
+
+        ReflectionTestUtils.setField(staticDataService, "workflowBuilder", new WorkflowBuilderFeature(true));
+        assertEquals(stored, staticDataService.getMenu(request).getMenus());
     }
 
     @Test

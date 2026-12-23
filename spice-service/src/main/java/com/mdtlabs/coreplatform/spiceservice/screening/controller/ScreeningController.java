@@ -1,8 +1,8 @@
 package com.mdtlabs.coreplatform.spiceservice.screening.controller;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.SpiceValidation;
-import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardDetailsRequestDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.DashboardKpiDetails;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.PractitionerDashboardCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.RmnchServiceCountDTO;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.SkDashboardServiceCountDTO;
@@ -40,14 +40,14 @@ public class ScreeningController {
      * <p>
      * Method used to get the user's patient count details for given fhir id. For the NURSE role this
      * includes the Hypertension Only, Diabetes Only and Both counts of patients registered in the
-     * request's From/To date range.
+     * request's From/To date range. HE and both TeleCounsellor roles get only the Tele Support {@code kpis}.
      * <p/>
      *
      * @param request Patient request DTO
-     * @return Patient dashboard count information.
+     * @return Patient dashboard count information, or only the Tele Support KPIs for HE and the TeleCounsellors.
      */
     @PostMapping("/dashboard-count")
-    public SuccessResponse<DashboardDetails> getCountOfUser(@RequestBody DashboardDetailsRequestDTO request) throws SpiceValidation {
+    public SuccessResponse<DashboardKpiDetails> getCountOfUser(@RequestBody DashboardDetailsRequestDTO request) throws SpiceValidation {
         return new SuccessResponse<>(SuccessCode.PATIENTS_COUNT_FETCHED, screeningService.getPatientCountOfUsers(request), HttpStatus.OK);
     }
 

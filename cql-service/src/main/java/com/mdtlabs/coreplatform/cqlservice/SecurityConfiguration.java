@@ -76,11 +76,10 @@ public class SecurityConfiguration {
      *                             UsernamePasswordAuthenticationFilter, which is
      *                             the default filter for handling basic authentication
      * @return {@link SecurityFilterChain} A SecurityFilterChain object is being returned
-     * @throws Exception The exception in cors is thrown
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationFilter authenticationFilter
-    ) throws Exception {
+    ) {
         authenticationFilter.setServiceName(Constants.CQL_SERVICE);
         http.cors(Customizer.withDefaults())
                 .authorizeHttpRequests((requests) -> requests.anyRequest().authenticated())

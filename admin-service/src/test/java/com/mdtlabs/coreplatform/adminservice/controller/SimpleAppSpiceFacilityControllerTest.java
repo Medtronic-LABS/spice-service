@@ -97,7 +97,7 @@ class SimpleAppSpiceFacilityControllerTest {
                 .andExpect(status().isUnsupportedMediaType())
                 .andExpect(jsonPath("$.error.code").value(SimpleAppIntegrationConstants.ERR_UNSUPPORTED_MEDIA_TYPE));
         mvc.perform(post(BASE + "/spice-facilities").contentType(MediaType.APPLICATION_JSON).content("{\"x\":\"" + "a".repeat(300) + "\"}"))
-                .andExpect(status().isPayloadTooLarge());
+                .andExpect(status().isContentTooLarge());
     }
 
     @Test

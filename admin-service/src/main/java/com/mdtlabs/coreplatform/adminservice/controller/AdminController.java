@@ -9,6 +9,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -19,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mdtlabs.coreplatform.adminservice.message.SuccessCode;
 import com.mdtlabs.coreplatform.adminservice.message.SuccessResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.HealthFacilityUpdateRequestDTO;
+import com.mdtlabs.coreplatform.adminservice.model.dto.WorkflowItemDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.ChiefdomRequestDTO;
 import com.mdtlabs.coreplatform.adminservice.model.dto.DistrictDTO;
@@ -267,7 +270,8 @@ public class AdminController {
         if (request.getFacility() == null) {
             throw new BadRequestException(1011, "Health facility details are required");
         }
-        HealthFacility created = healthFacilityService.createHealthFacility(request.getFacility());
+        HealthFacility created = healthFacilityService.createHealthFacility(request.getFacility(),
+                request.getUnselectedItems());
         addHealthFacilityUsersForTenant(created.getTenantId(), request.getUserAddRequests());
         return created;
     }
@@ -282,8 +286,20 @@ public class AdminController {
      * @param request The {@link HealthFacilityRequestDTO} containing the details of the health facility to be validate.
      */
     @PostMapping("/healthfacility/verify")
-    public void verifyHealthFacility(@RequestBody HealthFacilityRequestDTO request) {
-        healthFacilityService.verifyHealthFacility(request);
+    public void verifyHealthFacility(@RequestBody HealthFacilityUpdateRequestDTO request) {
+        healthFacilityService.verifyHealthFacility(request, request.getUnselectedItems());
+    }
+
+    /**
+     * The dashboard KPIs, service recipients and tele support items a new facility can have, all checked, for Create
+     * Health Facility (UHIS-4058). Nothing while the Workflow Builder is off, so the page does not show them.
+     *
+     * @return the items, or no entity while the builder is off
+     */
+    @GetMapping("/healthfacility/workflow-items")
+    public SuccessResponse<List<WorkflowItemDTO>> getNewFacilityWorkflowItems() {
+        return new SuccessResponse<>(SuccessCode.GET_HEALTH_FACILITY, healthFacilityService.getNewFacilityWorkflowItems(),
+                HttpStatus.OK);
     }
 
     /**
@@ -298,8 +314,8 @@ public class AdminController {
      * @return A {@link SuccessResponse<HealthFacility>} indicating the successful update of the health facility.
      */
     @PutMapping("/healthfacility/update")
-    public SuccessResponse<HealthFacility> updateHealthFacility(@RequestBody HealthFacilityRequestDTO request) {
-        healthFacilityService.updateHealthFacility(request);
+    public SuccessResponse<HealthFacility> updateHealthFacility(@RequestBody HealthFacilityUpdateRequestDTO request) {
+        healthFacilityService.updateHealthFacility(request, request.getUnselectedItems());
         return new SuccessResponse<>(SuccessCode.HEALTH_FACILITY_UPDATE, HttpStatus.OK);
     }
 

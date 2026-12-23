@@ -22,6 +22,11 @@ public class MetaDTO {
 
     private List<ClinicalWorkflow> clinicalTools;
 
+    private List<WorkflowManifestDTO> workflowManifests;
+
+    /** UHIS-3413: the stored risk thresholds by domain; a domain that is absent keeps the app's built-in values. */
+    private Map<String, Map<String, Object>> riskBands;
+
     private List<Symptom> symptoms;
 
     private NCDFromDTO enrollment;

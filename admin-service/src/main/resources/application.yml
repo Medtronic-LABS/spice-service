@@ -35,6 +35,9 @@ spring:
    jackson:
       serialization:
          FAIL_ON_EMPTY_BEANS: false
+      # Jackson 3 rejects JSON null into primitive fields by default; Boot 3 accepted it (UHIS-3924).
+      deserialization:
+         FAIL_ON_NULL_FOR_PRIMITIVES: false
    data:
       redis:
          host: ${REDIS_HOST}
@@ -146,3 +149,8 @@ management:
 info:
   git:
     commit: ${GIT_COMMIT:unknown}
+
+config:
+  version:
+    # UHIS-3192: Redis config:version cache invalidation. Off by default; off = caches never invalidate (legacy behaviour).
+    enabled: ${CONFIG_VERSION_ENABLED:false}

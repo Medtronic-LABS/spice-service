@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mdtlabs.coreplatform.adminservice.service.geoscope.GeoScopeService;
 import com.mdtlabs.coreplatform.adminservice.AdminConstants;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.UserServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.constants.FieldConstants;
@@ -80,6 +81,9 @@ class VillageServiceImplTest {
 
     @InjectMocks
     private VillageServiceImpl villageService;
+
+    @Mock
+    private GeoScopeService geoScopeService;
 
     @BeforeEach
     void clearCache() {
@@ -507,7 +511,7 @@ class VillageServiceImplTest {
             commonUtilMock.when(CommonUtil::getAuthToken).thenReturn("Bearer test-token");
             commonUtilMock.when(CommonUtil::getClient).thenReturn("web");
             when(userServiceApiInterface.getProgramOrganizersByVillageIds(anyString(), anyString(), eq(villageIds)))
-                    .thenReturn(new ResponseEntity<>(null, HttpStatus.OK));
+                    .thenReturn(ResponseEntity.ok(null));
 
             List<ProgramOrganizerUserSummaryDTO> result = villageService.getProgramOrganizersByVillageIds(villageIds);
 
@@ -579,7 +583,7 @@ class VillageServiceImplTest {
             commonUtilMock.when(CommonUtil::getAuthToken).thenReturn("Bearer test-token");
             commonUtilMock.when(CommonUtil::getClient).thenReturn("web");
             when(userServiceApiInterface.getShasthyaKormiLinkStatus(anyString(), anyString(), eq(villageIds)))
-                    .thenReturn(new ResponseEntity<>(null, HttpStatus.OK));
+                    .thenReturn(new ResponseEntity<>((List<ShasthyaKormiLinkStatusDTO>) null, HttpStatus.OK));
 
             List<ShasthyaKormiLinkStatusDTO> result = villageService.getShasthyaKormiLinkStatus(villageIds);
 

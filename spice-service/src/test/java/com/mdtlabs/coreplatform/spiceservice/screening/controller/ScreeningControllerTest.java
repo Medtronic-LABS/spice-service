@@ -44,7 +44,7 @@ class ScreeningControllerTest {
         //when
         when(screeningService.getPatientCountOfUsers(request)).thenReturn(new DashboardDetails());
         //then
-        SuccessResponse<DashboardDetails> response = screeningController.getCountOfUser(request);
+        SuccessResponse<DashboardKpiDetails> response = screeningController.getCountOfUser(request);
         Assertions.assertNotNull(response);
     }
 
@@ -59,7 +59,7 @@ class ScreeningControllerTest {
         details.setHypertensionAndDiabetes(2L);
         when(screeningService.getPatientCountOfUsers(request)).thenReturn(details);
 
-        SuccessResponse<DashboardDetails> response = screeningController.getCountOfUser(request);
+        SuccessResponse<DashboardKpiDetails> response = screeningController.getCountOfUser(request);
 
         SuccessMessage<?> body = (SuccessMessage<?>) response.getBody();
         DashboardDetails entity = (DashboardDetails) body.getEntity();
@@ -70,6 +70,20 @@ class ScreeningControllerTest {
         Assertions.assertEquals(2L, entity.getDiabetesOnly());
         Assertions.assertEquals(2L, entity.getHypertensionAndDiabetes());
         Assertions.assertEquals(6005, SuccessCode.PATIENTS_COUNT_FETCHED.getKey());
+    }
+
+    @Test
+    void getCountOfUserReturnsOnlyTheKpisWhenTheServiceDoes() {
+        DashboardDetailsRequestDTO request = new DashboardDetailsRequestDTO();
+        DashboardKpiDetails kpisOnly = new DashboardKpiDetails(
+                java.util.List.of(new DashboardKpiDTO("total_calls", "Total Calls", "মোট কল", "120")));
+        when(screeningService.getPatientCountOfUsers(request)).thenReturn(kpisOnly);
+
+        SuccessResponse<DashboardKpiDetails> response = screeningController.getCountOfUser(request);
+
+        SuccessMessage<?> body = (SuccessMessage<?>) response.getBody();
+        Assertions.assertSame(kpisOnly, body.getEntity());
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test

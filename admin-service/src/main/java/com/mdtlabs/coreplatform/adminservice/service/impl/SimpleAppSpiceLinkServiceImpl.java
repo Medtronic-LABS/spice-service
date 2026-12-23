@@ -12,8 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppSpiceLinkConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SimpleAppSpiceReportResponse;
@@ -82,7 +82,7 @@ public class SimpleAppSpiceLinkServiceImpl implements SimpleAppSpiceLinkService 
                             + " simple_app_status, national_id} (it may be empty for a district without SPICE patients)");
         }
         if (records.size() > maxRecords) {
-            throw new SimpleAppIntegrationException(HttpStatus.PAYLOAD_TOO_LARGE, SimpleAppSpiceLinkConstants.ERR_TOO_MANY_RECORDS,
+            throw new SimpleAppIntegrationException(HttpStatus.CONTENT_TOO_LARGE, SimpleAppSpiceLinkConstants.ERR_TOO_MANY_RECORDS,
                     "At most " + maxRecords + " records per upload; split the district into several uploads");
         }
         String district = uploads.requireDistrict(partition);
@@ -129,7 +129,7 @@ public class SimpleAppSpiceLinkServiceImpl implements SimpleAppSpiceLinkService 
     }
 
     private static String problemOf(JsonNode entry, Long patientId, String legacyId, String type, String status, String nationalId) {
-        for (Iterator<String> names = entry.fieldNames(); names.hasNext(); ) {
+        for (Iterator<String> names = entry.propertyNames().iterator(); names.hasNext(); ) {
             String name = names.next();
             if (!SimpleAppSpiceLinkConstants.RECORD_FIELDS.contains(name)) {
                 return "unknown field '" + SimpleAppRequestBodies.clip(name, MAX_ECHOED_NAME_LENGTH) + "'";

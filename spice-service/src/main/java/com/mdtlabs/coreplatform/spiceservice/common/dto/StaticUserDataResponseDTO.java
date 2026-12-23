@@ -22,6 +22,9 @@ import lombok.Data;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class StaticUserDataResponseDTO {
     
+    /** UHIS-3199: current config:version; null (omitted) when config.version.enabled is off. */
+    private Long configVersion;
+
     private List<NearestHealthFacilityDTO> nearestHealthFacilities;
 
     private List<VillageDTO> villages;

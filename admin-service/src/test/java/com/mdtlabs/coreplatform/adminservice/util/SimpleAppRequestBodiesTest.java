@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.JsonNodeFactory;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -54,7 +54,7 @@ class SimpleAppRequestBodiesTest {
         assertThat(statusOf(() -> SimpleAppRequestBodies.readJson(text, 10))).isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
         assertThat(statusOf(() -> SimpleAppRequestBodies.readJson(broken, 10))).isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
         assertThat(statusOf(() -> SimpleAppRequestBodies.readJson(new MockHttpServletRequest(), 10))).isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
-        assertThat(statusOf(() -> SimpleAppRequestBodies.readJson(big, 10))).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
+        assertThat(statusOf(() -> SimpleAppRequestBodies.readJson(big, 10))).isEqualTo(HttpStatus.CONTENT_TOO_LARGE);
     }
 
     @Test
@@ -97,11 +97,11 @@ class SimpleAppRequestBodiesTest {
     void scalarsAndPositiveNumbers() {
         JsonNodeFactory f = JsonNodeFactory.instance;
         assertThat(SimpleAppRequestBodies.positiveLong(f.numberNode(5))).isEqualTo(5L);
-        assertThat(SimpleAppRequestBodies.positiveLong(f.textNode("06"))).isEqualTo(6L);
+        assertThat(SimpleAppRequestBodies.positiveLong(f.stringNode("06"))).isEqualTo(6L);
         assertThat(SimpleAppRequestBodies.positiveLong(f.numberNode(0))).isNull();
-        assertThat(SimpleAppRequestBodies.positiveLong(f.textNode("1".repeat(19)))).isNull();
+        assertThat(SimpleAppRequestBodies.positiveLong(f.stringNode("1".repeat(19)))).isNull();
         assertThat(SimpleAppRequestBodies.scalar(f.booleanNode(true))).isNull();
-        assertThat(SimpleAppRequestBodies.scalar(f.textNode("  "))).isNull();
+        assertThat(SimpleAppRequestBodies.scalar(f.stringNode("  "))).isNull();
         assertThat(SimpleAppRequestBodies.scalar(null)).isNull();
         assertThat(SimpleAppRequestBodies.clip("abcdef", 3)).isEqualTo("abc");
         assertThat(SimpleAppRequestBodies.clip(null, 3)).isNull();
