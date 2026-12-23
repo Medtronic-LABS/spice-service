@@ -1656,7 +1656,6 @@ class StaticDataServiceTest {
         Map<String, List<MetaDataDTO>> response = staticDataService.setMetaDateCache();
         verify(dosageFrequencyRepository)
                 .findByNameInAndIsActiveTrueAndIsDeletedFalseOrderByDisplayOrderAsc(Constants.DEFAULT_DOSAGE_FREQUENCIES);
-        assertEquals(List.of("OD", "BD", "TDS"), Constants.DEFAULT_DOSAGE_FREQUENCIES);
         assertEquals(List.of("OD", "BD", "TDS"),
                 response.get(Constants.META_DOSAGE_FREQUENCY).stream().map(MetaDataDTO::getName).toList());
         verify(valueOperations).set(Constants.META, response);

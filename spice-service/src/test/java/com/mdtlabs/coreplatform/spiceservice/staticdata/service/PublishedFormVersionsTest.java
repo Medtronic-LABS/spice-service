@@ -225,14 +225,6 @@ class PublishedFormVersionsTest {
         assertNull(json.readValue("{}", EncounterDetailsDTO.class).getFormVersions());
     }
 
-    private static FormVersionRefDTO sentRef(String formType, Long definitionId, Integer version) {
-        FormVersionRefDTO ref = new FormVersionRefDTO();
-        ref.setFormType(formType);
-        ref.setDefinitionId(definitionId);
-        ref.setVersion(version);
-        return ref;
-    }
-
     @Test
     void aHouseholdAndItsMembersKeepTheRegistrationVersionsTheyWereCapturedOn() {
         when(repository.findByFormTypeIgnoreCaseAndVersionAndStatusNotAndIsDeletedFalse("household_registration", 3,
@@ -240,9 +232,9 @@ class PublishedFormVersionsTest {
         when(repository.findByFormTypeIgnoreCaseAndVersionAndStatusNotAndIsDeletedFalse("household_member_registration", 4,
                 FormDefinition.STATUS_DRAFT)).thenReturn(List.of(published("household_member_registration", 80L, 4, ANC)));
         HouseholdMemberDTO member = new HouseholdMemberDTO();
-        member.setFormVersions(List.of(sentRef("household_member_registration", 999L, 4)));
+        member.setFormVersions(List.of(ref("household_member_registration", 999L, 4)));
         HouseholdDTO household = new HouseholdDTO();
-        household.setFormVersions(List.of(sentRef("household_registration", null, 3)));
+        household.setFormVersions(List.of(ref("household_registration", null, 3)));
         household.setHouseholdMembers(List.of(member));
 
         versions.resolve(household);
@@ -256,7 +248,7 @@ class PublishedFormVersionsTest {
     @Test
     void aRegistrationWithAnUnknownVersionOrNoneIsSavedWithoutOne() {
         HouseholdMemberDTO unknown = new HouseholdMemberDTO();
-        unknown.setFormVersions(List.of(sentRef("household_member_registration", null, 77)));
+        unknown.setFormVersions(List.of(ref("household_member_registration", null, 77)));
         HouseholdMemberDTO none = new HouseholdMemberDTO();
         HouseholdDTO household = new HouseholdDTO();
         household.setHouseholdMembers(List.of(unknown, none));
@@ -274,7 +266,7 @@ class PublishedFormVersionsTest {
     void withTheBuilderOffNoRegistrationVersionIsKept() {
         PublishedFormVersions off = new PublishedFormVersions(repository, new WorkflowBuilderFeature(false));
         HouseholdMemberDTO member = new HouseholdMemberDTO();
-        member.setFormVersions(List.of(sentRef("household_member_registration", 80L, 4)));
+        member.setFormVersions(List.of(ref("household_member_registration", 80L, 4)));
 
         off.resolve(member);
 
@@ -287,7 +279,7 @@ class PublishedFormVersionsTest {
         when(repository.findByFormTypeIgnoreCaseAndVersionAndStatusNotAndIsDeletedFalse("enrollment", 2,
                 FormDefinition.STATUS_DRAFT)).thenReturn(List.of(published("enrollment", 90L, 2, ANC)));
         EnrollmentRequestDTO enrollment = new EnrollmentRequestDTO();
-        enrollment.setFormVersions(List.of(sentRef("enrollment", 999L, 2)));
+        enrollment.setFormVersions(List.of(ref("enrollment", 999L, 2)));
 
         versions.resolve(enrollment);
 
@@ -300,7 +292,7 @@ class PublishedFormVersionsTest {
     @Test
     void anEnrollmentWithAnUnknownVersionOrNoneOrTheBuilderOffIsSavedWithoutOne() {
         EnrollmentRequestDTO unknown = new EnrollmentRequestDTO();
-        unknown.setFormVersions(List.of(sentRef("enrollment", null, 77)));
+        unknown.setFormVersions(List.of(ref("enrollment", null, 77)));
         EnrollmentRequestDTO none = new EnrollmentRequestDTO();
 
         versions.resolve(unknown);
@@ -312,7 +304,7 @@ class PublishedFormVersionsTest {
 
         PublishedFormVersions off = new PublishedFormVersions(repository, new WorkflowBuilderFeature(false));
         EnrollmentRequestDTO whileOff = new EnrollmentRequestDTO();
-        whileOff.setFormVersions(List.of(sentRef("enrollment", 90L, 2)));
+        whileOff.setFormVersions(List.of(ref("enrollment", 90L, 2)));
         org.mockito.Mockito.clearInvocations(repository);
         off.resolve(whileOff);
         assertNull(whileOff.getFormVersions());
