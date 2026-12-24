@@ -35,8 +35,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 
@@ -52,21 +52,16 @@ import java.util.stream.Stream;
 @Service
 public class ScreeningServiceImpl implements ScreeningService {
 
-    /** Roles that see the Tele Support KPIs on the dashboard (UHIS-3838). */
-    private static final Set<String> TELE_SUPPORT_ROLES = Set.of(Constants.ROLE_NURSE, Constants.ROLE_HE,
-            Constants.ROLE_CHCP, Constants.ROLE_SHASTIYA_KORMI, Constants.ROLE_TECHNICAL_TELECOUNSELOR,
-            Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR);
-
     /**
-     * HE and both TeleCounsellor roles: their Tele Support KPIs are scoped by the request's upazilas and follow-up
-     * type, and their response is only the nine Tele Support KPIs, without the patient counts.
+     * HE and both TeleCounsellor roles (flagged {@code role.is_chiefdom_scoped} or {@code role.is_telecounselor}):
+     * their Tele Support KPIs are scoped by the request's upazilas and follow-up type, and their response is only the
+     * nine Tele Support KPIs, without the patient counts.
      */
-    private static final Set<String> HE_AND_TELECOUNSELLOR_ROLES = Set.of(Constants.ROLE_HE,
-            Constants.ROLE_TECHNICAL_TELECOUNSELOR, Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR);
+    private static final Predicate<RoleDTO> HE_OR_TELECOUNSELLOR =
+            role -> role.isChiefdomScoped() || role.isTelecounselor();
 
     /** Roles whose Tele Support KPIs may be narrowed by {@code followUpType}: HE, both TeleCounsellors and NURSE. */
-    private static final Set<String> FOLLOW_UP_TYPE_ROLES = Set.of(Constants.ROLE_HE,
-            Constants.ROLE_TECHNICAL_TELECOUNSELOR, Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR, Constants.ROLE_NURSE);
+    private static final Predicate<RoleDTO> FOLLOW_UP_TYPE_ALLOWED = HE_OR_TELECOUNSELLOR.or(RoleDTO::isNonCommunity);
 
     private static final String TELE_SUPPORT_COUNTS_UNAVAILABLE =
             "Tele Support dashboard counts unavailable from cfr-service; the Tele Support KPIs are returned as null";
@@ -92,15 +87,16 @@ public class ScreeningServiceImpl implements ScreeningService {
     /**
      * {@inheritDoc}
      * <p>
-     * For the NURSE role the diagnosis KPIs need the tenant's chiefdom villages. When that scope cannot be
+     * For a non-community role (the Nurse) the diagnosis KPIs need the tenant's chiefdom villages. When that scope cannot be
      * established (a failed admin-service lookup, or no usable facility/chiefdom) the three diagnosis counts
      * are returned as {@code null} (unavailable) and no diagnosis search is made; they are never a numeric
      * zero, which is reserved for a resolved scope with no matching patients. The other dashboard metrics are
      * unaffected.
      * </p>
      * <p>
-     * For the Tele Support roles (UHIS-3838) the response also carries {@code kpis}: Follow-up, Registered and the
-     * three diagnosis counts (same values as the top-level fields, as strings), then the nine Tele Support KPIs, which cfr-service calculates from the report database for the authenticated user over the
+     * For a role flagged {@code role.is_tele_support} (UHIS-3838) the response also carries {@code kpis}: Follow-up, Registered and the
+     * three diagnosis counts (same values as the top-level fields, as strings), then the nine Tele Support KPIs, which
+     * cfr-service calculates from the report database for the authenticated user over the
      * {@code customDate} days. When cfr-service fails or the request has no {@code customDate}, the Tele Support
      * values are {@code null} and the rest of the dashboard is still returned.
      * </p>
@@ -114,13 +110,13 @@ public class ScreeningServiceImpl implements ScreeningService {
      */
     @Override
     public DashboardKpiDetails getPatientCountOfUsers(DashboardDetailsRequestDTO request) throws SpiceValidation {
-        if (hasAnyRole(HE_AND_TELECOUNSELLOR_ROLES)) {
+        if (hasAnyRole(HE_OR_TELECOUNSELLOR)) {
             return new DashboardKpiDetails(teleSupportKpis(teleSupportCounts(request, true).orElse(null)));
         }
         // Diagnosis scope for the nurse cards: the tenant's chiefdom villages, null when it is unavailable
-        // or the role is not NURSE (fhir-mapper then runs no diagnosis search). Any value the client sent is
+        // or the role is not non-community (fhir-mapper then runs no diagnosis search). Any value the client sent is
         // replaced.
-        boolean nurse = isNurse();
+        boolean nurse = hasAnyRole(RoleDTO::isNonCommunity);
         Optional<List<Long>> diagnosisScope = nurse ? resolveDiagnosisVillageIds() : Optional.empty();
         request.setVillageIds(diagnosisScope.orElse(null));
         DashboardDetails response = fhirServiceApiInterface.getPatientCount(CommonUtil.getAuthToken()
@@ -131,7 +127,7 @@ public class ScreeningServiceImpl implements ScreeningService {
         if (nurse && diagnosisScope.isEmpty()) {
             markDiagnosisCountsUnavailable(response);
         }
-        if (hasAnyRole(TELE_SUPPORT_ROLES)) {
+        if (hasAnyRole(RoleDTO::isTeleSupport)) {
             response.setKpis(dashboardKpis(response, request));
         }
         return response;
@@ -207,7 +203,7 @@ public class ScreeningServiceImpl implements ScreeningService {
         if (heOrTeleCounsellor) {
             period.get().setUpazilaIds(request.getUpazilaIds());
         }
-        if (hasAnyRole(FOLLOW_UP_TYPE_ROLES)) {
+        if (hasAnyRole(FOLLOW_UP_TYPE_ALLOWED)) {
             period.get().setFollowUpType(request.getFollowUpType());
         }
         try {
@@ -268,19 +264,9 @@ public class ScreeningServiceImpl implements ScreeningService {
         response.setHypertensionAndDiabetes(null);
     }
 
-    private boolean isNurse() {
-        return hasAnyRole(Set.of(Constants.ROLE_NURSE));
-    }
-
-    private static boolean hasAnyRole(Set<String> roleNames) {
+    private static boolean hasAnyRole(Predicate<RoleDTO> flag) {
         UserContextDTO user = UserContextHolder.getUserDto();
-        if (Objects.isNull(user) || Objects.isNull(user.getRoles())) {
-            return false;
-        }
-        return user.getRoles().stream()
-                .map(RoleDTO::getName)
-                .filter(Objects::nonNull)
-                .anyMatch(name -> roleNames.stream().anyMatch(name::equalsIgnoreCase));
+        return Objects.nonNull(user) && Objects.nonNull(user.getRoles()) && user.getRoles().stream().anyMatch(flag);
     }
 
     /**

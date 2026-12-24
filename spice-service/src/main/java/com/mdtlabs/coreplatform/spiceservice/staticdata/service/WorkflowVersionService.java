@@ -96,7 +96,7 @@ import com.mdtlabs.coreplatform.spiceservice.staticdata.repository.FormMetaRepos
 public class WorkflowVersionService {
 
     private static final int BAD_REQUEST = 23200;
-    static final String FIRST_VERSION = "First version: the workflow as used in UHIS when versioning started";
+    static final String FIRST_VERSION = "Initial version: the existing configuration";
     static final String OUTSIDE_BUILDER = "Changed outside the Workflow Builder (for example by a migration): ";
     static final String DISPLAY_NAME = "displayName";
     static final String EN = BuilderLanguages.ENGLISH;

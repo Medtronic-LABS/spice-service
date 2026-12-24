@@ -129,6 +129,10 @@ public class TestDataProvider {
                 com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_TECHNICAL_TELECOUNSELOR.equals(primaryRoleName)
                         || com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NON_TECHNICAL_TELECOUNSELOR
                                 .equals(primaryRoleName));
+        // Mirrors the role flags seeded by the user-service migrations.
+        role.setNonCommunity(com.mdtlabs.coreplatform.commonservice.common.Constants.ROLE_NURSE.equals(primaryRoleName));
+        role.setTeleSupport(Set.of("NURSE", "HE", "CHCP", "SHASTIYA_KORMI", "TECHNICAL_TELECOUNSELOR",
+                "NON_TECHNICAL_TELECOUNSELOR").contains(String.valueOf(primaryRoleName)));
         userContextDTO.setRoles(List.of(role));
         commonUtil.when(CommonUtil::getAuthToken).thenReturn("BearerTest");
         commonUtil.when(CommonUtil::getClient).thenReturn("mob");
