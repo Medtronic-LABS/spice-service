@@ -652,6 +652,7 @@ public class FollowUpServiceImpl implements FollowUpService {
 
         CallRegister callRegister = findExistingRegisterForInitiate(memberId, appointmentType, encounterId);
         if (Objects.isNull(callRegister)) {
+            rejectIfAttemptsUsedUp(memberId, appointmentType, encounterId);
             callRegister = createCallRegisterForInitiate(memberId, appointmentType);
         } else {
             Long maxAttempts = resolveMaxRetryAttempts(callRegister);
@@ -714,6 +715,34 @@ public class FollowUpServiceImpl implements FollowUpService {
         }
         return callRegisterRepository.findByMemberIdAndTypeAndIsDeletedFalseAndIsCompletedFalse(
                 memberId, appointmentType);
+    }
+
+    /**
+     * Rejects the call when there is no open register only because the latest one for this follow-up has used
+     * all its attempts; a new register would give the patient a fresh set. A different encounter is a new
+     * follow-up and gets its own register.
+     * <p>
+     * Soft-deleted rows are included: the follow-up update path deletes a register when it runs out of attempts.
+     * </p>
+     */
+    private void rejectIfAttemptsUsedUp(String memberId, AppointmentType appointmentType, String encounterId) {
+        List<AppointmentType> lookupTypes = resolveEncounterLookupTypes(appointmentType);
+        CallRegister latest = null;
+        if (Objects.nonNull(encounterId)) {
+            latest = callRegisterRepository
+                    .findFirstByMemberIdAndEncounterIdAndTypeInOrderByIdDesc(memberId, encounterId, lookupTypes);
+        }
+        if (Objects.isNull(latest)) {
+            latest = callRegisterRepository.findFirstByMemberIdAndTypeInOrderByIdDesc(memberId, lookupTypes);
+            boolean isOtherEncounter = Objects.nonNull(latest) && Objects.nonNull(encounterId)
+                    && StringUtils.isNotBlank(latest.getEncounterId());
+            if (isOtherEncounter) {
+                return;
+            }
+        }
+        if (Objects.nonNull(latest) && latest.getAttempts() >= resolveMaxRetryAttempts(latest)) {
+            throw new DataNotAcceptableException(23105);
+        }
     }
 
     private List<AppointmentType> resolveEncounterLookupTypes(AppointmentType appointmentType) {
