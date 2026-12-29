@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -31,6 +33,7 @@ import org.mockito.quality.Strictness;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mdtlabs.coreplatform.commonservice.common.exception.DataNotAcceptableException;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.HouseholdMemberDTO;
@@ -41,6 +44,8 @@ import com.mdtlabs.coreplatform.spiceservice.common.Constants;
 import com.mdtlabs.coreplatform.spiceservice.common.TestDataProvider;
 import com.mdtlabs.coreplatform.spiceservice.common.UpazilaScopeContextHolder;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.CallRegisterDetailDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.dto.MobileCallRegisterDTO;
+import com.mdtlabs.coreplatform.spiceservice.common.enumeration.AppointmentType;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegister;
 import com.mdtlabs.coreplatform.spiceservice.common.model.CallRegisterDetail;
 import com.mdtlabs.coreplatform.spiceservice.common.dto.FollowUpDTO;
@@ -268,5 +273,132 @@ class FollowUpServiceImplTest {
         request.setReason("No answer");
 
         assertThrows(DataNotAcceptableException.class, () -> followUpService.updateCallRegister(request));
+    }
+
+    // ---- initiateCallRegister: attempts limit ----
+
+    private static final String TRACK_ID = "45108";
+    private static final String ENCOUNTER_ID = "45128";
+
+    private CallRegister register(int attempts, boolean isCompleted, String encounterId) {
+        CallRegister register = new CallRegister();
+        register.setId(REGISTER_ID);
+        register.setMemberId(TRACK_ID);
+        register.setType(AppointmentType.MEDICAL_REVIEW);
+        register.setCallType(Constants.OVERDUE);
+        register.setEncounterId(encounterId);
+        register.setAttempts(attempts);
+        register.setIsCompleted(isCompleted);
+        register.setIsInitiated(Boolean.FALSE);
+        return register;
+    }
+
+    private MobileCallRegisterDTO initiateRequest(String encounterId) {
+        MobileCallRegisterDTO request = new MobileCallRegisterDTO();
+        request.setPatientTrackId(Long.valueOf(TRACK_ID));
+        request.setCallType(Constants.OVERDUE);
+        request.setEncounterId(encounterId);
+        return request;
+    }
+
+    private void stubMaxAttempts() {
+        ReflectionTestUtils.setField(followUpService, "overdueRetryAttempts", 3);
+        ReflectionTestUtils.setField(followUpService, "screeningRetryAttempts", 3);
+    }
+
+    private void assertAttemptsExceeded(MobileCallRegisterDTO request) {
+        assertThrows(DataNotAcceptableException.class, () -> followUpService.initiateCallRegister(request));
+        verify(callRegisterRepository, never()).save(any(CallRegister.class));
+    }
+
+    private void assertNewRegisterCreated(MobileCallRegisterDTO request) {
+        HouseholdMemberDTO member = new HouseholdMemberDTO();
+        member.setId(TRACK_ID);
+        member.setPatientId("patient-1");
+        when(fhirServiceApiInterface.getHouseholdMemberById(any(), any(), any())).thenReturn(member);
+        when(callRegisterRepository.save(any(CallRegister.class))).thenAnswer(call -> call.getArgument(0));
+
+        followUpService.initiateCallRegister(request);
+
+        ArgumentCaptor<CallRegister> saved = ArgumentCaptor.forClass(CallRegister.class);
+        verify(callRegisterRepository).save(saved.capture());
+        assertNull(saved.getValue().getId());
+        assertEquals(0, saved.getValue().getAttempts());
+    }
+
+    @Test
+    void initiate_rejectsCallWhenRegisterForEncounterIsUsedUp() {
+        stubMaxAttempts();
+        CallRegister usedRegister = register(3, true, ENCOUNTER_ID);
+        when(callRegisterRepository.findFirstByMemberIdAndEncounterIdAndTypeInOrderByIdDesc(
+                eq(TRACK_ID), eq(ENCOUNTER_ID), any())).thenReturn(usedRegister);
+
+        assertAttemptsExceeded(initiateRequest(ENCOUNTER_ID));
+    }
+
+    @Test
+    void initiate_rejectsCallWithoutEncounterWhenLatestRegisterIsUsedUp() {
+        stubMaxAttempts();
+        CallRegister usedRegister = register(3, true, ENCOUNTER_ID);
+        when(callRegisterRepository.findFirstByMemberIdAndTypeInOrderByIdDesc(eq(TRACK_ID), any())).thenReturn(usedRegister);
+
+        assertAttemptsExceeded(initiateRequest(null));
+    }
+
+    @Test
+    void initiate_rejectsCallWhenUsedUpRegisterHasNoEncounter() {
+        stubMaxAttempts();
+        CallRegister usedRegister = register(3, true, null);
+        when(callRegisterRepository.findFirstByMemberIdAndTypeInOrderByIdDesc(eq(TRACK_ID), any())).thenReturn(usedRegister);
+
+        assertAttemptsExceeded(initiateRequest(ENCOUNTER_ID));
+    }
+
+    @Test
+    void initiate_treatsReferredAndScreenedAsSameFollowUp() {
+        stubMaxAttempts();
+        CallRegister referred = register(3, true, ENCOUNTER_ID);
+        referred.setType(AppointmentType.REFERRED);
+        referred.setCallType(Constants.SCREENED);
+        when(callRegisterRepository.findFirstByMemberIdAndEncounterIdAndTypeInOrderByIdDesc(TRACK_ID, ENCOUNTER_ID,
+                List.of(AppointmentType.REFERRED, AppointmentType.SCREENED))).thenReturn(referred);
+        MobileCallRegisterDTO request = initiateRequest(ENCOUNTER_ID);
+        request.setCallType(Constants.SCREENED);
+
+        assertAttemptsExceeded(request);
+    }
+
+    @Test
+    void initiate_createsRegisterForNewEncounter() {
+        stubMaxAttempts();
+        CallRegister usedRegister = register(3, true, ENCOUNTER_ID);
+        when(callRegisterRepository.findFirstByMemberIdAndTypeInOrderByIdDesc(eq(TRACK_ID), any())).thenReturn(usedRegister);
+
+        assertNewRegisterCreated(initiateRequest("99999"));
+    }
+
+    @Test
+    void initiate_createsRegisterWhenClosedOneHasAttemptsLeft() {
+        stubMaxAttempts();
+        CallRegister usedRegister = register(1, true, ENCOUNTER_ID);
+        when(callRegisterRepository.findFirstByMemberIdAndEncounterIdAndTypeInOrderByIdDesc(
+                eq(TRACK_ID), eq(ENCOUNTER_ID), any())).thenReturn(usedRegister);
+
+        assertNewRegisterCreated(initiateRequest(ENCOUNTER_ID));
+    }
+
+    @Test
+    void initiate_reusesOpenRegisterWithAttemptsLeft() {
+        stubMaxAttempts();
+        CallRegister open = register(2, false, ENCOUNTER_ID);
+        when(callRegisterRepository.findByEncounterIdInAndTypeInAndIsDeletedFalse(eq(List.of(ENCOUNTER_ID)), any()))
+                .thenReturn(List.of(open));
+        when(callRegisterRepository.save(open)).thenReturn(open);
+
+        followUpService.initiateCallRegister(initiateRequest(ENCOUNTER_ID));
+
+        verify(callRegisterRepository).save(open);
+        assertTrue(open.getIsInitiated());
+        assertEquals(2, open.getAttempts());
     }
 }

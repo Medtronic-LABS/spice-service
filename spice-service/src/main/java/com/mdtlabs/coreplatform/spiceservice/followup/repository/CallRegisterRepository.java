@@ -850,4 +850,15 @@ public interface CallRegisterRepository extends JpaRepository<CallRegister, Long
      */
     List<CallRegister> findByHouseholdIdAndEncounterTypeAndTypeAndIsCompletedAndIsDeleted(String houserHoldId, String encounterType, AppointmentType type,
                                 boolean isCompleted, boolean isDeleted);
+
+    /**
+     * Latest register of a member for one encounter and any of the given types, including soft-deleted rows.
+     */
+    CallRegister findFirstByMemberIdAndEncounterIdAndTypeInOrderByIdDesc(String memberId, String encounterId,
+            Collection<AppointmentType> types);
+
+    /**
+     * Latest register of a member for any of the given types, including soft-deleted rows.
+     */
+    CallRegister findFirstByMemberIdAndTypeInOrderByIdDesc(String memberId, Collection<AppointmentType> types);
 }
