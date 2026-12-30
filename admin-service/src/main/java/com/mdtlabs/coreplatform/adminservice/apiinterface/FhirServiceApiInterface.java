@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.mdtlabs.coreplatform.adminservice.FeignConfig;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppSpiceLinkConstants;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceMemberLookupRequest;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceMemberLookupResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceOrganizationLookupRequest;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceOrganizationLookupResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SpicePatientLookupRequest;
@@ -117,6 +119,25 @@ public interface FhirServiceApiInterface {
                                                            @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
                                                            @RequestHeader(Constants.CLIENT) String client,
                                                            @RequestBody SpicePatientLookupRequest request) throws FeignException;
+
+    /**
+     * <p>
+     * Reads, for the SPICE patients no member carries as {@code base-entity-id}, the given UHIS members of the district with
+     * the Patients that link to them. Read-only.
+     * </p>
+     *
+     * @param token   The authorization token to access the FHIR service.
+     * @param cookie  The authorization cookie to access the FHIR service.
+     * @param client  The client identifier making the request.
+     * @param request The district code and the RelatedPerson ids.
+     * @return The members that exist in the district.
+     * @throws FeignException If the FHIR service cannot be reached or refuses the lookup.
+     */
+    @PostMapping(SimpleAppSpiceLinkConstants.FHIR_MAPPER_SPICE_MEMBERS_PATH)
+    SpiceMemberLookupResponse spiceMembersById(@RequestHeader(Constants.AUTHORIZATION) String token,
+                                               @RequestHeader(value = Constants.COOKIE_HEADER, required = false) String cookie,
+                                               @RequestHeader(Constants.CLIENT) String client,
+                                               @RequestBody SpiceMemberLookupRequest request) throws FeignException;
 
     /**
      * <p>

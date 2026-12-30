@@ -15,6 +15,9 @@ import org.springframework.http.HttpStatus;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppSpiceLinkConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceMemberLookupRequest;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceMemberLookupResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceMemberLookupResponse.Member;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceOrganizationLookupRequest;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceOrganizationLookupResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SpicePatientLookupRequest;
@@ -71,12 +74,13 @@ class SpiceFhirLookupTest {
     @Test
     void patientsAreLookedUpInTheDistrict_withTheCallersClient_andTheNationalIdsComeBackWithThem() {
         when(fhirMapper.spicePatientsByBaseEntityId(any(), any(), eq("web"), any())).thenReturn(new SpicePatientLookupResponse(
-                Map.of("43846", Set.of("600")), Map.of("600", Set.of("4191964792"))));
+                Map.of("43846", Set.of("600")), Map.of("600", Set.of("4191964792")), Map.of("43846", Set.of("501"), "43847", Set.of("502"))));
 
         SpiceFhirLookup.PatientMatches matches = lookup.patientsByBaseEntityId(49, List.of("43846", " 43846 ", "", "43847"));
 
         assertThat(matches.patientsByMarker()).containsEntry("43846", Set.of("600")).doesNotContainKey("43847");
         assertThat(matches.nationalIdsByPatient()).containsEntry("600", Set.of("4191964792"));
+        assertThat(matches.membersByMarker()).containsEntry("43847", Set.of("502"));
         ArgumentCaptor<SpicePatientLookupRequest> sent = ArgumentCaptor.forClass(SpicePatientLookupRequest.class);
         verify(fhirMapper).spicePatientsByBaseEntityId(any(), any(), eq("web"), sent.capture());
         assertThat(sent.getValue().districtCode()).isEqualTo("49");
@@ -88,13 +92,48 @@ class SpiceFhirLookupTest {
         List<String> ids = new ArrayList<>(IntStream.range(0, SimpleAppSpiceLinkConstants.SPICE_LOOKUP_REQUEST_SIZE + 1)
                 .mapToObj(String::valueOf).toList());
         when(fhirMapper.spicePatientsByBaseEntityId(any(), any(), any(), any()))
-                .thenReturn(new SpicePatientLookupResponse(Map.of("0", Set.of("1")), Map.of()))
-                .thenReturn(new SpicePatientLookupResponse(Map.of("0", Set.of("2")), null));
+                .thenReturn(new SpicePatientLookupResponse(Map.of("0", Set.of("1")), Map.of(), Map.of("0", Set.of("8"))))
+                .thenReturn(new SpicePatientLookupResponse(Map.of("0", Set.of("2")), null, null));
 
         SpiceFhirLookup.PatientMatches matches = lookup.patientsByBaseEntityId(49, ids);
 
         verify(fhirMapper, times(2)).spicePatientsByBaseEntityId(any(), any(), any(), any());
         assertThat(matches.patientsByMarker().get("0")).containsExactlyInAnyOrder("1", "2");
+    }
+
+    @Test
+    void membersAreLookedUpInTheDistrict_inBatches_andMerged() {
+        List<String> ids = new ArrayList<>(IntStream.range(0, SimpleAppSpiceLinkConstants.SPICE_LOOKUP_REQUEST_SIZE + 1)
+                .mapToObj(String::valueOf).toList());
+        Member first = new Member(true, Set.of(), Set.of("600"));
+        Member second = new Member(false, Set.of("9"), Set.of());
+        when(fhirMapper.spiceMembersById(any(), any(), eq("web"), any()))
+                .thenReturn(new SpiceMemberLookupResponse(Map.of("0", first), Map.of("600", Set.of("4191964792"))))
+                .thenReturn(new SpiceMemberLookupResponse(Map.of("500", second), null));
+
+        SpiceFhirLookup.Members members = lookup.membersById(49, ids);
+
+        assertThat(members.byId()).containsOnly(Map.entry("0", first), Map.entry("500", second));
+        assertThat(members.nationalIdsByPatient()).containsOnly(Map.entry("600", Set.of("4191964792")));
+        ArgumentCaptor<SpiceMemberLookupRequest> sent = ArgumentCaptor.forClass(SpiceMemberLookupRequest.class);
+        verify(fhirMapper, times(2)).spiceMembersById(any(), any(), eq("web"), sent.capture());
+        assertThat(sent.getAllValues()).allSatisfy(request -> assertThat(request.districtCode()).isEqualTo("49"))
+                .extracting(request -> request.memberIds().size()).containsExactly(SimpleAppSpiceLinkConstants.SPICE_LOOKUP_REQUEST_SIZE, 1);
+    }
+
+    @Test
+    void noMemberIds_noCall_anEmptyAnswerIsNoMember_andAnUnreachableFhirMapperFailsTheUpload() {
+        assertThat(lookup.membersById(49, List.of()).byId()).isEmpty();
+        verify(fhirMapper, never()).spiceMembersById(any(), any(), any(), any());
+
+        List<String> one = List.of("1");
+        when(fhirMapper.spiceMembersById(any(), any(), any(), any())).thenReturn(null)
+                .thenReturn(new SpiceMemberLookupResponse(null, null))
+                .thenThrow(new RetryableException(-1, "connect timed out", Request.HttpMethod.POST, (Long) null, request()));
+        assertThat(lookup.membersById(49, one).byId()).isEmpty();
+        assertThat(lookup.membersById(49, one).byId()).isEmpty();
+        assertThatThrownBy(() -> lookup.membersById(49, one)).isInstanceOfSatisfying(SimpleAppIntegrationException.class,
+                e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
     }
 
     @Test
@@ -118,7 +157,7 @@ class SpiceFhirLookupTest {
     void patients_keepTheirOwnBatchSize_independentOfTheOrganizationOne() {
         List<String> ids = new ArrayList<>(IntStream.range(0, SimpleAppSpiceLinkConstants.SPICE_LOOKUP_REQUEST_SIZE)
                 .mapToObj(String::valueOf).toList());
-        when(fhirMapper.spicePatientsByBaseEntityId(any(), any(), any(), any())).thenReturn(new SpicePatientLookupResponse(Map.of(), Map.of()));
+        when(fhirMapper.spicePatientsByBaseEntityId(any(), any(), any(), any())).thenReturn(new SpicePatientLookupResponse(Map.of(), Map.of(), Map.of()));
 
         lookup.patientsByBaseEntityId(49, ids);
 

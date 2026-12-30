@@ -1,6 +1,7 @@
 package com.mdtlabs.coreplatform.adminservice.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,11 @@ import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
  * outbox rows parked on the linked patients are released after the records, {@code lookup-batch-size} patients per statement
  * (not one scan of the BLOCKED rows per record).
  * </p>
+ * <p>
+ * A SPICE patient for whom FHIR has no Patient by {@code base-entity-id} is looked for once more, in the migration's offline-sync
+ * records ({@link SpiceOfflineSyncFallback}). A Patient found there goes through the same decision, conflict checks and storage
+ * as any other; a record FHIR already answered is never looked for there.
+ * </p>
  *
  * @author UHIS Team
  * @since Dec 03, 2026
@@ -44,7 +50,12 @@ import com.mdtlabs.coreplatform.commonservice.common.logger.Logger;
 @Component
 public class SpicePatientLinkProcessor {
 
+    /** The UHIS Patients of an upload's SPICE ids, and per id how they were found (or why not). */
+    private record Found(Map<String, Set<String>> patients, Map<String, Set<String>> nationalIds, Map<String, SpicePatientLookupResult> results) {
+    }
+
     private final SpiceFhirLookup fhir;
+    private final SpiceOfflineSyncFallback offlineSync;
     private final SimpleAppSpiceLinkRepository links;
     private final SimpleAppAuditLogger audit;
     private final int lookupBatchSize;
@@ -53,9 +64,10 @@ public class SpicePatientLinkProcessor {
     private static final Set<String> MAPPED = Set.of(SimpleAppSpiceLinkConstants.OUTCOME_LINKED,
             SimpleAppSpiceLinkConstants.OUTCOME_ALREADY_LINKED);
 
-    public SpicePatientLinkProcessor(SpiceFhirLookup fhir, SimpleAppSpiceLinkRepository links, SimpleAppAuditLogger audit,
-            @Value(SimpleAppSpiceLinkConstants.PROP_LOOKUP_BATCH_SIZE) int lookupBatchSize) {
+    public SpicePatientLinkProcessor(SpiceFhirLookup fhir, SpiceOfflineSyncFallback offlineSync, SimpleAppSpiceLinkRepository links,
+            SimpleAppAuditLogger audit, @Value(SimpleAppSpiceLinkConstants.PROP_LOOKUP_BATCH_SIZE) int lookupBatchSize) {
         this.fhir = fhir;
+        this.offlineSync = offlineSync;
         this.links = links;
         this.audit = audit;
         this.lookupBatchSize = lookupBatchSize;
@@ -68,12 +80,10 @@ public class SpicePatientLinkProcessor {
      */
     public SimpleAppSpiceUploadResponse link(int partitionId, boolean dryRun, String actor, List<PatientLine> lines) {
         List<Row> rows = lines.stream().map(SpicePatientLinkProcessor::row).toList();
-        List<String> markers = rows.stream().filter(row -> row.patientId() != null && !SimpleAppSpiceLinkConstants.OUTCOME_INVALID.equals(row.outcome()))
-                .map(row -> String.valueOf(row.patientId())).toList();
-        SpiceFhirLookup.PatientMatches matches = fhir.patientsByBaseEntityId(partitionId, markers);
-        Map<String, ActiveLink> activeByPatient = links.activeByPatients(matchedPatients(matches.patientsByMarker()), lookupBatchSize);
+        Found found = findPatients(partitionId, rows);
+        Map<String, ActiveLink> activeByPatient = links.activeByPatients(matchedPatients(found.patients()), lookupBatchSize);
         Map<String, ActiveLink> activeByLegacyId = links.activeByLegacyOrSimpleApp(legacyIds(rows), lookupBatchSize);
-        SpiceLinkResolver.Lookups lookups = new SpiceLinkResolver.Lookups(matches.patientsByMarker(), matches.nationalIdsByPatient(),
+        SpiceLinkResolver.Lookups lookups = new SpiceLinkResolver.Lookups(found.patients(), found.nationalIds(), found.results(),
                 reference -> Optional.ofNullable(activeByPatient.get(reference)),
                 legacyId -> Optional.ofNullable(activeByLegacyId.get(legacyId)));
         List<SimpleAppSpiceUploadResponse.Line> reported = new ArrayList<>(rows.size());
@@ -82,7 +92,7 @@ public class SpicePatientLinkProcessor {
             for (Decision decision : resolver.resolve(rows, lookups)) {
                 SimpleAppSpiceUploadResponse.Line line = dryRun ? line(decision, decision.outcome(), decision.reason(), null)
                         : store(partitionId, decision);
-                reported.add(line);
+                reported.add(line.withLookup(lookupOf(decision.row(), found.results())));
                 if (!dryRun && MAPPED.contains(line.outcome()) && decision.uhisPatientId() != null) {
                     mapped.add(SimpleAppSpiceLinkConstants.PATIENT_REFERENCE_PREFIX + decision.uhisPatientId());
                 }
@@ -94,6 +104,32 @@ public class SpicePatientLinkProcessor {
         links.requeueParkedOn(mapped, lookupBatchSize);
         Integer released = dryRun ? null : releaseAndAudit(partitionId, actor, reported);
         return report(partitionId, dryRun, reported, released);
+    }
+
+    /** FHIR first; the offline-sync records only for the SPICE patients FHIR has no Patient for. */
+    private Found findPatients(int partitionId, List<Row> rows) {
+        List<String> markers = rows.stream().filter(row -> row.patientId() != null && !SimpleAppSpiceLinkConstants.OUTCOME_INVALID.equals(row.outcome()))
+                .map(row -> String.valueOf(row.patientId())).toList();
+        SpiceFhirLookup.PatientMatches matches = fhir.patientsByBaseEntityId(partitionId, markers);
+        Map<String, Set<String>> patients = new HashMap<>(matches.patientsByMarker());
+        Map<String, Set<String>> nationalIds = new HashMap<>(matches.nationalIdsByPatient());
+        Map<String, SpicePatientLookupResult> results = new HashMap<>();
+        patients.forEach((marker, ids) -> results.put(marker, ids.size() == 1 ? SpicePatientLookupResult.FHIR_MATCH
+                : SpicePatientLookupResult.FHIR_MULTIPLE_MATCHES));
+        List<String> unmatched = rows.stream().filter(SpiceLinkResolver::isCandidate).map(row -> String.valueOf(row.patientId()))
+                .filter(marker -> patients.getOrDefault(marker, Set.of()).isEmpty()).distinct().toList();
+        if (!unmatched.isEmpty()) {
+            SpiceOfflineSyncFallback.Result fallback = offlineSync.resolve(partitionId, unmatched, matches.membersByMarker());
+            patients.putAll(fallback.patientsBySpiceId());
+            fallback.nationalIdsByPatient().forEach(nationalIds::putIfAbsent);
+            results.putAll(fallback.results());
+        }
+        return new Found(patients, nationalIds, results);
+    }
+
+    private static String lookupOf(Row row, Map<String, SpicePatientLookupResult> results) {
+        SpicePatientLookupResult result = SpiceLinkResolver.isCandidate(row) ? results.get(String.valueOf(row.patientId())) : null;
+        return result == null ? null : result.name();
     }
 
     /**
@@ -172,9 +208,12 @@ public class SpicePatientLinkProcessor {
                 Collectors.counting()));
         Map<String, Long> warnings = lines.stream().filter(line -> line.warning() != null)
                 .collect(Collectors.groupingBy(SimpleAppSpiceUploadResponse.Line::warning, LinkedHashMap::new, Collectors.counting()));
+        Map<String, Long> lookupCounts = lines.stream().filter(line -> line.lookup() != null)
+                .collect(Collectors.groupingBy(SimpleAppSpiceUploadResponse.Line::lookup, LinkedHashMap::new, Collectors.counting()));
         List<SimpleAppSpiceUploadResponse.Line> listed = lines.stream()
-                .filter(line -> !SimpleAppSpiceLinkConstants.OUTCOME_LINKED.equals(line.outcome())).toList();
-        return new SimpleAppSpiceUploadResponse(partitionId, null, dryRun, lines.size(), outcomes, warnings, listed, released);
+                .filter(line -> !SimpleAppSpiceLinkConstants.OUTCOME_LINKED.equals(line.outcome())
+                        || SpicePatientLookupResult.OFFLINE_SYNC_MATCH.name().equals(line.lookup())).toList();
+        return new SimpleAppSpiceUploadResponse(partitionId, null, dryRun, lines.size(), outcomes, warnings, listed, released, lookupCounts);
     }
 
     private static long count(List<SimpleAppSpiceUploadResponse.Line> lines, String outcome) {

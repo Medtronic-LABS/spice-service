@@ -65,7 +65,7 @@ class SimpleAppSpiceFacilityControllerTest {
 
     @Test
     void postUploadsTheBody_andAnswers200WithTheReport() throws Exception {
-        when(service.upload(any())).thenReturn(new SimpleAppSpiceUploadResponse(49, "Kurigram", false, 0, Map.of(), Map.of(), List.of(), 0));
+        when(service.upload(any())).thenReturn(new SimpleAppSpiceUploadResponse(49, "Kurigram", false, 0, Map.of(), Map.of(), List.of(), 0, null));
 
         mvc.perform(post(BASE + "/spice-facilities").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())

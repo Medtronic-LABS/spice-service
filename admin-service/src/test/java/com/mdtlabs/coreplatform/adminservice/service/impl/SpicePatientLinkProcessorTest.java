@@ -37,7 +37,8 @@ import static org.mockito.Mockito.when;
 /**
  * <p>
  * Matching and storing a SPICE patient upload in admin-service: one match, none, several, a conflict, a failed SPICE push,
- * an existing mapping, a dry run that writes nothing, and a FHIR lookup failure. simple-app-service is not a collaborator.
+ * an existing mapping, a dry run that writes nothing, and a FHIR lookup failure. A patient FHIR does not know by base-entity-id
+ * goes through the offline-sync fallback into the same decision and storage. simple-app-service is not a collaborator.
  * </p>
  *
  * @author UHIS Team
@@ -49,13 +50,16 @@ class SpicePatientLinkProcessorTest {
     private static final int BATCH_SIZE = 500;
 
     private final SpiceFhirLookup fhir = mock(SpiceFhirLookup.class);
+    private final SpiceOfflineSyncFallback offlineSync = mock(SpiceOfflineSyncFallback.class);
     private final SimpleAppSpiceLinkRepository links = mock(SimpleAppSpiceLinkRepository.class);
     private final SimpleAppAuditLogger audit = mock(SimpleAppAuditLogger.class);
-    private final SpicePatientLinkProcessor processor = new SpicePatientLinkProcessor(fhir, links, audit, BATCH_SIZE);
+    private final SpicePatientLinkProcessor processor = new SpicePatientLinkProcessor(fhir, offlineSync, links, audit, BATCH_SIZE);
 
     @BeforeEach
     void oneMatch() {
         when(fhir.patientsByBaseEntityId(eq(DISTRICT), any())).thenReturn(matches(Map.of("43846", Set.of("600")), Map.of()));
+        when(offlineSync.resolve(anyInt(), any(), any())).thenReturn(new SpiceOfflineSyncFallback.Result(
+                Map.of("43846", SpicePatientLookupResult.OFFLINE_SYNC_DISABLED), Map.of(), Map.of()));
         when(links.activeByPatients(any(), anyInt())).thenReturn(Map.of());
         when(links.activeByLegacyOrSimpleApp(any(), anyInt())).thenReturn(Map.of());
         when(links.saveLine(anyInt(), any(), any(), any(), any(), any(), any())).thenReturn(5L);
@@ -64,7 +68,7 @@ class SpicePatientLinkProcessorTest {
     }
 
     private static SpiceFhirLookup.PatientMatches matches(Map<String, Set<String>> patients, Map<String, Set<String>> nationalIds) {
-        return new SpiceFhirLookup.PatientMatches(patients, nationalIds);
+        return new SpiceFhirLookup.PatientMatches(patients, nationalIds, Map.of());
     }
 
     @Test
@@ -296,6 +300,141 @@ class SpicePatientLinkProcessorTest {
         verify(links, never()).saveLine(anyInt(), any(), any(), any(), eq(SimpleAppSpiceLinkConstants.MAPPING_CANDIDATE), any(), any());
         verify(links, never()).validate(anyLong());
         verify(audit).spiceLinkLoaded(DISTRICT, "superuser", 1, 0L, 1L, 0);
+    }
+
+    // ---- the offline-sync fallback ----
+
+    private void onlyTheFallbackFinds(String patientId, Map<String, Set<String>> nationalIds) {
+        when(fhir.patientsByBaseEntityId(eq(DISTRICT), any())).thenReturn(matches(Map.of(), Map.of()));
+        when(offlineSync.resolve(eq(DISTRICT), any(), any())).thenReturn(new SpiceOfflineSyncFallback.Result(
+                Map.of("43846", SpicePatientLookupResult.OFFLINE_SYNC_MATCH), Map.of("43846", Set.of(patientId)), nationalIds));
+    }
+
+    @Test
+    void aPatientFhirKnows_isNeverLookedForInTheOfflineSyncRecords_norIsAMultipleMatch() {
+        SimpleAppSpiceUploadResponse one = processor.link(DISTRICT, true, "superuser", List.of(success()));
+        when(fhir.patientsByBaseEntityId(eq(DISTRICT), any())).thenReturn(matches(Map.of("43846", Set.of("600", "601")), Map.of()));
+        SimpleAppSpiceUploadResponse several = processor.link(DISTRICT, true, "superuser", List.of(success()));
+
+        assertThat(one.lookupCounts()).containsOnly(Map.entry("FHIR_MATCH", 1L));
+        assertThat(several.lookupCounts()).containsOnly(Map.entry("FHIR_MULTIPLE_MATCHES", 1L));
+        verifyNoInteractions(offlineSync);
+    }
+
+    @Test
+    void onlyTheIdsFhirDoesNotKnow_goToTheFallback_withTheMembersThatCarryThem() {
+        when(fhir.patientsByBaseEntityId(eq(DISTRICT), any())).thenReturn(new SpiceFhirLookup.PatientMatches(
+                Map.of("43846", Set.of("600")), Map.of(), Map.of("43847", Set.of("502"))));
+        when(offlineSync.resolve(anyInt(), any(), any())).thenReturn(new SpiceOfflineSyncFallback.Result(
+                Map.of("43847", SpicePatientLookupResult.OFFLINE_SYNC_NOT_FOUND), Map.of(), Map.of()));
+
+        SimpleAppSpiceUploadResponse response = processor.link(DISTRICT, true, "superuser", List.of(success(),
+                new PatientLine(2, 43847L, "752893", "Patient", "SUCCESS", null, null, null),
+                new PatientLine(3, 43848L, "752894", "Observation", "SUCCESS", null, null, null),
+                new PatientLine(4, 43849L, "752895", "Patient", "SUCCESS", null, SimpleAppSpiceLinkConstants.OUTCOME_INVALID, "bad")));
+
+        verify(offlineSync).resolve(DISTRICT, List.of("43847"), Map.of("43847", Set.of("502")));
+        assertThat(response.lookupCounts()).containsOnly(Map.entry("FHIR_MATCH", 1L), Map.entry("OFFLINE_SYNC_NOT_FOUND", 1L));
+        assertThat(response.lines()).extracting(SimpleAppSpiceUploadResponse.Line::lookup)
+                .containsExactly("OFFLINE_SYNC_NOT_FOUND", null, null);
+    }
+
+    @Test
+    void aFallbackMatch_isStoredValidatedAndReleasedLikeAnyOther_andListedForReview() {
+        onlyTheFallbackFinds("600", Map.of());
+
+        SimpleAppSpiceUploadResponse response = processor.link(DISTRICT, false, "superuser", List.of(success()));
+
+        verify(links).saveLine(DISTRICT, "752892", "Patient/600", "752892", SimpleAppSpiceLinkConstants.MAPPING_CANDIDATE, null, null);
+        verify(links).validate(5L);
+        verify(links).requeueParkedOn(List.of("Patient/600"), BATCH_SIZE);
+        verify(audit).spiceLinkLoaded(DISTRICT, "superuser", 1, 1L, 0L, 0);
+        assertThat(response.outcomeCounts()).containsOnly(Map.entry(SimpleAppSpiceLinkConstants.OUTCOME_LINKED, 1L));
+        assertThat(response.lookupCounts()).containsOnly(Map.entry("OFFLINE_SYNC_MATCH", 1L));
+        assertThat(response.lines()).singleElement().satisfies(line -> {
+            assertThat(line.outcome()).isEqualTo(SimpleAppSpiceLinkConstants.OUTCOME_LINKED);
+            assertThat(line.uhisId()).isEqualTo("600");
+            assertThat(line.lookup()).isEqualTo("OFFLINE_SYNC_MATCH");
+        });
+    }
+
+    @Test
+    void aDryRunThroughTheFallback_reportsTheMatch_andWritesNothing() {
+        onlyTheFallbackFinds("600", Map.of());
+
+        SimpleAppSpiceUploadResponse response = processor.link(DISTRICT, true, "superuser", List.of(success()));
+
+        assertThat(response.lookupCounts()).containsOnly(Map.entry("OFFLINE_SYNC_MATCH", 1L));
+        assertThat(response.lines()).singleElement().satisfies(line -> assertThat(line.mappingId()).isNull());
+        verify(links, never()).saveLine(anyInt(), any(), any(), any(), any(), any(), any());
+        verify(links, never()).supersedeOpen(anyInt(), any());
+        verify(links, never()).validate(anyLong());
+        verify(links, never()).markInvalid(anyLong(), any(), any());
+        verify(links, never()).requeueParkedOn(nonEmpty(), anyInt());
+        verifyNoInteractions(audit);
+    }
+
+    @Test
+    void aFallbackMatch_stillFailsOnADifferingNationalId() {
+        onlyTheFallbackFinds("600", Map.of("600", Set.of("111")));
+
+        SimpleAppSpiceUploadResponse response = processor.link(DISTRICT, false, "superuser", List.of(success()));
+
+        assertThat(response.outcomeCounts()).containsOnly(Map.entry(SimpleAppSpiceLinkConstants.OUTCOME_NATIONAL_ID_DIFFERS, 1L));
+        verify(links, never()).validate(anyLong());
+    }
+
+    @Test
+    void aFallbackMatch_stillFailsOnAnExistingMapping_andIsKeptWhenItIsTheSameOne() {
+        onlyTheFallbackFinds("600", Map.of());
+        when(links.activeByPatients(any(), anyInt())).thenReturn(Map.of("Patient/600", new ActiveLink("Patient/600", "111")));
+        assertThat(processor.link(DISTRICT, false, "superuser", List.of(success())).outcomeCounts())
+                .containsOnly(Map.entry(SimpleAppSpiceLinkConstants.OUTCOME_CONFLICT, 1L));
+
+        when(links.activeByPatients(any(), anyInt())).thenReturn(Map.of("Patient/600", new ActiveLink("Patient/600", "752892")));
+        assertThat(processor.link(DISTRICT, false, "superuser", List.of(success())).outcomeCounts())
+                .containsOnly(Map.entry(SimpleAppSpiceLinkConstants.OUTCOME_ALREADY_LINKED, 1L));
+        verify(links, never()).validate(anyLong());
+    }
+
+    @Test
+    void twoSpicePatientsWithTheSameUhisPatient_areNotLinked_whenOneCameFromTheFallback() {
+        when(fhir.patientsByBaseEntityId(eq(DISTRICT), any())).thenReturn(matches(Map.of("43847", Set.of("600")), Map.of()));
+        when(offlineSync.resolve(eq(DISTRICT), any(), any())).thenReturn(new SpiceOfflineSyncFallback.Result(
+                Map.of("43846", SpicePatientLookupResult.OFFLINE_SYNC_MATCH), Map.of("43846", Set.of("600")), Map.of()));
+
+        SimpleAppSpiceUploadResponse response = processor.link(DISTRICT, false, "superuser", List.of(success(),
+                new PatientLine(2, 43847L, "752893", "Patient", "SUCCESS", null, null, null)));
+
+        assertThat(response.outcomeCounts()).doesNotContainKey(SimpleAppSpiceLinkConstants.OUTCOME_LINKED);
+        verify(links, never()).validate(anyLong());
+    }
+
+    @Test
+    void anUnusableFallbackRecord_isStoredInvalidWithItsReason() {
+        when(fhir.patientsByBaseEntityId(eq(DISTRICT), any())).thenReturn(matches(Map.of(), Map.of()));
+        when(offlineSync.resolve(eq(DISTRICT), any(), any())).thenReturn(new SpiceOfflineSyncFallback.Result(
+                Map.of("43846", SpicePatientLookupResult.OFFLINE_SYNC_AMBIGUOUS), Map.of(), Map.of()));
+
+        SimpleAppSpiceUploadResponse response = processor.link(DISTRICT, false, "superuser", List.of(success()));
+
+        assertThat(response.lines()).singleElement().satisfies(line -> {
+            assertThat(line.outcome()).isEqualTo(SimpleAppSpiceLinkConstants.OUTCOME_MULTIPLE_MATCHES);
+            assertThat(line.lookup()).isEqualTo("OFFLINE_SYNC_AMBIGUOUS");
+        });
+        verify(links).saveLine(DISTRICT, "752892", null, null, SimpleAppSpiceLinkConstants.OUTCOME_INVALID,
+                SimpleAppSpiceLinkConstants.OUTCOME_MULTIPLE_MATCHES, SpicePatientLookupResult.OFFLINE_SYNC_AMBIGUOUS.reason());
+    }
+
+    @Test
+    void aFallbackThatFails_failsTheUploadBeforeAnythingIsStored() {
+        when(fhir.patientsByBaseEntityId(eq(DISTRICT), any())).thenReturn(matches(Map.of(), Map.of()));
+        when(offlineSync.resolve(anyInt(), any(), any())).thenThrow(new IllegalStateException("offline_sync down"));
+        var records = List.of(success());
+
+        assertThatThrownBy(() -> processor.link(DISTRICT, false, "superuser", records)).hasMessage("offline_sync down");
+        verify(links, never()).saveLine(anyInt(), any(), any(), any(), any(), any(), any());
+        verifyNoInteractions(audit);
     }
 
     @Test

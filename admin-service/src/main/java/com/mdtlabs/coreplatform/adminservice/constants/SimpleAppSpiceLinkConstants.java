@@ -64,12 +64,24 @@ public final class SimpleAppSpiceLinkConstants {
     /** Ids per identity-map query of an upload's batched lookups (one query per chunk instead of one per record). */
     public static final String PROP_LOOKUP_BATCH_SIZE = "${app.simpleapp-spice-link.lookup-batch-size:1000}";
 
+    /**
+     * The device ids (comma-separated) the data migration sent its offline-sync records with. Empty, the default, turns the
+     * offline-sync fallback of the patient lookup off.
+     */
+    public static final String PROP_MIGRATION_DEVICE_IDS = "${app.simpleapp-spice-link.migration-device-ids:}";
+    public static final String LIST_SEPARATOR = ",";
+
     // ---- tables and values ----------------------------------------------------------------------------------------------
     /** A SPICE upload has no tables: its result is in the identity maps (source SPICE_LINK). */
     public static final String PATIENT_MAP_TABLE = "simple_app_patient_identity_map";
     public static final String FACILITY_MAP_TABLE = "simple_app_facility_identity_map";
     public static final String INTEGRATION_DISTRICT_TABLE = "simple_app_district";
     public static final String DISTRICT_TABLE = "district";
+    /** offline-service's records, only read: {@code reference_id} is the SPICE patient id on the migration's own ones. */
+    public static final String OFFLINE_SYNC_TABLE = "offline_sync";
+    public static final String OFFLINE_SYNC_ARCHIVE_TABLE = "offline_sync_archive";
+    public static final String OFFLINE_SYNC_TYPE_MEMBER = "HouseholdMember";
+    public static final String OFFLINE_SYNC_STATUS_SUCCESS = "Success";
     public static final String SOURCE_SPICE_LINK = "SPICE_LINK";
     public static final String OUTCOME_INVALID = "INVALID";
     /** Matched: stored CANDIDATE and validated at once. Counted, not listed in the upload answer. */
@@ -77,6 +89,7 @@ public final class SimpleAppSpiceLinkConstants {
     /** SPICE tried to push the patient to SimpleApp and the push FAILED: UHIS does not send it either. */
     public static final String OUTCOME_SPICE_PUSH_FAILED = "SPICE_PUSH_FAILED";
     public static final String OUTCOME_NO_UHIS_PATIENT = "NO_UHIS_PATIENT";
+    public static final String REASON_NO_UHIS_PATIENT = "no UHIS Patient in the district carries this patient_id as base-entity-id";
     /** Several UHIS Patients carry the patient_id, or the same SPICE id / UHIS Patient is on several records. */
     public static final String OUTCOME_MULTIPLE_MATCHES = "MULTIPLE_MATCHES";
     public static final String OUTCOME_CONFLICT = "CONFLICT";
@@ -111,8 +124,9 @@ public final class SimpleAppSpiceLinkConstants {
     // ---- fhir-mapper lookups (the match reads FHIR through fhir-mapper, never fhir-server directly) --------------------
     public static final String FHIR_MAPPER_SPICE_PATIENTS_PATH = "/spice-link/patients-by-base-entity-id";
     public static final String FHIR_MAPPER_SPICE_ORGANIZATIONS_PATH = "/spice-link/live-organizations";
+    public static final String FHIR_MAPPER_SPICE_MEMBERS_PATH = "/spice-link/members-by-id";
     public static final String FHIR_PATIENT = "Patient";
-    /** Ids per fhir-mapper patient lookup call; fhir-mapper accepts at most 1000 and searches them in small chunks itself. */
+    /** Ids per fhir-mapper patient or member lookup call; fhir-mapper accepts at most 1000 and searches them in small chunks itself. */
     public static final int SPICE_LOOKUP_REQUEST_SIZE = 500;
     /**
      * Ids per fhir-mapper live-Organization lookup call. Smaller than the patient one: fhir-mapper searches an Organization
@@ -130,6 +144,8 @@ public final class SimpleAppSpiceLinkConstants {
     public static final String FIELD_ACTOR = "actor";
     public static final String FIELD_LINE_NUMBER = "line_number";
     public static final String FIELD_OUTCOME = "outcome";
+    public static final String FIELD_LOOKUP = "lookup";
+    public static final String FIELD_LOOKUP_COUNTS = "lookup_counts";
 
     // ---- error codes of this API (the shared ones are SimpleAppIntegrationConstants') ----------------------------------
     public static final String ERR_NOT_AN_ARRAY = "NOT_A_JSON_ARRAY";

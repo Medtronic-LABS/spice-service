@@ -62,7 +62,7 @@ class SimpleAppSpiceLinkControllerTest {
     @Test
     void postUploadsTheBody_andAnswers200WithTheReport() throws Exception {
         when(service.upload(any())).thenReturn(new SimpleAppSpiceUploadResponse(49, "Kurigram", true, 0, Map.of("LINKED", 0L), Map.of(),
-                List.of(), null));
+                List.of(), null, null));
 
         mvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())
