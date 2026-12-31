@@ -94,6 +94,11 @@ app:
       # Ids per fhir-mapper live-Organization call (1-1000). fhir-mapper searches its 25-id chunks one after another, so a
       # call must stay well inside FEIGN_READ_TIMEOUT_MS: 100 ids = 4 searches. Patient lookups keep 500 (searched in parallel).
       organization-lookup-request-size: ${SIMPLEAPP_SPICE_LINK_ORGANIZATION_LOOKUP_REQUEST_SIZE:100}
+      # Device ids (comma-separated) the data migration sent its offline-sync records with, per environment. A SPICE patient no
+      # UHIS member carries as base-entity-id is then looked for in offline_sync / offline_sync_archive by reference_id, in the
+      # records of these devices only: phones store their own local ids there. Empty = that fallback is off. The variable is the
+      # one offline-service routes the migration's requests by.
+      migration-device-ids: ${MIGRATION_DEVICE_IDS:}
    # Health facility creation adds a pending SimpleApp row (FAILURE = not registered in SimpleApp yet) to the facility
    # identity map. Turn it on only where the SimpleApp integration runs, after user-service's Flyway created the tables.
    simpleapp-facility-registration:

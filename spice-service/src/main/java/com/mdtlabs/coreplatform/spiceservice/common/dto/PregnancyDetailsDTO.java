@@ -57,7 +57,6 @@ public class PregnancyDetailsDTO {
 
     private Double bmi;
 
-    private String smartAncContactDetails;
 
     private Date dateOfDelivery;
 

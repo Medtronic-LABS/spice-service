@@ -29,5 +29,7 @@ class FhirServiceApiInterfaceTest {
                 .isEqualTo("/spice-link/patients-by-base-entity-id");
         assertThat(path("spiceLiveOrganizations")).isEqualTo(SimpleAppSpiceLinkConstants.FHIR_MAPPER_SPICE_ORGANIZATIONS_PATH)
                 .isEqualTo("/spice-link/live-organizations");
+        assertThat(path("spiceMembersById")).isEqualTo(SimpleAppSpiceLinkConstants.FHIR_MAPPER_SPICE_MEMBERS_PATH)
+                .isEqualTo("/spice-link/members-by-id");
     }
 }

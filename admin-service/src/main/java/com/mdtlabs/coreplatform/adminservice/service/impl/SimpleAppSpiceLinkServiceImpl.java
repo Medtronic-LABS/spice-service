@@ -94,7 +94,7 @@ public class SimpleAppSpiceLinkServiceImpl implements SimpleAppSpiceLinkService 
         }
         SimpleAppSpiceUploadResponse answer = links.link(partition, dryRun, actor, lines).withDistrict(district);
         Logger.logInfo("SPICE patient upload for partition " + partition + " by " + actor + " (dry run " + dryRun + "): "
-                + answer.outcomeCounts());
+                + answer.outcomeCounts() + ", patient lookup " + answer.lookupCounts());
         return answer;
     }
 

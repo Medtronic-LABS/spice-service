@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<configuration>
-    <!-- Shared structured logging (JSON/ECS, async, no ANSI, no file appender) from common-service (UHIS-3151). -->
-    <include resource="uhis-logback-base.xml"/>
-</configuration>

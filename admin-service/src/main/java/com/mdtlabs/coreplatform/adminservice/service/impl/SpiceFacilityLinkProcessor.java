@@ -194,7 +194,7 @@ public class SpiceFacilityLinkProcessor {
                 .collect(Collectors.groupingBy(SimpleAppSpiceUploadResponse.Line::warning, LinkedHashMap::new, Collectors.counting()));
         List<SimpleAppSpiceUploadResponse.Line> listed = lines.stream()
                 .filter(line -> !SimpleAppSpiceFacilityConstants.OUTCOME_LINKED.equals(line.outcome())).toList();
-        return new SimpleAppSpiceUploadResponse(partitionId, null, dryRun, lines.size(), outcomes, warnings, listed, released);
+        return new SimpleAppSpiceUploadResponse(partitionId, null, dryRun, lines.size(), outcomes, warnings, listed, released, null);
     }
 
     private static FacilityRow auditRow(RowSnapshot row) {

@@ -61,7 +61,7 @@ class SimpleAppSpiceLinkServiceImplTest {
                 SimpleAppIntegrationConstants.ERR_NOT_FOUND, "No district has the code 12"));
         when(links.link(anyInt(), anyBoolean(), anyString(), anyList()))
                 .thenAnswer(inv -> new SimpleAppSpiceUploadResponse(inv.getArgument(0), null, inv.getArgument(1),
-                        ((List<?>) inv.getArgument(3)).size(), Map.of(), Map.of(), List.of(), null));
+                        ((List<?>) inv.getArgument(3)).size(), Map.of(), Map.of(), List.of(), null, null));
     }
 
     @AfterEach

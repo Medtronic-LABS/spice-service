@@ -15,11 +15,12 @@ class SpicePatientLookupResponseTest {
     @Test
     void itMatchesFhirMappersJson() throws Exception {
         ObjectMapper objectMapper = new ObjectMapper();
-        SpicePatientLookupResponse value = new SpicePatientLookupResponse(Map.of("43846", Set.of("600")), Map.of());
+        SpicePatientLookupResponse value = new SpicePatientLookupResponse(Map.of("43846", Set.of("600")), Map.of(),
+                Map.of("43846", Set.of("501")));
 
         String json = objectMapper.writeValueAsString(value);
 
-        assertThat(json).contains("\"patientIdsByBaseEntityId\"");
+        assertThat(json).contains("\"patientIdsByBaseEntityId\"", "\"nationalIdsByPatientId\"", "\"memberIdsByBaseEntityId\"");
         assertThat(objectMapper.readValue(json, SpicePatientLookupResponse.class)).isEqualTo(value);
     }
 }

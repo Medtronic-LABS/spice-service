@@ -15,7 +15,8 @@ import com.mdtlabs.coreplatform.adminservice.repository.SimpleAppSpiceLinkReposi
 /**
  * <p>
  * Decides the outcome of every record of a SPICE patient upload from the Patient search and the identity map. Pure: no I/O
- * of its own, everything it needs is passed in. The key is the SPICE {@code patient_id} (the member's {@code base-entity-id});
+ * of its own, everything it needs is passed in. The key is the SPICE {@code patient_id} (the member's {@code base-entity-id}, or
+ * the migration's offline-sync record when no member carries it: such a Patient is passed in like any other and gets no other rules);
  * the national id never makes a link, but it can stop one: when both the record and the matched Patient carry a national id
  * and none agree, a record that would otherwise link becomes {@code NATIONAL_ID_DIFFERS} (stored INVALID, not validated). On
  * the other outcomes a differing national id is only reported as the {@code NATIONAL_ID_DIFFERS} warning.
@@ -35,10 +36,14 @@ public class SpiceLinkResolver {
     public record Decision(Row row, String uhisPatientId, String outcome, String warning, String reason) {
     }
 
-    /** Lookups the resolver needs. Patients are keyed by the SPICE patient id and by the UHIS logical id. */
+    /**
+     * Lookups the resolver needs. Patients are keyed by the SPICE patient id and by the UHIS logical id. {@code unmatched} says,
+     * for a SPICE patient id without a Patient, what the offline-sync fallback found instead.
+     */
     public record Lookups(
             Map<String, Set<String>> patientsByMarker,
             Map<String, Set<String>> nationalIdsByPatient,
+            Map<String, SpicePatientLookupResult> unmatched,
             Function<String, Optional<ActiveLink>> activeMappingOfPatient,
             Function<String, Optional<ActiveLink>> activeMappingOfLegacyId) {
     }
@@ -87,8 +92,11 @@ public class SpiceLinkResolver {
         }
         Set<String> matches = lookups.patientsByMarker().getOrDefault(String.valueOf(row.patientId()), Set.of());
         if (matches.isEmpty()) {
-            return new Decision(row, null, SimpleAppSpiceLinkConstants.OUTCOME_NO_UHIS_PATIENT, null,
-                    "no UHIS Patient in the district carries this patient_id as base-entity-id");
+            SpicePatientLookupResult result = lookups.unmatched().get(String.valueOf(row.patientId()));
+            return result == null
+                    ? new Decision(row, null, SimpleAppSpiceLinkConstants.OUTCOME_NO_UHIS_PATIENT, null,
+                            SimpleAppSpiceLinkConstants.REASON_NO_UHIS_PATIENT)
+                    : new Decision(row, null, result.outcome(), null, result.reason());
         }
         if (matches.size() > 1) {
             return new Decision(row, null, SimpleAppSpiceLinkConstants.OUTCOME_MULTIPLE_MATCHES, null,
@@ -141,7 +149,8 @@ public class SpiceLinkResolver {
                 "the patient is already mapped to another SimpleApp id");
     }
 
-    private static boolean isCandidate(Row row) {
+    /** Whether a Patient is looked for at all: not for a refused record, nor for one that is no Patient. */
+    static boolean isCandidate(Row row) {
         return !SimpleAppSpiceLinkConstants.OUTCOME_INVALID.equals(row.outcome()) && row.patientId() != null && row.fhirResourceType() != null
                 && SimpleAppSpiceLinkConstants.FHIR_PATIENT.equalsIgnoreCase(row.fhirResourceType().trim()) && hasText(row.spiceLegacyFhirId());
     }

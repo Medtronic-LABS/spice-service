@@ -52,6 +52,15 @@ class SimpleAppSpiceLinkConstantsTest {
     }
 
     @Test
+    void theOfflineSyncFallbackIsOffByDefault_andOnlyReadsTheMembersTheMigrationCreated() {
+        assertThat(SimpleAppSpiceLinkConstants.PROP_MIGRATION_DEVICE_IDS).isEqualTo("${app.simpleapp-spice-link.migration-device-ids:}");
+        assertThat(SimpleAppSpiceLinkConstants.OFFLINE_SYNC_TABLE).isEqualTo("offline_sync");
+        assertThat(SimpleAppSpiceLinkConstants.OFFLINE_SYNC_ARCHIVE_TABLE).isEqualTo("offline_sync_archive");
+        assertThat(SimpleAppSpiceLinkConstants.OFFLINE_SYNC_TYPE_MEMBER).isEqualTo("HouseholdMember");
+        assertThat(SimpleAppSpiceLinkConstants.OFFLINE_SYNC_STATUS_SUCCESS).isEqualTo("Success");
+    }
+
+    @Test
     void theRecordIsTheMigrationTeamsFiveFields_andTheUploadHasNoRunFields() {
         assertThat(SimpleAppSpiceLinkConstants.RECORD_FIELDS).containsExactlyInAnyOrder("patient_id", "spice_legacy_fhir_id",
                 "fhir_resource_type", "simple_app_status", "national_id");

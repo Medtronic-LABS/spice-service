@@ -18,6 +18,9 @@ import org.springframework.stereotype.Component;
 import com.mdtlabs.coreplatform.adminservice.apiinterface.FhirServiceApiInterface;
 import com.mdtlabs.coreplatform.adminservice.constants.SimpleAppSpiceLinkConstants;
 import com.mdtlabs.coreplatform.adminservice.exception.SimpleAppIntegrationException;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceMemberLookupRequest;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceMemberLookupResponse;
+import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceMemberLookupResponse.Member;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceOrganizationLookupRequest;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SpiceOrganizationLookupResponse;
 import com.mdtlabs.coreplatform.adminservice.model.dto.SpicePatientLookupRequest;
@@ -34,7 +37,7 @@ import feign.RetryableException;
  * <p>
  * The FHIR reads of the SPICE uploads, through fhir-mapper (the only service that talks to fhir-server). fhir-mapper owns
  * the FHIR search, the identifier systems and the district partition; this sends the ids in batches of
- * {@link SimpleAppSpiceLinkConstants#SPICE_LOOKUP_REQUEST_SIZE} (patients) or {@code organization-lookup-request-size}
+ * {@link SimpleAppSpiceLinkConstants#SPICE_LOOKUP_REQUEST_SIZE} (patients and members) or {@code organization-lookup-request-size}
  * (Organizations) and merges the answers. Nothing is written. A lookup that
  * fails fails the whole upload before anything is stored.
  * </p>
@@ -48,8 +51,17 @@ public class SpiceFhirLookup {
     /**
      * @param patientsByMarker     SPICE patient id to the UHIS Patient ids whose member carries it (absent when none)
      * @param nationalIdsByPatient UHIS Patient id to its national ids
+     * @param membersByMarker      SPICE patient id to the UHIS members that carry it, also when no Patient links to the member
      */
-    public record PatientMatches(Map<String, Set<String>> patientsByMarker, Map<String, Set<String>> nationalIdsByPatient) {
+    public record PatientMatches(Map<String, Set<String>> patientsByMarker, Map<String, Set<String>> nationalIdsByPatient,
+            Map<String, Set<String>> membersByMarker) {
+    }
+
+    /**
+     * @param byId                 UHIS member id to the member; absent when it does not exist in the district
+     * @param nationalIdsByPatient the national ids of the members' Patients
+     */
+    public record Members(Map<String, Member> byId, Map<String, Set<String>> nationalIdsByPatient) {
     }
 
     private final FhirServiceApiInterface fhirMapper;
@@ -72,13 +84,30 @@ public class SpiceFhirLookup {
     public PatientMatches patientsByBaseEntityId(int partitionId, Collection<String> markers) {
         Map<String, Set<String>> patients = new HashMap<>();
         Map<String, Set<String>> nationalIds = new HashMap<>();
+        Map<String, Set<String>> members = new HashMap<>();
         for (List<String> batch : batches(markers, SimpleAppSpiceLinkConstants.SPICE_LOOKUP_REQUEST_SIZE)) {
             SpicePatientLookupResponse answer = call(() -> fhirMapper.spicePatientsByBaseEntityId(CommonUtil.getAuthToken(),
                     CommonUtil.getAuthCookie(), client(), new SpicePatientLookupRequest(String.valueOf(partitionId), batch)));
             merge(answer == null ? null : answer.patientIdsByBaseEntityId(), patients);
             merge(answer == null ? null : answer.nationalIdsByPatientId(), nationalIds);
+            merge(answer == null ? null : answer.memberIdsByBaseEntityId(), members);
         }
-        return new PatientMatches(patients, nationalIds);
+        return new PatientMatches(patients, nationalIds, members);
+    }
+
+    /** The given UHIS members (RelatedPerson ids) as they are in the district, with the Patients that link to them. */
+    public Members membersById(int partitionId, Collection<String> memberIds) {
+        Map<String, Member> members = new HashMap<>();
+        Map<String, Set<String>> nationalIds = new HashMap<>();
+        for (List<String> batch : batches(memberIds, SimpleAppSpiceLinkConstants.SPICE_LOOKUP_REQUEST_SIZE)) {
+            SpiceMemberLookupResponse answer = call(() -> fhirMapper.spiceMembersById(CommonUtil.getAuthToken(), CommonUtil.getAuthCookie(),
+                    client(), new SpiceMemberLookupRequest(String.valueOf(partitionId), batch)));
+            if (answer != null && answer.members() != null) {
+                members.putAll(answer.members());
+            }
+            merge(answer == null ? null : answer.nationalIdsByPatientId(), nationalIds);
+        }
+        return new Members(members, nationalIds);
     }
 
     /** The given Organization ids (no {@code Organization/} prefix) that the FHIR server still serves. */

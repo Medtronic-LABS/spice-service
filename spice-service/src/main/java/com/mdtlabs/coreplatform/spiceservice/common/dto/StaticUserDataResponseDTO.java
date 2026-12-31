@@ -54,7 +54,6 @@ public class StaticUserDataResponseDTO {
 
     private List<HealthFacilityDTO> healthFacilities;
 
-    private Boolean smartAncEnabled;
 
     private List<FrequencyDTO> frequency;
 

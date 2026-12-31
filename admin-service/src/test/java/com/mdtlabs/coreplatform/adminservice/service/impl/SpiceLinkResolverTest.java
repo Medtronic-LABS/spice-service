@@ -30,6 +30,7 @@ class SpiceLinkResolverTest {
     private final SpiceLinkResolver resolver = new SpiceLinkResolver();
     private final Map<String, Set<String>> byMarker = new HashMap<>(Map.of("43846", Set.of("600")));
     private final Map<String, Set<String>> nationalIds = new HashMap<>(Map.of("600", Set.of("4191964792")));
+    private final Map<String, SpicePatientLookupResult> unmatched = new HashMap<>();
     private final Map<String, ActiveLink> activeByPatient = new HashMap<>();
     private final Map<String, ActiveLink> activeByLegacy = new HashMap<>();
 
@@ -52,6 +53,32 @@ class SpiceLinkResolverTest {
         Decision several = one(row(1, 43846L, "752892", "Patient", "SUCCESS", null));
         assertThat(several.outcome()).isEqualTo(SimpleAppSpiceLinkConstants.OUTCOME_MULTIPLE_MATCHES);
         assertThat(several.uhisPatientId()).isNull();
+    }
+
+    @Test
+    void withoutAPatient_theOutcomeAndReasonAreWhatTheFallbackFound() {
+        byMarker.clear();
+        assertThat(one(row(1, 43846L, "752892", "Patient", "SUCCESS", null)).reason())
+                .isEqualTo(SimpleAppSpiceLinkConstants.REASON_NO_UHIS_PATIENT);
+
+        for (SpicePatientLookupResult result : SpicePatientLookupResult.values()) {
+            if (result.outcome() != null) {
+                unmatched.put("43846", result);
+                Decision decision = one(row(1, 43846L, "752892", "Patient", "SUCCESS", null));
+                assertThat(decision.outcome()).isEqualTo(result.outcome());
+                assertThat(decision.reason()).isEqualTo(result.reason());
+                assertThat(decision.uhisPatientId()).isNull();
+            }
+        }
+    }
+
+    @Test
+    void onlyAPatientRecordThatWasNotRefused_isLookedFor() {
+        assertThat(SpiceLinkResolver.isCandidate(row(1, 43846L, "752892", "Patient", "SUCCESS", null))).isTrue();
+        assertThat(SpiceLinkResolver.isCandidate(row(1, 43846L, "752892", "Observation", "SUCCESS", null))).isFalse();
+        assertThat(SpiceLinkResolver.isCandidate(row(1, null, "752892", "Patient", "SUCCESS", null))).isFalse();
+        assertThat(SpiceLinkResolver.isCandidate(new Row(1, 43846L, "752892", "Patient", "SUCCESS", null,
+                SimpleAppSpiceLinkConstants.OUTCOME_INVALID, "bad"))).isFalse();
     }
 
     @Test
@@ -140,7 +167,7 @@ class SpiceLinkResolverTest {
     }
 
     private SpiceLinkResolver.Lookups lookups() {
-        return new SpiceLinkResolver.Lookups(byMarker, nationalIds, reference -> Optional.ofNullable(activeByPatient.get(reference)),
+        return new SpiceLinkResolver.Lookups(byMarker, nationalIds, unmatched, reference -> Optional.ofNullable(activeByPatient.get(reference)),
                 legacy -> Optional.ofNullable(activeByLegacy.get(legacy)));
     }
 
