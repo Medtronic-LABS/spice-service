@@ -1,14 +1,13 @@
 # SPICE Platform Services
 
 ## Overview
-The SPICE Platform Services is a collection of microservices that form the core healthcare management system. It consists of three main services: SPICE Service, Admin Service, and CQL Service, each handling specific aspects of the healthcare platform.
+The SPICE Platform Services is a collection of microservices that form the core healthcare management system. It consists of two main services: SPICE Service and Admin Service, each handling specific aspects of the healthcare platform.
 
 ## Project Structure
 ```
 spice-service/
 ├── admin-service/     # Administrative and management functionality
 ├── spice-service/     # Core patient and healthcare management
-├── cql-service/       # Clinical Quality Language service
 ├── pom.xml           # Parent POM file
 └── .gitignore
 ```
@@ -43,12 +42,6 @@ Handles administrative functions including:
 - Role and permission management
 - System configuration
 - Administrative reporting
-
-### CQL Service
-Clinical Quality Language service that:
-- Processes clinical quality measures
-- Handles healthcare quality reporting
-- Manages clinical decision support rules
 
 ## Setup & Build Instructions
 

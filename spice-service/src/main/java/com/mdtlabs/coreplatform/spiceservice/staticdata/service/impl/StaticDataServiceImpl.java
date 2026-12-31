@@ -287,9 +287,6 @@ public class StaticDataServiceImpl implements StaticDataService {
 
     private final FeatureFlagService featureFlagService;
 
-    @Value("${app.smart-anc}")
-    private Boolean isSmartAnc;
-
     @Value("${app.version-code}")
     private int appVersionCode;
 
@@ -361,7 +358,6 @@ public class StaticDataServiceImpl implements StaticDataService {
             populateGeoDataForTelecounselor(response, userResponse, authToken, client, tenantId, countryId);
             userResponse.setSupervisor(supervisorFuture.join());
             response.setUserProfile(userResponse);
-            response.setSmartAncEnabled(isSmartAnc);
             response.setAppTypes(AppTypesContextHolder.get());
             response.setRemainingAttemptsCount(retryAttempts);
             response.setRemainingAttemptsCountByType(buildRemainingAttemptsCountByType());
@@ -414,7 +410,6 @@ public class StaticDataServiceImpl implements StaticDataService {
         // supervisorFuture was fired in Wave 1 — by this point it is already complete.
         userResponse.setSupervisor(supervisorFuture.join());
         response.setUserProfile(userResponse);
-        response.setSmartAncEnabled(isSmartAnc);
         response.setAppTypes(AppTypesContextHolder.get());
         response.setRemainingAttemptsCount(retryAttempts);
         response.setRemainingAttemptsCountByType(buildRemainingAttemptsCountByType());

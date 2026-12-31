@@ -111,7 +111,6 @@ app:
    followup-anc-visit-in-days: ${FOLLOWUP_ANC_VISIT_IN_DAYS:2}
    followup-pnc-visit-in-days: ${FOLLOWUP_PNC_VISIT_IN_DAYS:2}
    followup-child-visit-in-days: ${FOLLOWUP_CHILD_VISIT_IN_DAYS:2}
-   smart-anc: ${SMART_ANC_ENABLED}
    jobUserName: ${JOB_USER_NAME}
    app-version: ${APP_VERSION}
    version-code: ${VERSION_CODE}
