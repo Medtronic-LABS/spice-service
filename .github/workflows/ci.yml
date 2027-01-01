@@ -17,6 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,10 +39,10 @@ jobs:
         run: mvn -B -ntp -f common-service-src/pom.xml -DskipTests install
       - run: mvn -B -ntp -T 1C clean install
       # Fork and Dependabot PRs get no secrets, so they are built and tested but not scanned.
+      - uses: SonarSource/sonarqube-auth-action@v1 # short-lived SONAR_TOKEN via GitHub OIDC
+        if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
       - name: SonarCloud scan
         if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
           -Dsonar.host.url=https://sonarcloud.io
