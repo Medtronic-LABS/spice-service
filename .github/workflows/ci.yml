@@ -48,6 +48,7 @@ jobs:
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.organization=medtronic-labs
           -Dsonar.projectKey=Medtronic-LABS_spice-service
+          -Dsonar.qualitygate.wait=true
 
   secret-scan:
     runs-on: ubuntu-latest
