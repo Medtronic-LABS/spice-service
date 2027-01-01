@@ -1,8 +1,7 @@
 name: CI
 
 on:
-  pull_request:
-    paths-ignore: ["**.md"]
+  pull_request: # no paths-ignore: build is a required check, so it must report on every PR
   push:
     branches: [main]
     paths-ignore: ["**.md"]
