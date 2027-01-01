@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Sonar needs history to tell new code from old
       # shortcut: tracks spice-common-service main; pin a released version once common-service publishes releases.
       - uses: actions/checkout@v7
         with:
@@ -33,6 +35,16 @@ jobs:
       - name: Install common-service
         run: mvn -B -ntp -f common-service-src/pom.xml -DskipTests install
       - run: mvn -B -ntp -T 1C clean install
+      # Fork and Dependabot PRs get no secrets, so they are built and tested but not scanned.
+      - name: SonarCloud scan
+        if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=medtronic-labs
+          -Dsonar.projectKey=Medtronic-LABS_spice-service
 
   secret-scan:
     runs-on: ubuntu-latest
